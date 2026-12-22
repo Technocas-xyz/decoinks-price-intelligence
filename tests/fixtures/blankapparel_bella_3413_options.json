@@ -1,0 +1,266 @@
+[
+    {
+        "color":  "Sld White TB",
+        "image":  "bella-canvas-3413-sld-white-tb.jpg",
+        "swatch":  "3413-sld-white-tb.jpg",
+        "hasside":  true,
+        "hasback":  true,
+        "hasstock":  true,
+        "selected":  false,
+        "sizes":  [
+                      {
+                          "id":  1556207,
+                          "size":  "XS",
+                          "instock":  true,
+                          "stock":  1626,
+                          "prices":  [
+                                         8.34,
+                                         7.76,
+                                         7.19
+                                     ]
+                      },
+                      {
+                          "id":  1556209,
+                          "size":  "S",
+                          "instock":  true,
+                          "stock":  11344,
+                          "prices":  [
+                                         8.34,
+                                         7.76,
+                                         7.19
+                                     ]
+                      },
+                      {
+                          "id":  1556211,
+                          "size":  "M",
+                          "instock":  true,
+                          "stock":  22996,
+                          "prices":  [
+                                         8.34,
+                                         7.76,
+                                         7.19
+                                     ]
+                      },
+                      {
+                          "id":  1556212,
+                          "size":  "L",
+                          "instock":  true,
+                          "stock":  23522,
+                          "prices":  [
+                                         8.34,
+                                         7.76,
+                                         7.19
+                                     ]
+                      },
+                      {
+                          "id":  1556213,
+                          "size":  "XL",
+                          "instock":  true,
+                          "stock":  22655,
+                          "prices":  [
+                                         8.34,
+                                         7.76,
+                                         7.19
+                                     ]
+                      },
+                      {
+                          "id":  1556208,
+                          "size":  "2XL",
+                          "instock":  true,
+                          "stock":  10098,
+                          "prices":  [
+                                         9.93,
+                                         9.25,
+                                         8.56
+                                     ]
+                      },
+                      {
+                          "id":  1556210,
+                          "size":  "3XL",
+                          "instock":  true,
+                          "stock":  2286,
+                          "prices":  [
+                                         11.75,
+                                         10.94,
+                                         10.13
+                                     ]
+                      }
+                  ]
+    },
+    {
+        "color":  "Black Ht TB",
+        "image":  "bella-canvas-3413-black-ht-tb.jpg",
+        "swatch":  "3413-black-ht-tb.jpg",
+        "hasside":  true,
+        "hasback":  true,
+        "hasstock":  true,
+        "selected":  false,
+        "sizes":  [
+                      {
+                          "id":  1555995,
+                          "size":  "XS",
+                          "instock":  true,
+                          "stock":  3411,
+                          "prices":  [
+                                         8.34,
+                                         7.76,
+                                         7.19
+                                     ]
+                      },
+                      {
+                          "id":  1555997,
+                          "size":  "S",
+                          "instock":  true,
+                          "stock":  20395,
+                          "prices":  [
+                                         8.34,
+                                         7.76,
+                                         7.19
+                                     ]
+                      },
+                      {
+                          "id":  1555999,
+                          "size":  "M",
+                          "instock":  true,
+                          "stock":  26372,
+                          "prices":  [
+                                         8.34,
+                                         7.76,
+                                         7.19
+                                     ]
+                      },
+                      {
+                          "id":  1556000,
+                          "size":  "L",
+                          "instock":  true,
+                          "stock":  25010,
+                          "prices":  [
+                                         8.34,
+                                         7.76,
+                                         7.19
+                                     ]
+                      },
+                      {
+                          "id":  1556001,
+                          "size":  "XL",
+                          "instock":  true,
+                          "stock":  19542,
+                          "prices":  [
+                                         8.34,
+                                         7.76,
+                                         7.19
+                                     ]
+                      },
+                      {
+                          "id":  1555996,
+                          "size":  "2XL",
+                          "instock":  true,
+                          "stock":  14839,
+                          "prices":  [
+                                         9.93,
+                                         9.25,
+                                         8.56
+                                     ]
+                      },
+                      {
+                          "id":  1555998,
+                          "size":  "3XL",
+                          "instock":  true,
+                          "stock":  5763,
+                          "prices":  [
+                                         11.75,
+                                         10.94,
+                                         10.13
+                                     ]
+                      }
+                  ]
+    },
+    {
+        "color":  "Sld Black TB",
+        "image":  "bella-canvas-3413-sld-black-tb.jpg",
+        "swatch":  "3413-sld-black-tb.jpg",
+        "hasside":  true,
+        "hasback":  true,
+        "hasstock":  true,
+        "selected":  false,
+        "sizes":  [
+                      {
+                          "id":  1556165,
+                          "size":  "XS",
+                          "instock":  true,
+                          "stock":  10979,
+                          "prices":  [
+                                         8.34,
+                                         7.76,
+                                         7.19
+                                     ]
+                      },
+                      {
+                          "id":  1556167,
+                          "size":  "S",
+                          "instock":  true,
+                          "stock":  27000,
+                          "prices":  [
+                                         8.34,
+                                         7.76,
+                                         7.19
+                                     ]
+                      },
+                      {
+                          "id":  1556169,
+                          "size":  "M",
+                          "instock":  true,
+                          "stock":  27000,
+                          "prices":  [
+                                         8.34,
+                                         7.76,
+                                         7.19
+                                     ]
+                      },
+                      {
+                          "id":  1556170,
+                          "size":  "L",
+                          "instock":  true,
+                          "stock":  27000,
+                          "prices":  [
+                                         8.34,
+                                         7.76,
+                                         7.19
+                                     ]
+                      },
+                      {
+                          "id":  1556171,
+                          "size":  "XL",
+                          "instock":  true,
+                          "stock":  27000,
+                          "prices":  [
+                                         8.34,
+                                         7.76,
+                                         7.19
+                                     ]
+                      },
+                      {
+                          "id":  1556166,
+                          "size":  "2XL",
+                          "instock":  true,
+                          "stock":  25474,
+                          "prices":  [
+                                         9.93,
+                                         9.25,
+                                         8.56
+                                     ]
+                      },
+                      {
+                          "id":  1556168,
+                          "size":  "3XL",
+                          "instock":  true,
+                          "stock":  14808,
+                          "prices":  [
+                                         11.75,
+                                         10.94,
+                                         10.13
+                                     ]
+                      }
+                  ]
+    }
+]

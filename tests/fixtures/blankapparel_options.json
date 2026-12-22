@@ -1,0 +1,277 @@
+[
+ {
+  "color": "Aquatic",
+  "image": "gildan-5000-aquatic.jpg",
+  "swatch": "5000-aquatic.jpg",
+  "hasside": false,
+  "hasback": false,
+  "hasstock": true,
+  "selected": false,
+  "sizes": [
+   {
+    "id": 3156541,
+    "size": "S",
+    "instock": true,
+    "stock": 11010,
+    "prices": [
+     3.19,
+     2.97,
+     2.75
+    ]
+   },
+   {
+    "id": 3156542,
+    "size": "M",
+    "instock": true,
+    "stock": 15962,
+    "prices": [
+     3.19,
+     2.97,
+     2.75
+    ]
+   },
+   {
+    "id": 3156543,
+    "size": "L",
+    "instock": true,
+    "stock": 20488,
+    "prices": [
+     3.19,
+     2.97,
+     2.75
+    ]
+   },
+   {
+    "id": 3156544,
+    "size": "XL",
+    "instock": true,
+    "stock": 19534,
+    "prices": [
+     3.19,
+     2.97,
+     2.75
+    ]
+   },
+   {
+    "id": 3156545,
+    "size": "2XL",
+    "instock": true,
+    "stock": 7981,
+    "prices": [
+     6.64,
+     6.18,
+     5.73
+    ]
+   },
+   {
+    "id": 3156546,
+    "size": "3XL",
+    "instock": true,
+    "stock": 2827,
+    "prices": [
+     7.64,
+     7.11,
+     6.59
+    ]
+   }
+  ]
+ },
+ {
+  "color": "White",
+  "image": "gildan-5000-white.jpg",
+  "swatch": "5000-white.jpg",
+  "hasside": true,
+  "hasback": true,
+  "hasstock": true,
+  "selected": false,
+  "sizes": [
+   {
+    "id": 319018,
+    "size": "S",
+    "instock": true,
+    "stock": 100000,
+    "prices": [
+     3.19,
+     2.97,
+     2.66
+    ]
+   },
+   {
+    "id": 319019,
+    "size": "M",
+    "instock": true,
+    "stock": 100000,
+    "prices": [
+     3.19,
+     2.97,
+     2.66
+    ]
+   },
+   {
+    "id": 319020,
+    "size": "L",
+    "instock": true,
+    "stock": 100000,
+    "prices": [
+     3.19,
+     2.97,
+     2.66
+    ]
+   },
+   {
+    "id": 319021,
+    "size": "XL",
+    "instock": true,
+    "stock": 100000,
+    "prices": [
+     3.19,
+     2.97,
+     2.66
+    ]
+   },
+   {
+    "id": 319022,
+    "size": "2XL",
+    "instock": true,
+    "stock": 100000,
+    "prices": [
+     5.93,
+     5.52,
+     4.95
+    ]
+   },
+   {
+    "id": 319023,
+    "size": "3XL",
+    "instock": true,
+    "stock": 88298,
+    "prices": [
+     7.05,
+     6.56,
+     5.88
+    ]
+   },
+   {
+    "id": 1324850,
+    "size": "4XL",
+    "instock": true,
+    "stock": 34915,
+    "prices": [
+     7.05,
+     6.56,
+     5.88
+    ]
+   },
+   {
+    "id": 1324849,
+    "size": "5XL",
+    "instock": true,
+    "stock": 19093,
+    "prices": [
+     7.05,
+     6.56,
+     5.88
+    ]
+   }
+  ]
+ },
+ {
+  "color": "Black",
+  "image": "gildan-5000-black.jpg",
+  "swatch": "5000-black.jpg",
+  "hasside": true,
+  "hasback": true,
+  "hasstock": true,
+  "selected": false,
+  "sizes": [
+   {
+    "id": 318915,
+    "size": "S",
+    "instock": true,
+    "stock": 100000,
+    "prices": [
+     3.19,
+     2.97,
+     2.75
+    ]
+   },
+   {
+    "id": 318916,
+    "size": "M",
+    "instock": true,
+    "stock": 100000,
+    "prices": [
+     3.19,
+     2.97,
+     2.75
+    ]
+   },
+   {
+    "id": 318917,
+    "size": "L",
+    "instock": true,
+    "stock": 100000,
+    "prices": [
+     3.19,
+     2.97,
+     2.75
+    ]
+   },
+   {
+    "id": 318918,
+    "size": "XL",
+    "instock": true,
+    "stock": 100000,
+    "prices": [
+     3.19,
+     2.97,
+     2.75
+    ]
+   },
+   {
+    "id": 318919,
+    "size": "2XL",
+    "instock": true,
+    "stock": 100000,
+    "prices": [
+     6.64,
+     6.18,
+     5.73
+    ]
+   },
+   {
+    "id": 318920,
+    "size": "3XL",
+    "instock": true,
+    "stock": 88547,
+    "prices": [
+     7.64,
+     7.11,
+     6.59
+    ]
+   },
+   {
+    "id": 1324910,
+    "size": "4XL",
+    "instock": true,
+    "stock": 44793,
+    "prices": [
+     7.64,
+     7.11,
+     6.59
+    ]
+   },
+   {
+    "id": 1324909,
+    "size": "5XL",
+    "instock": true,
+    "stock": 19127,
+    "prices": [
+     7.64,
+     7.11,
+     6.59
+    ]
+   }
+  ]
+ }
+]

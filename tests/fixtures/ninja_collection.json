@@ -1,0 +1,1346 @@
+{
+ "products": [
+  {
+   "id": 7004308308051,
+   "title": "Gildan G500 Adult Heavy Cotton 5.3 oz. T-Shirt",
+   "handle": "gildan-g500",
+   "vendor": "Gildan",
+   "product_type": "T-Shirts",
+   "tags": [
+    "Blank Apparel",
+    "Colors_Black",
+    "Colors_Blue",
+    "Colors_Brown",
+    "Colors_Gray",
+    "Colors_Green",
+    "Colors_Orange",
+    "Colors_Pink",
+    "Colors_Purple",
+    "Colors_Red",
+    "Colors_Safety",
+    "Colors_Tan",
+    "Colors_White",
+    "Colors_Yellow",
+    "Fabric_100% Cotton",
+    "Fit_Standard Cut",
+    "Gender-Age_Men's",
+    "Master",
+    "Neckline_Crew",
+    "Popular",
+    "short-sleeve",
+    "Sleeve Length_Short",
+    "Sleeve Style_Set-In",
+    "Tag_Sewn-In",
+    "Type_Basic",
+    "Weight_5 oz.",
+    "YGroup_g500"
+   ],
+   "options": [
+    {
+     "name": "Color",
+     "values": [
+      "WHITE",
+      "ANTIQ IRISH GRN"
+     ]
+    },
+    {
+     "name": "Size",
+     "values": [
+      "S",
+      "M"
+     ]
+    }
+   ],
+   "variants": [
+    {
+     "id": 42484135919699,
+     "title": "WHITE / S",
+     "option1": "WHITE",
+     "option2": "S",
+     "option3": null,
+     "sku": "00821780001483-V2",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": {
+      "id": 36899553345619,
+      "product_id": 7004308308051,
+      "position": 1,
+      "created_at": "2025-02-07T15:13:19-05:00",
+      "updated_at": "2025-11-06T14:36:10-05:00",
+      "alt": null,
+      "width": 1200,
+      "height": 1500,
+      "src": "https://cdn.shopify.com/s/files/1/0558/0265/8899/files/gildan-g500-adult-heavy-cotton-53-oz-t-shirtgildan-715915.jpg?v=1762457770",
+      "variant_ids": [
+       42484135919699,
+       42484138410067,
+       42484140212307,
+       42484142735443,
+       42484144504915,
+       42484146995283,
+       42484150075475,
+       42484151287891
+      ]
+     },
+     "available": true,
+     "price": "2.59",
+     "grams": 158,
+     "compare_at_price": null,
+     "position": 1,
+     "product_id": 7004308308051,
+     "created_at": "2025-02-07T14:51:55-05:00",
+     "updated_at": "2026-12-15T13:18:12-05:00"
+    },
+    {
+     "id": 42484138410067,
+     "title": "WHITE / M",
+     "option1": "WHITE",
+     "option2": "M",
+     "option3": null,
+     "sku": "00821780003094-V2",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": {
+      "id": 36899553345619,
+      "product_id": 7004308308051,
+      "position": 1,
+      "created_at": "2025-02-07T15:13:19-05:00",
+      "updated_at": "2025-11-06T14:36:10-05:00",
+      "alt": null,
+      "width": 1200,
+      "height": 1500,
+      "src": "https://cdn.shopify.com/s/files/1/0558/0265/8899/files/gildan-g500-adult-heavy-cotton-53-oz-t-shirtgildan-715915.jpg?v=1762457770",
+      "variant_ids": [
+       42484135919699,
+       42484138410067,
+       42484140212307,
+       42484142735443,
+       42484144504915,
+       42484146995283,
+       42484150075475,
+       42484151287891
+      ]
+     },
+     "available": true,
+     "price": "2.65",
+     "grams": 181,
+     "compare_at_price": null,
+     "position": 2,
+     "product_id": 7004308308051,
+     "created_at": "2025-02-07T14:51:56-05:00",
+     "updated_at": "2026-12-15T13:18:12-05:00"
+    }
+   ]
+  },
+  {
+   "id": 7004308340819,
+   "title": "Gildan G500B Youth Heavy Cotton T-Shirt",
+   "handle": "gildan-g500b",
+   "vendor": "Gildan",
+   "product_type": "T-Shirts",
+   "tags": [
+    "Blank Apparel",
+    "Colors_Black",
+    "Colors_Blue",
+    "Colors_Brown",
+    "Colors_Gray",
+    "Colors_Green",
+    "Colors_Orange",
+    "Colors_Pink",
+    "Colors_Purple",
+    "Colors_Red",
+    "Colors_Safety",
+    "Colors_Tan",
+    "Colors_White",
+    "Colors_Yellow",
+    "Fabric_100% Cotton",
+    "Fit_Standard Cut",
+    "Gender-Age_Youth",
+    "Master",
+    "Neckline_Crew",
+    "short-sleeve",
+    "Sleeve Length_Short",
+    "Sleeve Style_Set-In",
+    "Tag_Sewn-In",
+    "Type_Basic",
+    "Weight_5 oz.",
+    "YGroup_g500b"
+   ],
+   "options": [
+    {
+     "name": "Color",
+     "values": [
+      "WHITE",
+      "ASH GREY"
+     ]
+    },
+    {
+     "name": "Size",
+     "values": [
+      "XS",
+      "S"
+     ]
+    }
+   ],
+   "variants": [
+    {
+     "id": 42439245561939,
+     "title": "WHITE / XS",
+     "option1": "WHITE",
+     "option2": "XS",
+     "option3": null,
+     "sku": "00821780001647-V2",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": {
+      "id": 36737188593747,
+      "product_id": 7004308340819,
+      "position": 38,
+      "created_at": "2025-01-20T15:19:02-05:00",
+      "updated_at": "2025-01-20T15:19:05-05:00",
+      "alt": null,
+      "width": 1200,
+      "height": 1500,
+      "src": "https://cdn.shopify.com/s/files/1/0558/0265/8899/files/gildan-g500b-youth-heavy-cotton-t-shirtgildan-612849.jpg?v=1737404345",
+      "variant_ids": [
+       42439245561939,
+       42439247134803,
+       42439248707667,
+       42439250280531,
+       42439251853395
+      ]
+     },
+     "available": true,
+     "price": "2.41",
+     "grams": 113,
+     "compare_at_price": null,
+     "position": 1,
+     "product_id": 7004308340819,
+     "created_at": "2025-01-20T15:12:27-05:00",
+     "updated_at": "2026-12-15T13:18:12-05:00"
+    },
+    {
+     "id": 42439247134803,
+     "title": "WHITE / S",
+     "option1": "WHITE",
+     "option2": "S",
+     "option3": null,
+     "sku": "00821780001649-V2",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": {
+      "id": 36737188593747,
+      "product_id": 7004308340819,
+      "position": 38,
+      "created_at": "2025-01-20T15:19:02-05:00",
+      "updated_at": "2025-01-20T15:19:05-05:00",
+      "alt": null,
+      "width": 1200,
+      "height": 1500,
+      "src": "https://cdn.shopify.com/s/files/1/0558/0265/8899/files/gildan-g500b-youth-heavy-cotton-t-shirtgildan-612849.jpg?v=1737404345",
+      "variant_ids": [
+       42439245561939,
+       42439247134803,
+       42439248707667,
+       42439250280531,
+       42439251853395
+      ]
+     },
+     "available": true,
+     "price": "2.63",
+     "grams": 127,
+     "compare_at_price": null,
+     "position": 2,
+     "product_id": 7004308340819,
+     "created_at": "2025-01-20T15:12:27-05:00",
+     "updated_at": "2026-12-15T13:18:12-05:00"
+    }
+   ]
+  },
+  {
+   "id": 7004308570195,
+   "title": "Gildan G540 Adult Heavy Cotton Long-Sleeve T-Shirt",
+   "handle": "gildan-g540",
+   "vendor": "Gildan",
+   "product_type": "T-Shirts",
+   "tags": [
+    "Blank Apparel",
+    "Blanks",
+    "Colors_Black",
+    "Colors_Blue",
+    "Colors_Gray",
+    "Colors_Green",
+    "Colors_Orange",
+    "Colors_Pink",
+    "Colors_Purple",
+    "Colors_Red",
+    "Colors_Safety",
+    "Colors_White",
+    "Colors_Yellow",
+    "Fabric_100% Cotton",
+    "Fit_Standard Cut",
+    "Gender-Age_Men's",
+    "long-sleeve",
+    "Master",
+    "Neckline_Crew",
+    "Sleeve Length_Long",
+    "Sleeve Style_Set-In",
+    "Type_Basic",
+    "Weight_5 oz.",
+    "YGroup_g540"
+   ],
+   "options": [
+    {
+     "name": "Color",
+     "values": [
+      "ASH GREY",
+      "BLACK"
+     ]
+    },
+    {
+     "name": "Size",
+     "values": [
+      "S",
+      "M"
+     ]
+    }
+   ],
+   "variants": [
+    {
+     "id": 40848668229715,
+     "title": "ASH GREY / S",
+     "option1": "ASH GREY",
+     "option2": "S",
+     "option3": null,
+     "sku": "00821780071545-V2",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": {
+      "id": 32577621557331,
+      "product_id": 7004308570195,
+      "position": 3,
+      "created_at": "2023-07-11T23:26:27-04:00",
+      "updated_at": "2025-05-02T14:56:50-04:00",
+      "alt": null,
+      "width": 1200,
+      "height": 1500,
+      "src": "https://cdn.shopify.com/s/files/1/0558/0265/8899/files/g540_50_p_8a299bcf-f072-4ed8-8e3a-404a4c766a54.jpg?v=1746212210",
+      "variant_ids": [
+       40848668229715,
+       42436836556883,
+       42436836589651,
+       42436836622419,
+       42436836655187,
+       42436836687955
+      ]
+     },
+     "available": true,
+     "price": "7.15",
+     "grams": 231,
+     "compare_at_price": null,
+     "position": 1,
+     "product_id": 7004308570195,
+     "created_at": "2023-07-11T23:26:25-04:00",
+     "updated_at": "2026-12-15T13:18:12-05:00"
+    },
+    {
+     "id": 42436836556883,
+     "title": "ASH GREY / M",
+     "option1": "ASH GREY",
+     "option2": "M",
+     "option3": null,
+     "sku": "00821780071562-V2",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": {
+      "id": 32577621557331,
+      "product_id": 7004308570195,
+      "position": 3,
+      "created_at": "2023-07-11T23:26:27-04:00",
+      "updated_at": "2025-05-02T14:56:50-04:00",
+      "alt": null,
+      "width": 1200,
+      "height": 1500,
+      "src": "https://cdn.shopify.com/s/files/1/0558/0265/8899/files/g540_50_p_8a299bcf-f072-4ed8-8e3a-404a4c766a54.jpg?v=1746212210",
+      "variant_ids": [
+       40848668229715,
+       42436836556883,
+       42436836589651,
+       42436836622419,
+       42436836655187,
+       42436836687955
+      ]
+     },
+     "available": true,
+     "price": "7.15",
+     "grams": 258,
+     "compare_at_price": null,
+     "position": 2,
+     "product_id": 7004308570195,
+     "created_at": "2025-01-20T10:53:10-05:00",
+     "updated_at": "2026-12-15T13:18:12-05:00"
+    }
+   ]
+  },
+  {
+   "id": 7004307292243,
+   "title": "Gildan G185 Adult Heavy Blend 50/50 Hooded Sweatshirt",
+   "handle": "gildan-g185",
+   "vendor": "Gildan",
+   "product_type": "Sweatshirts | Fleece",
+   "tags": [
+    "Blank Apparel",
+    "Colors_Black",
+    "Colors_Blue",
+    "Colors_Brown",
+    "Colors_Gray",
+    "Colors_Green",
+    "Colors_Orange",
+    "Colors_Pink",
+    "Colors_Purple",
+    "Colors_Red",
+    "Colors_Safety",
+    "Colors_White",
+    "Colors_Yellow",
+    "Cuffs_Knit",
+    "Fabric_50% Cotton - 50% Polyester",
+    "Gender-Age_Unisex",
+    "Master",
+    "Popular",
+    "pullover",
+    "sweatshirts",
+    "Type_Pullover Hood",
+    "Waist_Ribbed",
+    "Weight_7-8 oz.",
+    "YGroup_g185"
+   ],
+   "options": [
+    {
+     "name": "Color",
+     "values": [
+      "WHITE",
+      "ANTIQ CHERRY RED"
+     ]
+    },
+    {
+     "name": "Size",
+     "values": [
+      "S",
+      "M"
+     ]
+    }
+   ],
+   "variants": [
+    {
+     "id": 42485178368083,
+     "title": "WHITE / S",
+     "option1": "WHITE",
+     "option2": "S",
+     "option3": null,
+     "sku": "00821780033342-V2",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": {
+      "id": 36902237667411,
+      "product_id": 7004307292243,
+      "position": 33,
+      "created_at": "2025-02-08T01:29:55-05:00",
+      "updated_at": "2025-02-08T01:29:58-05:00",
+      "alt": null,
+      "width": 1200,
+      "height": 1500,
+      "src": "https://cdn.shopify.com/s/files/1/0558/0265/8899/files/gildan-g185-adult-heavy-blend-5050-hooded-sweatshirtgildan-712023.jpg?v=1738996198",
+      "variant_ids": [
+       42485178368083,
+       42485180334163,
+       42485181481043,
+       42485181972563,
+       42485183873107,
+       42485184594003,
+       42485185773651,
+       42485187313747
+      ]
+     },
+     "available": true,
+     "price": "11.57",
+     "grams": 513,
+     "compare_at_price": null,
+     "position": 1,
+     "product_id": 7004307292243,
+     "created_at": "2025-02-08T01:18:23-05:00",
+     "updated_at": "2026-12-15T13:18:12-05:00"
+    },
+    {
+     "id": 42485180334163,
+     "title": "WHITE / M",
+     "option1": "WHITE",
+     "option2": "M",
+     "option3": null,
+     "sku": "00821780010007-V2",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": {
+      "id": 36902237667411,
+      "product_id": 7004307292243,
+      "position": 33,
+      "created_at": "2025-02-08T01:29:55-05:00",
+      "updated_at": "2025-02-08T01:29:58-05:00",
+      "alt": null,
+      "width": 1200,
+      "height": 1500,
+      "src": "https://cdn.shopify.com/s/files/1/0558/0265/8899/files/gildan-g185-adult-heavy-blend-5050-hooded-sweatshirtgildan-712023.jpg?v=1738996198",
+      "variant_ids": [
+       42485178368083,
+       42485180334163,
+       42485181481043,
+       42485181972563,
+       42485183873107,
+       42485184594003,
+       42485185773651,
+       42485187313747
+      ]
+     },
+     "available": true,
+     "price": "11.57",
+     "grams": 549,
+     "compare_at_price": null,
+     "position": 2,
+     "product_id": 7004307292243,
+     "created_at": "2025-02-08T01:18:23-05:00",
+     "updated_at": "2026-12-15T13:18:12-05:00"
+    }
+   ]
+  },
+  {
+   "id": 7004307095635,
+   "title": "Gildan G180 Adult Heavy Blend 50/50 Fleece Crew",
+   "handle": "gildan-g180",
+   "vendor": "Gildan",
+   "product_type": "Sweatshirts | Fleece",
+   "tags": [
+    "Blank Apparel",
+    "Colors_Black",
+    "Colors_Blue",
+    "Colors_Brown",
+    "Colors_Gray",
+    "Colors_Green",
+    "Colors_Orange",
+    "Colors_Pink",
+    "Colors_Purple",
+    "Colors_Red",
+    "Colors_Safety",
+    "Colors_White",
+    "Colors_Yellow",
+    "crewneck",
+    "Cuffs_Knit",
+    "Fabric_50% Cotton - 50% Polyester",
+    "Gender-Age_Unisex",
+    "Master",
+    "sweatshirts",
+    "Type_Crewneck",
+    "Waist_Ribbed",
+    "Weight_7-8 oz.",
+    "YGroup_g180"
+   ],
+   "options": [
+    {
+     "name": "Color",
+     "values": [
+      "ANTIQ CHERRY RED",
+      "ASH"
+     ]
+    },
+    {
+     "name": "Size",
+     "values": [
+      "S",
+      "M"
+     ]
+    }
+   ],
+   "variants": [
+    {
+     "id": 42485211725907,
+     "title": "ANTIQ CHERRY RED / S",
+     "option1": "ANTIQ CHERRY RED",
+     "option2": "S",
+     "option3": null,
+     "sku": "00821780008218-V2",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": {
+      "id": 32577618444371,
+      "product_id": 7004307095635,
+      "position": 1,
+      "created_at": "2023-07-11T23:25:23-04:00",
+      "updated_at": "2025-11-06T14:35:44-05:00",
+      "alt": null,
+      "width": 1200,
+      "height": 1500,
+      "src": "https://cdn.shopify.com/s/files/1/0558/0265/8899/files/g180_71_p_a4cc5bca-55a8-4f3b-913f-1a6c336401e5.jpg?v=1762457744",
+      "variant_ids": [
+       42485211103315,
+       42485211234387,
+       42485211299923,
+       42485211365459,
+       42485211529299,
+       42485211594835,
+       42485211660371,
+       42485211725907
+      ]
+     },
+     "available": false,
+     "price": "14.53",
+     "grams": 390,
+     "compare_at_price": null,
+     "position": 1,
+     "product_id": 7004307095635,
+     "created_at": "2025-02-08T01:33:22-05:00",
+     "updated_at": "2026-12-15T13:18:12-05:00"
+    },
+    {
+     "id": 42485211660371,
+     "title": "ANTIQ CHERRY RED / M",
+     "option1": "ANTIQ CHERRY RED",
+     "option2": "M",
+     "option3": null,
+     "sku": "00821780008217-V2",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": {
+      "id": 32577618444371,
+      "product_id": 7004307095635,
+      "position": 1,
+      "created_at": "2023-07-11T23:25:23-04:00",
+      "updated_at": "2025-11-06T14:35:44-05:00",
+      "alt": null,
+      "width": 1200,
+      "height": 1500,
+      "src": "https://cdn.shopify.com/s/files/1/0558/0265/8899/files/g180_71_p_a4cc5bca-55a8-4f3b-913f-1a6c336401e5.jpg?v=1762457744",
+      "variant_ids": [
+       42485211103315,
+       42485211234387,
+       42485211299923,
+       42485211365459,
+       42485211529299,
+       42485211594835,
+       42485211660371,
+       42485211725907
+      ]
+     },
+     "available": false,
+     "price": "14.53",
+     "grams": 426,
+     "compare_at_price": null,
+     "position": 2,
+     "product_id": 7004307095635,
+     "created_at": "2025-02-08T01:33:22-05:00",
+     "updated_at": "2026-12-15T13:18:12-05:00"
+    }
+   ]
+  },
+  {
+   "id": 7004309487699,
+   "title": "Gildan G880 Adult 50/50 Jersey Polo",
+   "handle": "gildan-g880",
+   "vendor": "Gildan",
+   "product_type": "Polos",
+   "tags": [
+    "Blank Apparel",
+    "Colors_Black",
+    "Colors_Blue",
+    "Colors_Brown",
+    "Colors_Gray",
+    "Colors_Green",
+    "Colors_Orange",
+    "Colors_Pink",
+    "Colors_Purple",
+    "Colors_Red",
+    "Colors_Safety",
+    "Colors_White",
+    "Colors_Yellow",
+    "Fabric_Jersey - Blend",
+    "Features_Moisture Wicking",
+    "Gender-Age_Men's",
+    "Master",
+    "Placket / Neck_3 Button",
+    "Sleeve Length_Short",
+    "YGroup_g880"
+   ],
+   "options": [
+    {
+     "name": "Color",
+     "values": [
+      "ASH GREY",
+      "BLACK"
+     ]
+    },
+    {
+     "name": "Size",
+     "values": [
+      "S",
+      "M"
+     ]
+    }
+   ],
+   "variants": [
+    {
+     "id": 42441494102099,
+     "title": "ASH GREY / S",
+     "option1": "ASH GREY",
+     "option2": "S",
+     "option3": null,
+     "sku": "00821780009474-V2",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": {
+      "id": 32577623621715,
+      "product_id": 7004309487699,
+      "position": 1,
+      "created_at": "2023-07-11T23:27:04-04:00",
+      "updated_at": "2025-11-06T14:36:35-05:00",
+      "alt": null,
+      "width": 1200,
+      "height": 1500,
+      "src": "https://cdn.shopify.com/s/files/1/0558/0265/8899/files/g880_50_p_68d18afd-65bf-4607-902f-96f59d6658ff.jpg?v=1762457795",
+      "variant_ids": [
+       42441494102099,
+       42441494134867,
+       42441494167635,
+       42441494200403,
+       42441494233171,
+       42441494265939,
+       42441494298707,
+       42441494364243
+      ]
+     },
+     "available": true,
+     "price": "9.21",
+     "grams": 258,
+     "compare_at_price": null,
+     "position": 1,
+     "product_id": 7004309487699,
+     "created_at": "2025-01-21T01:24:43-05:00",
+     "updated_at": "2026-12-15T13:18:12-05:00"
+    },
+    {
+     "id": 42441494134867,
+     "title": "ASH GREY / M",
+     "option1": "ASH GREY",
+     "option2": "M",
+     "option3": null,
+     "sku": "00821780009475-V2",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": {
+      "id": 32577623621715,
+      "product_id": 7004309487699,
+      "position": 1,
+      "created_at": "2023-07-11T23:27:04-04:00",
+      "updated_at": "2025-11-06T14:36:35-05:00",
+      "alt": null,
+      "width": 1200,
+      "height": 1500,
+      "src": "https://cdn.shopify.com/s/files/1/0558/0265/8899/files/g880_50_p_68d18afd-65bf-4607-902f-96f59d6658ff.jpg?v=1762457795",
+      "variant_ids": [
+       42441494102099,
+       42441494134867,
+       42441494167635,
+       42441494200403,
+       42441494233171,
+       42441494265939,
+       42441494298707,
+       42441494364243
+      ]
+     },
+     "available": true,
+     "price": "9.21",
+     "grams": 286,
+     "compare_at_price": null,
+     "position": 2,
+     "product_id": 7004309487699,
+     "created_at": "2025-01-21T01:24:43-05:00",
+     "updated_at": "2026-12-15T13:18:12-05:00"
+    }
+   ]
+  },
+  {
+   "id": 7004308471891,
+   "title": "Gildan G520 Adult Heavy Cotton Tank",
+   "handle": "gildan-g520",
+   "vendor": "Gildan",
+   "product_type": "T-Shirts",
+   "tags": [
+    "Blank Apparel",
+    "Colors_Black",
+    "Colors_Blue",
+    "Colors_Gray",
+    "Colors_Green",
+    "Colors_Orange",
+    "Colors_Purple",
+    "Colors_Red",
+    "Colors_Safety",
+    "Colors_White",
+    "Cuffs_Open",
+    "Fabric_100% cotton",
+    "Fit_standard cut",
+    "Gender-Age_Unisex",
+    "Master",
+    "Neckline_Crew",
+    "Sleeve Length_None",
+    "Sleeve Style_Tank",
+    "Tag_Tearaway",
+    "tank-tops",
+    "Type_Basic",
+    "Waist_Open",
+    "Weight_5 oz.",
+    "YGroup_g520"
+   ],
+   "options": [
+    {
+     "name": "Color",
+     "values": [
+      "BLACK",
+      "FOREST GREEN"
+     ]
+    },
+    {
+     "name": "Size",
+     "values": [
+      "XS",
+      "S"
+     ]
+    }
+   ],
+   "variants": [
+    {
+     "id": 42439333183571,
+     "title": "BLACK / XS",
+     "option1": "BLACK",
+     "option2": "XS",
+     "option3": null,
+     "sku": "00821780038535-V2",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": {
+      "id": 36737215430739,
+      "product_id": 7004308471891,
+      "position": 10,
+      "created_at": "2025-01-20T15:28:13-05:00",
+      "updated_at": "2025-01-20T22:23:23-05:00",
+      "alt": null,
+      "width": 1200,
+      "height": 1500,
+      "src": "https://cdn.shopify.com/s/files/1/0558/0265/8899/files/g520_51_p.jpg?v=1737429803",
+      "variant_ids": [
+       42439333183571,
+       42439333216339,
+       42439333249107,
+       42439333281875,
+       42439333314643,
+       42439333347411,
+       42439333380179
+      ]
+     },
+     "available": false,
+     "price": "9.15",
+     "grams": 113,
+     "compare_at_price": null,
+     "position": 1,
+     "product_id": 7004308471891,
+     "created_at": "2025-01-20T15:26:01-05:00",
+     "updated_at": "2026-12-15T13:18:12-05:00"
+    },
+    {
+     "id": 42439333216339,
+     "title": "BLACK / S",
+     "option1": "BLACK",
+     "option2": "S",
+     "option3": null,
+     "sku": "00821780038536-V2",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": {
+      "id": 36737215430739,
+      "product_id": 7004308471891,
+      "position": 10,
+      "created_at": "2025-01-20T15:28:13-05:00",
+      "updated_at": "2025-01-20T22:23:23-05:00",
+      "alt": null,
+      "width": 1200,
+      "height": 1500,
+      "src": "https://cdn.shopify.com/s/files/1/0558/0265/8899/files/g520_51_p.jpg?v=1737429803",
+      "variant_ids": [
+       42439333183571,
+       42439333216339,
+       42439333249107,
+       42439333281875,
+       42439333314643,
+       42439333347411,
+       42439333380179
+      ]
+     },
+     "available": true,
+     "price": "4.73",
+     "grams": 127,
+     "compare_at_price": null,
+     "position": 2,
+     "product_id": 7004308471891,
+     "created_at": "2025-01-20T15:26:01-05:00",
+     "updated_at": "2026-12-15T13:18:12-05:00"
+    }
+   ]
+  },
+  {
+   "id": 7004307521619,
+   "title": "Gildan G200T Adult Ultra Cotton Tall T-Shirt",
+   "handle": "gildan-g200t",
+   "vendor": "Gildan",
+   "product_type": "T-Shirts",
+   "tags": [
+    "Blank Apparel",
+    "Colors_Blue",
+    "Colors_Gray",
+    "Colors_Red",
+    "Colors_Safety",
+    "Colors_White",
+    "Fabric_100% Cotton",
+    "Fit_Standard Cut",
+    "Gender-Age_Men's",
+    "Master",
+    "Neckline_Crew",
+    "short-sleeve",
+    "Sleeve Length_Short",
+    "Sleeve Style_Set-In",
+    "Type_Basic",
+    "Weight_6 oz.",
+    "YGroup_g200t"
+   ],
+   "options": [
+    {
+     "name": "Color",
+     "values": [
+      "CHARCOAL",
+      "NAVY"
+     ]
+    },
+    {
+     "name": "Size",
+     "values": [
+      "LT",
+      "XLT"
+     ]
+    }
+   ],
+   "variants": [
+    {
+     "id": 42436795891795,
+     "title": "CHARCOAL / LT",
+     "option1": "CHARCOAL",
+     "option2": "LT",
+     "option3": null,
+     "sku": "00191675065736-V2",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": {
+      "id": 36735521161299,
+      "product_id": 7004307521619,
+      "position": 2,
+      "created_at": "2025-01-20T10:53:41-05:00",
+      "updated_at": "2025-01-20T10:53:52-05:00",
+      "alt": null,
+      "width": 1200,
+      "height": 1500,
+      "src": "https://cdn.shopify.com/s/files/1/0558/0265/8899/files/g200t_43_p.jpg?v=1737388432",
+      "variant_ids": [
+       42436795891795,
+       42436795924563,
+       42436795957331,
+       42436795990099
+      ]
+     },
+     "available": true,
+     "price": "9.23",
+     "grams": 281,
+     "compare_at_price": null,
+     "position": 1,
+     "product_id": 7004307521619,
+     "created_at": "2025-01-20T10:52:06-05:00",
+     "updated_at": "2026-12-15T13:18:12-05:00"
+    },
+    {
+     "id": 42436795924563,
+     "title": "CHARCOAL / XLT",
+     "option1": "CHARCOAL",
+     "option2": "XLT",
+     "option3": null,
+     "sku": "00821780013113-V2",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": {
+      "id": 36735521161299,
+      "product_id": 7004307521619,
+      "position": 2,
+      "created_at": "2025-01-20T10:53:41-05:00",
+      "updated_at": "2025-01-20T10:53:52-05:00",
+      "alt": null,
+      "width": 1200,
+      "height": 1500,
+      "src": "https://cdn.shopify.com/s/files/1/0558/0265/8899/files/g200t_43_p.jpg?v=1737388432",
+      "variant_ids": [
+       42436795891795,
+       42436795924563,
+       42436795957331,
+       42436795990099
+      ]
+     },
+     "available": true,
+     "price": "9.23",
+     "grams": 313,
+     "compare_at_price": null,
+     "position": 2,
+     "product_id": 7004307521619,
+     "created_at": "2025-01-20T10:52:06-05:00",
+     "updated_at": "2026-12-15T13:18:12-05:00"
+    }
+   ]
+  },
+  {
+   "id": 7004309160019,
+   "title": "Gildan G670L Ladies' Softstyle CVC T-Shirt",
+   "handle": "gildan-g670l",
+   "vendor": "Gildan",
+   "product_type": "T-Shirts",
+   "tags": [
+    "Blank Apparel",
+    "Colors_Black",
+    "Colors_Blue",
+    "Colors_Gray",
+    "Colors_Pink",
+    "Colors_Purple",
+    "Colors_Red",
+    "Colors_White",
+    "Cuffs_Open",
+    "Fabric_Cotton-Poly",
+    "Features_Ringspun",
+    "Fit_Standard Cut",
+    "Gender-Age_Ladies'",
+    "Master",
+    "Neckline_Crew",
+    "New_New",
+    "short-sleeve",
+    "Sleeve Length_Short",
+    "Sleeve Style_Set-In",
+    "Tag_Tearaway",
+    "Type_Basic",
+    "Waist_Open",
+    "Weight_4 oz.",
+    "YGroup_g670l"
+   ],
+   "options": [
+    {
+     "name": "Color",
+     "values": [
+      "DUSTY ROSE",
+      "GUNMETAL"
+     ]
+    },
+    {
+     "name": "Size",
+     "values": [
+      "S",
+      "M"
+     ]
+    }
+   ],
+   "variants": [
+    {
+     "id": 42436874567763,
+     "title": "DUSTY ROSE / S",
+     "option1": "DUSTY ROSE",
+     "option2": "S",
+     "option3": null,
+     "sku": "00191675326325-V2",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": {
+      "id": 32577623064659,
+      "product_id": 7004309160019,
+      "position": 1,
+      "created_at": "2023-07-11T23:26:52-04:00",
+      "updated_at": "2025-11-06T14:36:29-05:00",
+      "alt": null,
+      "width": 1200,
+      "height": 1500,
+      "src": "https://cdn.shopify.com/s/files/1/0558/0265/8899/files/g670l_cm_p_fe183563-df67-482f-9cb6-379a28c580e1.jpg?v=1762457789",
+      "variant_ids": [
+       42436874567763,
+       42436874600531,
+       42436874633299,
+       42436874666067,
+       42436874698835
+      ]
+     },
+     "available": true,
+     "price": "6.16",
+     "grams": 136,
+     "compare_at_price": null,
+     "position": 1,
+     "product_id": 7004309160019,
+     "created_at": "2025-01-20T10:54:35-05:00",
+     "updated_at": "2026-12-15T13:18:12-05:00"
+    },
+    {
+     "id": 42436874600531,
+     "title": "DUSTY ROSE / M",
+     "option1": "DUSTY ROSE",
+     "option2": "M",
+     "option3": null,
+     "sku": "00191675326332-V2",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": {
+      "id": 32577623064659,
+      "product_id": 7004309160019,
+      "position": 1,
+      "created_at": "2023-07-11T23:26:52-04:00",
+      "updated_at": "2025-11-06T14:36:29-05:00",
+      "alt": null,
+      "width": 1200,
+      "height": 1500,
+      "src": "https://cdn.shopify.com/s/files/1/0558/0265/8899/files/g670l_cm_p_fe183563-df67-482f-9cb6-379a28c580e1.jpg?v=1762457789",
+      "variant_ids": [
+       42436874567763,
+       42436874600531,
+       42436874633299,
+       42436874666067,
+       42436874698835
+      ]
+     },
+     "available": true,
+     "price": "6.16",
+     "grams": 149,
+     "compare_at_price": null,
+     "position": 2,
+     "product_id": 7004309160019,
+     "created_at": "2025-01-20T10:54:35-05:00",
+     "updated_at": "2026-12-15T13:18:12-05:00"
+    }
+   ]
+  },
+  {
+   "id": 7004308439123,
+   "title": "Gildan G510P Toddler Heavy Cotton T-Shirt",
+   "handle": "gildan-g510p",
+   "vendor": "Gildan",
+   "product_type": "Infants | Toddlers",
+   "tags": [
+    "Blank Apparel",
+    "Colors_Black",
+    "Colors_Blue",
+    "Colors_Gray",
+    "Colors_Red",
+    "Colors_White",
+    "Fabric_100% Cotton",
+    "Gender-Age_Toddler",
+    "Master",
+    "Popular",
+    "Sleeve Length_Short",
+    "Type_Short Sleeve T-Shirts",
+    "YGroup_g510p"
+   ],
+   "options": [
+    {
+     "name": "Color",
+     "values": [
+      "BLACK",
+      "LIGHT BLUE"
+     ]
+    },
+    {
+     "name": "Size",
+     "values": [
+      "2T",
+      "3T"
+     ]
+    }
+   ],
+   "variants": [
+    {
+     "id": 42436844912723,
+     "title": "BLACK / 2T",
+     "option1": "BLACK",
+     "option2": "2T",
+     "option3": null,
+     "sku": "00821780093130-V2",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": {
+      "id": 32577621426259,
+      "product_id": 7004308439123,
+      "position": 1,
+      "created_at": "2023-07-11T23:26:22-04:00",
+      "updated_at": "2025-11-06T14:36:13-05:00",
+      "alt": null,
+      "width": 1200,
+      "height": 1500,
+      "src": "https://cdn.shopify.com/s/files/1/0558/0265/8899/files/g510p_51_p_d37364bf-ef0a-47d4-8c40-72dbca770950.jpg?v=1762457773",
+      "variant_ids": [
+       42436844912723,
+       42436844945491,
+       42436844978259,
+       42436845011027,
+       42436845043795
+      ]
+     },
+     "available": true,
+     "price": "3.30",
+     "grams": 63,
+     "compare_at_price": null,
+     "position": 1,
+     "product_id": 7004308439123,
+     "created_at": "2025-01-20T10:53:28-05:00",
+     "updated_at": "2026-12-15T13:18:12-05:00"
+    },
+    {
+     "id": 42436844945491,
+     "title": "BLACK / 3T",
+     "option1": "BLACK",
+     "option2": "3T",
+     "option3": null,
+     "sku": "00821780093129-V2",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": {
+      "id": 32577621426259,
+      "product_id": 7004308439123,
+      "position": 1,
+      "created_at": "2023-07-11T23:26:22-04:00",
+      "updated_at": "2025-11-06T14:36:13-05:00",
+      "alt": null,
+      "width": 1200,
+      "height": 1500,
+      "src": "https://cdn.shopify.com/s/files/1/0558/0265/8899/files/g510p_51_p_d37364bf-ef0a-47d4-8c40-72dbca770950.jpg?v=1762457773",
+      "variant_ids": [
+       42436844912723,
+       42436844945491,
+       42436844978259,
+       42436845011027,
+       42436845043795
+      ]
+     },
+     "available": true,
+     "price": "3.30",
+     "grams": 72,
+     "compare_at_price": null,
+     "position": 2,
+     "product_id": 7004308439123,
+     "created_at": "2025-01-20T10:53:28-05:00",
+     "updated_at": "2026-12-15T13:18:12-05:00"
+    }
+   ]
+  },
+  {
+   "id": 7004367192147,
+   "title": "Gildan G182 Adult Heavy Blend Adult 50/50 Sweatpant",
+   "handle": "gildan-g182",
+   "vendor": "Gildan",
+   "product_type": "Pants",
+   "tags": [
+    "Blank Apparel",
+    "Master",
+    "YGroup_g182"
+   ],
+   "options": [
+    {
+     "name": "Color",
+     "values": [
+      "ASH",
+      "BLACK"
+     ]
+    },
+    {
+     "name": "Size",
+     "values": [
+      "S",
+      "M"
+     ]
+    }
+   ],
+   "variants": [
+    {
+     "id": 42433177845843,
+     "title": "ASH / S",
+     "option1": "ASH",
+     "option2": "S",
+     "option3": null,
+     "sku": "00821780000415-V2",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": {
+      "id": 32577802207315,
+      "product_id": 7004367192147,
+      "position": 1,
+      "created_at": "2023-07-12T00:07:47-04:00",
+      "updated_at": "2025-11-06T14:57:10-05:00",
+      "alt": "Gildan G182 Adult Heavy Blend Adult 50/50 Sweatpant - Ninja Transfers",
+      "width": 1200,
+      "height": 1500,
+      "src": "https://cdn.shopify.com/s/files/1/0558/0265/8899/files/gildan-g182-adult-heavy-blend-adult-5050-sweatpantgildan-138540.jpg?v=1762459030",
+      "variant_ids": [
+       42433177845843,
+       42433177976915,
+       42433178075219,
+       42433178206291,
+       42433178337363
+      ]
+     },
+     "available": true,
+     "price": "14.05",
+     "grams": 381,
+     "compare_at_price": null,
+     "position": 1,
+     "product_id": 7004367192147,
+     "created_at": "2025-01-17T15:24:36-05:00",
+     "updated_at": "2026-12-15T13:18:12-05:00"
+    },
+    {
+     "id": 42433177976915,
+     "title": "ASH / M",
+     "option1": "ASH",
+     "option2": "M",
+     "option3": null,
+     "sku": "00821780000416-V2",
+     "requires_shipping": true,
+     "taxable": true,
+     "featured_image": {
+      "id": 32577802207315,
+      "product_id": 7004367192147,
+      "position": 1,
+      "created_at": "2023-07-12T00:07:47-04:00",
+      "updated_at": "2025-11-06T14:57:10-05:00",
+      "alt": "Gildan G182 Adult Heavy Blend Adult 50/50 Sweatpant - Ninja Transfers",
+      "width": 1200,
+      "height": 1500,
+      "src": "https://cdn.shopify.com/s/files/1/0558/0265/8899/files/gildan-g182-adult-heavy-blend-adult-5050-sweatpantgildan-138540.jpg?v=1762459030",
+      "variant_ids": [
+       42433177845843,
+       42433177976915,
+       42433178075219,
+       42433178206291,
+       42433178337363
+      ]
+     },
+     "available": true,
+     "price": "14.05",
+     "grams": 394,
+     "compare_at_price": null,
+     "position": 2,
+     "product_id": 7004367192147,
+     "created_at": "2025-01-17T15:24:36-05:00",
+     "updated_at": "2026-12-15T13:18:12-05:00"
+    }
+   ]
+  }
+ ]
+}

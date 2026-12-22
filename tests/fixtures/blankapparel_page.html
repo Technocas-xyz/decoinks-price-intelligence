@@ -1,0 +1,53 @@
+<html><head><title>Gildan 5000</title><script>
+class AjaxPreload {
+
+        statusStruct = 0; statusOptions = 0; dataStruct = ""; dataOptions = "";
+
+        req = new XMLHttpRequest(); reqOptions = new XMLHttpRequest();
+
+
+
+
+
+        processItemOptions(e, operator) {
+
+        this.statusOptions = this.statusOptions | operator;
+
+        //console.log(`processItemOptions called ${operator}. Status ${this.statusOptions}. Item ${this.itemid}`)
+
+        if (operator == 1) {
+
+        this.dataOptions = this.reqOptions.response;
+
+        }
+
+        }
+
+
+
+        constructor(itemId) {
+
+        this.itemid = itemId;
+
+
+
+        this.reqOptions.addEventListener("load", (e) => { this.processItemOptions(e, 1) });
+
+        this.reqOptions.open("GET", `/item/ajaxitemoptions/${this.itemid}`);
+
+        this.reqOptions.responseType = "json";
+
+        this.reqOptions.timeout = 15000;
+
+        this.reqOptions.send();
+
+        }
+
+        }
+
+
+
+        let ajaxPreload = new AjaxPreload(12568);
+
+    
+</script></head><body></body></html>

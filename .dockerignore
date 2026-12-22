@@ -1,0 +1,13 @@
+.env
+.git
+venv/
+.venv/
+pip.db
+*.db
+*.dump
+*.bak
+*.xlsx
+.scratch/
+.pytest_cache/
+__pycache__/
+**/__pycache__/

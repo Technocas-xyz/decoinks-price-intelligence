@@ -1,0 +1,221 @@
+# Editable config — target aur competitors yahan badlo, code nahi.
+
+# ---- Abhi kya scrape karna hai ----
+target:
+  # Brands: name = DB ka brand (kabhi mat badlo), aliases = sites ke text mein brand pehchanne ke liye (lowercase)
+  brands:
+    - {name: Gildan, aliases: [gildan]}
+    - {name: BELLA+CANVAS, aliases: ["bella+canvas", "bella canvas", "bella + canvas", "bellacanvas", "bella"]}
+    # strip_prefix: site-naam ka brand prefix hata ke bhi style dhoondo (ShirtSpace "J363L", "J560R")
+    - {name: JERZEES, aliases: ["jerzees", "jerzee"], strip_prefix: j}
+    # Comfort Colors: "C1717" / "CC1745" prefix hatao. youth_styles: youth jinke code mein Y/B suffix nahi (9018: XS-XL youth)
+    - {name: Comfort Colors, aliases: ["comfort colors", "comfortcolors", "comfort-colors"], strip_prefix: [cc, c],
+       youth_styles: ["9018"]}
+    # Phase 8. include = brand ke extra t-shirt words (Jiffy / Blankstyle titles mein "Tee" nahi hota:
+    # "Unisex Triblend Crew", "Men's Tall Beefy-T"). Sirf tab lagte hain jab category mein exclude word na ho.
+    - {name: Next Level, aliases: ["next level", "next level apparel", "nextlevel", "next-level"], strip_prefix: [nl, n],
+       youth_styles: ["3310", "3311", "3312", "6310", "3710", "3712", "1310"],
+       include: [crew, v, dolman, raglan, scoop, princess]}
+    # trust_listing: Hanes listing pages sirf Hanes dikhate hain; Blankstyle "S04V Nano-T Women's V Neck T Shirts" mein
+    # "Hanes" nahi, phir bhi style match ho (alias table phir bhi Hanes ki hi hai)
+    - {name: Hanes, aliases: ["hanes"], strip_prefix: [h], youth_styles: ["5370", "5480", "54500"], trust_listing: true,
+       include: [beefy t, nano t, essential t, perfect t, authentic t, cool dri]}
+    # "PC" style code ka hissa hai (PC54, PC54Y): strip NAHI. Ninja/BA "Port & Co", Jiffy "portcompany" bhi.
+    - {name: Port & Company, aliases: ["port & company", "port and company", "port company", "port-company", "portandcompany",
+                                       "port & co", "port-co", "portcompany"],
+       tall_styles: ["PC54T", "PC55T", "PC61T", "PC55LST", "PC55PT", "PC61PT", "PC61LST", "PC61LSPT"]}
+    # Phase 9. Aliases sirf poore naam (lowercase substring match): akela "smart" / "lane" / "ls" NAHI (dusre text
+    # mein bhi aa jaate hain, jaise "LAT" -> "flat", "plate"). Blank Apparel titles mein brand nahi, URL path mein hai
+    # (/t-shirts/.../shaka-wear/shmhss-...). Shaka codes sab sites pe same (SHMHSS, SHGD ...): koi strip rule nahi.
+    # include raglan: Blankstyle "SHRAGY Youth 6 oz., 3/4-Sleeve Raglan" (title mein tee nahi).
+    - {name: Shaka Wear, aliases: ["shaka wear", "shaka-wear", "shakawear", "shaka"], youth_styles: ["SHSSY", "SHRAGY"],
+       include: [raglan]}
+    # Smart Blanks sirf Blankstyle pe. Title "Adult Premium Wholesale Heavyweight T-shirt Cotton" (M1200) mein brand nahi,
+    # URL /smart-blanks-m1200-... mein hai. 3502 = youth (code mein Y nahi).
+    - {name: Smart Blanks, aliases: ["smart blanks", "smart-blanks", "smartblanks"], youth_styles: ["3502"]}
+    # Lane Seven: "LS" style code ka hissa hai (LS15001, LST002), strip NAHI. Blankstyle "Lane Seven Apparel".
+    - {name: Lane Seven, aliases: ["lane seven", "lane-seven", "laneseven"]}
+    # Tultex canonical = Ninja / Blank Apparel ka number (202, 245, 1900). ShirtSpace "T202" (Aliases: 202), Jiffy /
+    # ShirtSpace / Blankstyle "0245TC" (ShirtSpace Aliases: 245), "0213", "1900TC", "245YTC": strip_prefix t / 0 +
+    # strip_suffix tc. include v neck: Jiffy "Women's Slim Fit Fine Jersey V-Neck" (0214TC). Youth 235 / 265 / 295.
+    - {name: Tultex, aliases: ["tultex"], strip_prefix: [t, "0"], strip_suffix: [tc], youth_styles: ["235", "265", "295"],
+       include: [v neck]}
+    # Phase 10. Fruit of the Loom: poora naam ya Blankstyle slug "fruit-loom". Akela "fruit" alias NAHI; "fotl" sirf poora shabd.
+    # Abhi products sirf Blankstyle pe (4930). ShirtSpace / Jiffy pe brand page hai par 0 products (status not_found).
+    - {name: Fruit of the Loom, aliases: ["fruit of the loom", "fruit-of-the-loom", "fruit loom", "fruit-loom", "fruitoftheloom"],
+       word_aliases: [fotl]}
+    # LAT: chhota naam, isliye "aliases" nahi, sirf word_aliases (poora shabd): "LAT 6901", "/lat/", "lat-6901", "l-a-t-apparel".
+    # "flat" / "platinum" / "latte" / "plate" ke andar nahi pakadta. youth_styles: Ninja / Jiffy / BA pe youth ke sizes plain XS-XL.
+    - {name: LAT, word_aliases: [lat, l-a-t], youth_styles: ["2616", "6101", "6102", "6130", "6137", "6201"]}
+  # "all" = har brand ke saare t-shirt styles, ya list: ["5000", "3001", ...]
+  # Site-naam -> style_no mapping: config/style_aliases.yaml (brand-wise; youth / ladies / tall / CVC alag style_no)
+  styles: all
+  # T-shirt filter (normalize.is_tshirt): exclude word mile to skip, chahe include bhi ho
+  category_include: [t-shirt, tee, t shirt, tshirt, long sleeve tee]
+  category_exclude: [hoodie, hooded, sweatshirt, crewneck sweat, fleece, polo, jacket, tank, hat, cap, pant, short, jogger, bag,
+                     crop, cropped, toddler, infant, muscle, racerback, button, woven, dress shirt,
+                     sleeveless, turtleneck, hoody, bodysuit, onesie, creeper, romper, dress, cover up]
+  # Style seedha skip (title se pakda na jaye): ShirtSpace 8804 slug '...-rolled-cuff-musc' ('muscle' kata hua)
+  exclude_styles:
+    BELLA+CANVAS: ["8804"]
+    # Jiffy titles "Unisex French Terry Raglan Crew" (N9000), "PCH Basic Pullover Crew" (NL9002), "Long-Sleeve Crew with
+    # Pocket" (9001) mein 'crew'/'raglan' hai par ye sweatshirts hain (Ninja product_type "Sweatshirts | Fleece")
+    # 6933: Ninja title "French Terry RacerbackTank" (shabd jude hue, isliye 'racerback'/'tank' word match nahi hota)
+    Next Level: ["9000", "9001", "9002", "6933"]
+  # Canonical color -> sites pe jo naam ho sakte hain (lowercase)
+  colors:
+    # Matching case-insensitive (Ninja: "SOLID WHT BLEND" = "solid wht blend").
+    # Gildan Softstyle/Hammer ka "Pitch Black" = Black. BELLA+CANVAS ke "Solid" blends / triblends (aur Wht/Blk
+    # abbreviations) bhi White/Black. Slub, Heather/Hthr/Ht, Vintage, Fleck, Oxblood, Char wale NAHI.
+    White: [white, solid white blend, solid white triblend, sld white tb, solid white,
+            solid wht blend, solid wht triblend, sld wht blend]
+    # JERZEES "Black Ink" = Black (Pitch Black jaisa); "Black Ink Heather" list mein nahi -> skip
+    Black: [black, jet black, pitch black, solid black blend, solid black triblend, sld black tb, solid black,
+            solid blk blend, solid blk triblend, sld blk blend, black ink,
+            solid black tri blend]   # Tultex 254 (Ninja / Blankstyle); Jiffy "Solid Black" upar list mein hai
+    # Phase 9 near_colors (match NAHI, report mein): Lane Seven "Cloud Black" / "Vintage Black", Tultex "Vintage White" /
+    # "Washed Black" / "Heather Black" / "Black Heather" / "Black/ White" (two-tone raglan), Smart Blanks "Washed Black" /
+    # "Mineral Black" / "Shadow Black" / "Ash Black *pigment Dye"
+
+# id = competitor_id (DB mein yahi jaata hai, kabhi change mat karna)
+competitors:
+  # brand_urls = har brand ki listing (discovery). Kisi brand ka URL na ho to us site pe wo brand skip.
+  # product_urls (testing): {Gildan: [...], BELLA+CANVAS: [...]} -> discovery skip, sirf ye URLs.
+  - id: COMP001
+    key: ninja
+    name: Ninja Blanks
+    adapter: shopify
+    base_url: "https://ninjatransfers.com"
+    enabled: true
+    brand_urls:
+      Gildan: "https://ninjatransfers.com/collections/gildan"
+      BELLA+CANVAS: "https://ninjatransfers.com/collections/bella-canvas"
+      JERZEES: "https://ninjatransfers.com/collections/jerzees"
+      Comfort Colors: "https://ninjatransfers.com/collections/comfort-colors"
+      Next Level: "https://ninjatransfers.com/collections/next-level"
+      Hanes: "https://ninjatransfers.com/collections/hanes"
+      Port & Company: "https://ninjatransfers.com/collections/port-co"
+      Tultex: "https://ninjatransfers.com/collections/tultex"            # Shaka / Smart Blanks / Lane Seven: brands page pe nahi
+      LAT: "https://ninjatransfers.com/collections/lat-shirts"          # T-shirt collection (17). Fruit of the Loom: 525 collections mein nahi
+  - id: COMP002
+    key: blankapparel
+    name: Blank Apparel
+    adapter: blankapparel
+    base_url: "https://www.blankapparel.com"
+    enabled: true
+    brand_urls:
+      Gildan: "https://www.blankapparel.com/t-shirts/gildan"
+      BELLA+CANVAS: "https://www.blankapparel.com/t-shirts/bella-canvas"
+      JERZEES: "https://www.blankapparel.com/t-shirts/jerzees"
+      Comfort Colors: "https://www.blankapparel.com/t-shirts/comfort-colors"
+      Next Level: "https://www.blankapparel.com/t-shirts/next-level-apparel"
+      Hanes: "https://www.blankapparel.com/t-shirts/hanes"
+      Port & Company: "https://www.blankapparel.com/t-shirts/port-co"
+      Shaka Wear: "https://www.blankapparel.com/t-shirts/shaka-wear"
+      Lane Seven: "https://www.blankapparel.com/t-shirts/lane-seven"
+      Tultex: "https://www.blankapparel.com/t-shirts/tultex"      # Smart Blanks: /t-shirts brand list mein nahi
+      LAT: "https://www.blankapparel.com/t-shirts/l-a-t-apparel"        # Fruit of the Loom: 1278 brand URLs mein nahi
+  - id: COMP003
+    key: shirtspace
+    name: ShirtSpace
+    adapter: shirtspace
+    base_url: "https://www.shirtspace.com"
+    enabled: true
+    brand_urls:
+      Gildan: "https://www.shirtspace.com/gildan/t-shirts"
+      BELLA+CANVAS: "https://www.shirtspace.com/bella-canvas/t-shirts"
+      JERZEES: "https://www.shirtspace.com/jerzees/t-shirts"
+      Comfort Colors: "https://www.shirtspace.com/comfort-colors/t-shirts"
+      Next Level: "https://www.shirtspace.com/next-level/t-shirts"
+      Hanes: "https://www.shirtspace.com/hanes/t-shirts"
+      Port & Company: "https://www.shirtspace.com/port-company/t-shirts"
+      Shaka Wear: "https://www.shirtspace.com/shaka-wear/t-shirts"
+      Lane Seven: "https://www.shirtspace.com/lane-seven/t-shirts"
+      Tultex: "https://www.shirtspace.com/tultex/t-shirts"      # Smart Blanks: /brands pe nahi
+      Fruit of the Loom: "https://www.shirtspace.com/fruit-of-the-loom/t-shirts"   # brand page hai, 0 products (noindex)
+      LAT: "https://www.shirtspace.com/lat/t-shirts"                        # 2 pages (20 + 9)
+  # Jiffy: product pages (*.html) robots mein allowed; /api, /cart, /checkout, filter params (?size= ...) NAHI. Proxy nahi.
+  - id: COMP004
+    key: jiffy
+    name: Jiffy
+    adapter: jiffy
+    base_url: "https://www.jiffy.com"
+    enabled: true
+    crawl_delay: 3
+    brand_urls:
+      Gildan: "https://www.jiffy.com/brands/gildan/all-products"
+      BELLA+CANVAS: "https://www.jiffy.com/brands/bella-canvas/all-products"
+      JERZEES: "https://www.jiffy.com/brands/jerzees/all-products"
+      Comfort Colors: "https://www.jiffy.com/brands/comfort-colors/all-products"
+      Next Level: "https://www.jiffy.com/brands/next-level/all-products"
+      Hanes: "https://www.jiffy.com/brands/hanes/all-products"
+      Port & Company: "https://www.jiffy.com/brands/port-company/all-products"
+      Tultex: "https://www.jiffy.com/brands/tultex/all-products"     # Shaka / Smart Blanks / Lane Seven: /blank-apparel (All Brands) pe nahi
+      Fruit of the Loom: "https://www.jiffy.com/brands/fruit-of-the-loom/t-shirts"   # brand page hai, 0 products
+      LAT: "https://www.jiffy.com/brands/lat/t-shirts"                       # 30 products, 1 page
+  - id: COMP005
+    key: blankstyle
+    name: Blankstyle
+    adapter: blankstyle
+    base_url: "https://www.blankstyle.com"
+    enabled: true
+    crawl_delay: 5          # robots.txt Crawl-delay: 5
+    brand_urls:
+      Gildan: "https://www.blankstyle.com/gildan-t-shirts"
+      BELLA+CANVAS: "https://www.blankstyle.com/bellacanvas-t-shirts"   # /bella-canvas-t-shirts generic /t-shirts pe redirect hota hai
+      JERZEES: "https://www.blankstyle.com/jerzees-t-shirts"
+      Comfort Colors: "https://www.blankstyle.com/comfort-colors-t-shirts"
+      Next Level: "https://www.blankstyle.com/next-level-apparel/t-shirts"
+      Hanes: "https://www.blankstyle.com/hanes-t-shirts"
+      Port & Company: "https://www.blankstyle.com/port-company-t-shirts"
+      Shaka Wear: "https://www.blankstyle.com/shaka-wear-t-shirts"
+      Smart Blanks: "https://www.blankstyle.com/smart-blanks-t-shirts"
+      Lane Seven: "https://www.blankstyle.com/lane-seven-apparel-t-shirts"
+      Tultex: "https://www.blankstyle.com/tultex-t-shirts"
+      Fruit of the Loom: "https://www.blankstyle.com/fruit-of-the-loom-t-shirts"   # 1 product (4930). LAT: Blankstyle pe nahi
+  # S&S Activewear: OFFICIAL REST API (adapter ssapi), scraping nahi. Credentials .env: SS_ACCOUNT, SS_API_KEY.
+  # brand_urls ki values URL nahi, S&S /styles search term hain (match_brand se brand pakda jaata hai, isliye spelling
+  # tolerant). Sirf Gildan / "Bella + Canvas" docs ke example mein dikhe; baaki brands S&S pe hain ya nahi, pehle run mein
+  # pata chalega (styles khaali -> issue line "returned nothing"). product_slugs: sirf wahi brand jinka
+  # ssactivewear.com/p/<slug>/<style> URL asli page se verify hua (gildan, jerzees).
+  # Rows: COMP009 = piece / dozen / case price; COMP010 (neeche) = customerPrice, usi run se aati hain (data_from).
+  - id: COMP009
+    key: ssapi
+    name: S&S Activewear
+    adapter: ssapi
+    base_url: "https://api.ssactivewear.com/v2/"
+    enabled: true
+    cost_competitor_id: COMP010
+    product_slugs: {Gildan: gildan, JERZEES: jerzees}
+    brand_urls:
+      Gildan: "Gildan"
+      BELLA+CANVAS: "Bella + Canvas"
+      JERZEES: "Jerzees"
+      Comfort Colors: "Comfort Colors"
+      Next Level: "Next Level"
+      Hanes: "Hanes"
+      Port & Company: "Port & Company"
+      Shaka Wear: "Shaka Wear"
+      Smart Blanks: "Smart Blanks"
+      Lane Seven: "Lane Seven"
+      Tultex: "Tultex"
+      Fruit of the Loom: "Fruit of the Loom"
+      LAT: "LAT"
+  - {id: COMP010, key: sscost, name: "S&S (Our Cost)", adapter: ssapi, base_url: "https://api.ssactivewear.com/v2/", enabled: true, data_from: COMP009}
+  # AllDayShirts: AWS WAF CAPTCHA. Apparel N Bags: sale price login/cart ke baad. ShirtMax: Cloudflare challenge.
+  - {id: COMP006, key: alldayshirts, name: AllDayShirts,   adapter: sitemap, base_url: "https://www.alldayshirts.com", enabled: false}
+  - {id: COMP007, key: apparelnbags, name: Apparel N Bags, adapter: sitemap, base_url: "https://www.apparelnbags.com", enabled: false}
+  - {id: COMP008, key: shirtmax,     name: ShirtMax,       adapter: sitemap, base_url: "https://www.shirtmax.com", enabled: false}
+# Optional per competitor: crawl_delay (seconds; default http.delay_seconds) aur
+# product_urls (diye hon to discovery skip, sirf ye URLs scrape hote hain).
+
+schedule:
+  daily_cron: "0 3 * * *"   # roz 3 AM UTC
+
+http:
+  timeout_seconds: 30
+  delay_seconds: 2.0        # har request ke beech wait
+  max_retries: 3
+  stop_after_blocks: 3      # 403/429 itni baar -> site skip + alert
+  user_agent: "TechnocasPriceBot/1.0 (+contact: admin@example.com)"
+

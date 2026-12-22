@@ -1,0 +1,153 @@
+{
+    "id":  7004324233299,
+    "title":  "Bella + Canvas 3650 Unisex Poly-Cotton Short-Sleeve T-Shirt",
+    "handle":  "bellacanvas-3650",
+    "vendor":  "Bella + Canvas",
+    "product_type":  "T-Shirts",
+    "options":  [
+                    {
+                        "name":  "Color",
+                        "values":  [
+                                       "ASPHALT",
+                                       "ASPHALT SLUB",
+                                       "BERRY",
+                                       "BLACK",
+                                       "BLK ACID WASH",
+                                       "CHARCOAL MARBLE",
+                                       "DP HTR SPECKLED",
+                                       "GREY ACID WASH",
+                                       "KELLY",
+                                       "NATURAL SLUB",
+                                       "NEON ORANGE",
+                                       "NEON PINK",
+                                       "RED",
+                                       "RED SPECKLED",
+                                       "STONE MARBLE",
+                                       "WHITE",
+                                       "WHITE MARBLE",
+                                       "WHITE SLUB"
+                                   ]
+                    },
+                    {
+                        "name":  "Size",
+                        "values":  [
+                                       "XS",
+                                       "S",
+                                       "M",
+                                       "L",
+                                       "XL",
+                                       "2XL"
+                                   ]
+                    }
+                ],
+    "variants":  [
+                     {
+                         "id":  42443059920979,
+                         "option1":  "BLACK",
+                         "option2":  "XS",
+                         "price":  "6.17",
+                         "compare_at_price":  null,
+                         "available":  true,
+                         "sku":  "00884913300057-V2"
+                     },
+                     {
+                         "id":  42443059953747,
+                         "option1":  "BLACK",
+                         "option2":  "S",
+                         "price":  "6.94",
+                         "compare_at_price":  null,
+                         "available":  true,
+                         "sku":  "00884913171053-V2"
+                     },
+                     {
+                         "id":  42443059986515,
+                         "option1":  "BLACK",
+                         "option2":  "M",
+                         "price":  "6.94",
+                         "compare_at_price":  null,
+                         "available":  true,
+                         "sku":  "00884913171060-V2"
+                     },
+                     {
+                         "id":  42443060019283,
+                         "option1":  "BLACK",
+                         "option2":  "L",
+                         "price":  "13.55",
+                         "compare_at_price":  null,
+                         "available":  false,
+                         "sku":  "00884913171077-V2"
+                     },
+                     {
+                         "id":  42443060052051,
+                         "option1":  "BLACK",
+                         "option2":  "XL",
+                         "price":  "13.55",
+                         "compare_at_price":  null,
+                         "available":  false,
+                         "sku":  "00884913171084-V2"
+                     },
+                     {
+                         "id":  42443060084819,
+                         "option1":  "BLACK",
+                         "option2":  "2XL",
+                         "price":  "9.43",
+                         "compare_at_price":  null,
+                         "available":  false,
+                         "sku":  "00884913171091-V2"
+                     },
+                     {
+                         "id":  42441163276371,
+                         "option1":  "WHITE",
+                         "option2":  "XS",
+                         "price":  "6.17",
+                         "compare_at_price":  null,
+                         "available":  true,
+                         "sku":  "00884913300101-V2"
+                     },
+                     {
+                         "id":  42441163178067,
+                         "option1":  "WHITE",
+                         "option2":  "S",
+                         "price":  "6.17",
+                         "compare_at_price":  null,
+                         "available":  true,
+                         "sku":  "00884913171305-V2"
+                     },
+                     {
+                         "id":  42441163079763,
+                         "option1":  "WHITE",
+                         "option2":  "M",
+                         "price":  "6.17",
+                         "compare_at_price":  null,
+                         "available":  true,
+                         "sku":  "00884913171312-V2"
+                     },
+                     {
+                         "id":  42441162981459,
+                         "option1":  "WHITE",
+                         "option2":  "L",
+                         "price":  "6.17",
+                         "compare_at_price":  null,
+                         "available":  true,
+                         "sku":  "00884913171329-V2"
+                     },
+                     {
+                         "id":  42441162883155,
+                         "option1":  "WHITE",
+                         "option2":  "XL",
+                         "price":  "6.17",
+                         "compare_at_price":  null,
+                         "available":  true,
+                         "sku":  "00884913171336-V2"
+                     },
+                     {
+                         "id":  42441162784851,
+                         "option1":  "WHITE",
+                         "option2":  "2XL",
+                         "price":  "9.38",
+                         "compare_at_price":  null,
+                         "available":  true,
+                         "sku":  "00884913171343-V2"
+                     }
+                 ]
+}

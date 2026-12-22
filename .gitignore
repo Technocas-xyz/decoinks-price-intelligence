@@ -1,0 +1,19 @@
+# secrets / local config
+.env
+
+# python
+venv/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# data, backups, reports (never commit)
+pip.db
+*.db
+*.bak
+*.dump
+*.xlsx
+
+# scratch
+.scratch/

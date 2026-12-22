@@ -1,0 +1,703 @@
+# Brand-wise: site pe jo naam/number milta hai (lowercase) -> hamara canonical style_no.
+# Har brand ki apni table (Gildan 3000 != BELLA+CANVAS 3001). Brand naam settings.yaml target.brands jaisa.
+# Gildan suffix rule: B = youth, L = ladies, T = tall. BELLA+CANVAS: Y = youth, CVC / triblend alag style_no.
+# Sirf yahan likhe tokens match hote hain (site ke product id jaise "1250" galti se style na ban jayein).
+# Naya naam mile to yahan add karo; jo match na ho wo run ke "unmatched" list mein aata hai.
+
+Gildan:
+  # --- Heavy Cotton 5000 / G500 ---
+  "5000": "5000"
+  g500: "5000"
+  "5000b": "5000B"
+  g500b: "5000B"
+  "5000l": "5000L"
+  g500l: "5000L"
+  "5000t": "5000T"
+  g5000t: "5000T"
+  g500t: "5000T"
+  "5100p": "5100P"          # toddler (sizes 2T-6T: abhi scope mein nahi, rows nahi banenge)
+  g510p: "5100P"
+  "5300": "5300"            # pocket tee
+  g530: "5300"
+  "5v00l": "5V00L"          # ladies v-neck
+  g500vl: "5V00L"
+  "5700": "5700"            # 3/4 raglan
+  g570: "5700"
+  # --- Heavy Cotton long sleeve ---
+  "5400": "5400"
+  g540: "5400"
+  "5400b": "5400B"
+  g540b: "5400B"
+  "5400l": "5400L"
+  g540l: "5400L"
+  # --- Ultra Cotton 2000 / G200 ---
+  "2000": "2000"
+  g200: "2000"
+  "2000b": "2000B"
+  g200b: "2000B"
+  "2000l": "2000L"
+  g200l: "2000L"
+  "2000t": "2000T"
+  g200t: "2000T"
+  "2300": "2300"           # pocket
+  g230: "2300"
+  "2400": "2400"           # long sleeve
+  g240: "2400"
+  "2400b": "2400B"
+  g240b: "2400B"
+  "2410": "2410"           # long sleeve pocket
+  g241: "2410"
+  # --- Light Cotton 3000 ---
+  "3000": "3000"
+  g300: "3000"
+  g3000: "3000"
+  "3000b": "3000B"
+  g300b: "3000B"
+  # --- Softstyle 64000 ---
+  "64000": "64000"
+  g640: "64000"
+  "64000b": "64000B"
+  g640b: "64000B"
+  "64000l": "64000L"
+  g640l: "64000L"
+  "64400": "64400"         # softstyle long sleeve
+  g644: "64400"
+  "64v00": "64V00"
+  g640v: "64V00"
+  "64v00l": "64V00L"
+  # --- Softstyle Midweight 65000 / CVC 67000 ---
+  "65000": "65000"
+  g650: "65000"
+  "65000b": "65000B"
+  g650b: "65000B"
+  "65000l": "65000L"
+  g650l: "65000L"
+  "67000": "67000"
+  g670: "67000"
+  "67000b": "67000B"
+  g670b: "67000B"
+  "75000": "75000"         # hammer maxweight
+  g750: "75000"
+  # --- Hammer ---
+  h000: "H000"
+  h300: "H300"
+  # --- DryBlend 50/50 ---
+  "8000": "8000"
+  g800: "8000"
+  "8000b": "8000B"
+  g800b: "8000B"
+  "8000l": "8000L"
+  g800l: "8000L"
+  "8000t": "8000T"
+  g800t: "8000T"
+  "8300": "8300"           # pocket
+  g830: "8300"
+  "8400": "8400"           # long sleeve
+  g840: "8400"
+  "8400b": "8400B"
+  # --- Performance ---
+  "42000": "42000"
+  g420: "42000"
+  "42000b": "42000B"
+  g420b: "42000B"
+  "42400": "42400"
+  g424: "42400"
+  # --- Ninja / BA / ShirtSpace pe mile extra naam ---
+  g670l: "67000L"
+  "67000l": "67000L"
+  g420l: "42000L"
+  "42000l": "42000L"
+  h400: "H400"
+  g64v: "64V00"
+  g64vl: "64V00L"
+  "64plsma": "64PLSMA"
+  "5000tj1": "5000T"           # Jiffy: Unisex Heavy Cotton Tall
+  "8000tj1": "8000T"           # Jiffy: Unisex DryBlend Tall
+  g640bcvc: "67000B"           # Jiffy: Youth Softstyle CVC
+  g641lcvc: "67000L"           # Jiffy: Women's Softstyle CVC
+  g6444cvc: "67400"            # Jiffy: Softstyle CVC Long Sleeve
+  # 6750L (Women's Triblend) jaan bujh ke unmatched
+  "880": "880"                 # Blank Apparel: Softstyle Women's Lightweight
+  # --- Softstyle CVC: ek hi product, Gildan ne naam badla (67000 -> 64000CVC). Sab 67000 family pe.
+  # Proof GAP_REPORT "Phase 4 fixes" mein: 4.6 oz, 60/40 ring-spun cotton/poly, 30 singles, teeno sites pe same.
+  "64000cvc": "67000"
+  g640cvc: "67000"
+  "64000bcvc": "67000B"        # youth CVC (Blankstyle: "Previous style number 67000B")
+  "64001lcvc": "67000L"        # women's CVC (S&S spec: "Previous style number 67000L")
+  "64440cvc": "67400"          # CVC long sleeve (S&S spec: "Previous style number 67400")
+  g674: "67400"                # ShirtSpace: Softstyle CVC long sleeve
+  "67400": "67400"
+  # --- Performance Core 46000 (4.7 oz 100% poly) ---
+  "46000": "46000"
+  g460: "46000"
+  "46000b": "46000B"
+  g460b: "46000B"
+  # --- Softstyle youth 4.5 oz G645B = 64500B (alag style, 64000B/G640B nahi). Kai sites pe discontinued.
+  "64500b": "64500B"
+  g645b: "64500B"
+  # Blankstyle pe mile Gildan performance styles
+  "42400l": "42400L"
+  "42400b": "42400B"
+  # Anvil-brand items ("Anvil 880 by Gildan", A6755, 6752, 982, 88VL) jaan bujh ke yahan NAHI: brand sirf Gildan.
+  # --- Lightweight 980 ---
+  "980": "980"
+  g980: "980"
+
+BELLA+CANVAS:
+  # Sites pe naam: 3001 / 3001C / BC3001 (C = "color" version, wahi product) -> 3001. B-prefix (B6400) = Bella ka prefix -> 6400.
+  # CVC, triblend, youth (Y), women's, heavyweight, garment-dyed (GD), USA-made (U), EcoMax ALAG style_no.
+  # Toddler (T) / infant (B suffix, e.g. 3001B) jaan bujh ke yahan NAHI (scope se bahar).
+  # --- Unisex Jersey 3001 ---
+  "3001": "3001"
+  "3001c": "3001"
+  bc3001: "3001"
+  bc3001c: "3001"
+  "3001cvc": "3001CVC"
+  bc3001cvc: "3001CVC"
+  "3001u": "3001U"          # Made in USA
+  "3001usa": "3001U"
+  "3001eco": "3001ECO"      # EcoMax
+  # --- Youth ---
+  "3001y": "3001Y"
+  bc3001y: "3001Y"
+  "3001ycvc": "3001YCVC"
+  "3001ycv": "3001YCVC"     # ShirtSpace naam
+  "3413y": "3413Y"
+  "3501y": "3501Y"
+  "3010y": "3010Y"
+  "3511y": "3511Y"
+  "3200y": "3200Y"
+  # --- Triblend ---
+  "3413": "3413"
+  "3413c": "3413"
+  bc3413: "3413"
+  "3415": "3415"            # triblend v-neck
+  "3415c": "3415"
+  "3513": "3513"            # triblend long sleeve
+  # --- Long sleeve ---
+  "3501": "3501"
+  bc3501: "3501"
+  "3501cvc": "3501CVC"
+  "3511": "3511"            # heavyweight long sleeve
+  "3425": "3425"            # long sleeve v-neck
+  "4651": "4651"
+  "4851gd": "4851GD"
+  # --- V-neck ---
+  "3005": "3005"
+  "3005cvc": "3005CVC"
+  "3655": "3655"
+  # --- Heavyweight ---
+  "3010": "3010"
+  "3010c": "3010"
+  "4610": "4610"
+  bc4610: "4610"
+  "4810gd": "4810GD"
+  # --- Baaki unisex / men's ---
+  "3200": "3200"            # 3/4 sleeve baseball
+  "3201": "3201"            # CVC raglan
+  "3301": "3301"            # sueded
+  "3301c": "3301"
+  "3650": "3650"            # poly-cotton
+  "3880": "3880"            # viscose
+  "3880c": "3880"
+  "3006": "3006"            # long body urban
+  "3003": "3003"
+  "3003c": "3003"
+  "3000": "3000"            # men's long sleeve baseball
+  "3000c": "3000"
+  "3014": "3014"            # raw neck
+  b3014: "3014"
+  # --- Women's ---
+  "6004": "6004"
+  b6004: "6004"
+  "6400": "6400"
+  b6400: "6400"
+  "6400cvc": "6400CVC"
+  "6405": "6405"
+  "6405cvc": "6405CVC"
+  "6413": "6413"            # women's relaxed triblend
+  "6415": "6415"
+  "8413": "8413"            # women's triblend
+  b8413: "8413"
+  "8435": "8435"
+  "6110": "6110"            # women's heavyweight
+  "6110gd": "6110GD"
+  "6500": "6500"            # women's long sleeve
+  b6500: "6500"
+  "6035": "6035"
+  b6035: "6035"
+  "1010": "1010"            # micro rib baby tee
+  "1010be": "1010"
+  "1200": "1200"
+  "1201": "1201"
+  "1501": "1501"
+  b2000: "2000"             # women's baby rib 3/4 raglan
+  "8801": "8801"
+  b8801: "8801"
+  "8804": "8804"            # Flowy Muscle T-Shirt: settings exclude_styles se skip (ShirtSpace title mein 'muscle' kata hai)
+  # 'BC' prefix (BC3005CVC, BC6400CVC, bc4810gd ...) normalize.strip_bc hatata hai; yahan bc-wale naam zaroori nahi
+  "3655c": "3655"
+  "3501ycvc": "3501YCVC"
+  "3501ycv": "3501YCVC"     # ShirtSpace naam
+  "3513y": "3513Y"          # youth triblend long sleeve
+  "3021": "3021"            # men's jersey pocket tee
+  "1201be": "1201BE"        # alag style_no (1201 se merge nahi)
+  "8815": "8815"
+  "8816": "8816"
+  "8821": "8821"
+  "8852": "8852"
+
+JERZEES:
+  # Live listings (Ninja, Blank Apparel, ShirtSpace, Jiffy, Blankstyle) se banayi list. Canonical = ShirtSpace ka "Style".
+  # "R" suffix = naya label version, same product: ShirtSpace pages ke "Aliases" field se confirm
+  # (560MR ~ 560M, 88MR ~ 88M, 29L ~ 29LS / 29LSR, 29P ~ 29MP / 29MPR, 21ML ~ 21LS / 21MLR).
+  # 'J' prefix (J363L, J560R) settings strip_prefix hatata hai. Youth (B / Y), long sleeve (L), pocket (P),
+  # women's (W), raglan (R) ALAG style_no. Hooded t-shirt (363LH) filter se skip.
+  # --- Dri-Power Active 50/50 ---
+  "29m": "29M"
+  "29mr": "29M"
+  "29b": "29B"              # youth
+  "29br": "29B"
+  "29l": "29L"              # long sleeve
+  "29ls": "29L"
+  "29lsr": "29L"
+  "29lr": "29L"
+  "29bl": "29BL"            # youth long sleeve
+  "29blr": "29BL"
+  "29p": "29P"              # pocket
+  "29mp": "29P"
+  "29mpr": "29P"
+  # --- Dri-Power Sport (100% poly) ---
+  "21m": "21M"
+  "21mr": "21M"
+  "21ml": "21ML"            # long sleeve
+  "21mlr": "21ML"
+  "21ls": "21ML"
+  "21b": "21B"              # youth
+  "21br": "21B"
+  # --- Classics / HiDENSI-T cotton ---
+  "363m": "363M"
+  "363mr": "363M"
+  "363l": "363L"            # long sleeve
+  "363y": "363Y"            # youth
+  # --- Premium Blend ring-spun ---
+  "560mr": "560MR"
+  "560m": "560MR"
+  "560ls": "560LSR"         # long sleeve
+  "560lsr": "560LSR"
+  "560l": "560LSR"
+  "560lje": "560LSR"        # Jiffy sku (title: "560LSR - ADULT T-SHIRT LS")
+  "560rr": "560RR"          # 3/4 sleeve raglan
+  "560r": "560RR"
+  # --- Premium cotton / Snow Heather / Ultimate / Triblend ---
+  "570mr": "570MR"
+  "570m": "570MR"
+  "88mr": "88MR"
+  "88m": "88MR"
+  "88wv": "88WV"            # women's v-neck
+  "88wvr": "88WV"
+  ic46m: "IC46M"
+  ic46b: "IC46B"            # youth
+  ic46l: "IC46L"            # long sleeve
+  "601mr": "601MR"          # triblend
+  "601m": "601MR"
+  "601rr": "601RR"          # triblend 3/4 raglan
+  "601r": "601RR"
+
+Comfort Colors:
+  # Live listings (Ninja, Blank Apparel, ShirtSpace, Jiffy, Blankstyle) se banayi list. Canonical = bina prefix/suffix number.
+  # 'C' / 'CC' prefix (C1717, CC1745) settings strip_prefix hatata hai. 'CC' suffix (6030CC) yahan map.
+  # ShirtSpace "Aliases" se confirm: C1717 ~ 1717 / CC1717, 6030CC ~ 6030 / CC6030, C9018 ~ 9018 / CC9018,
+  # C4410 ~ 4410 / CC4410, 1745 ~ CC1745.
+  # Pocket, long sleeve, youth, women's, lightweight, colorblast, pima ALAG style_no.
+  "1717": "1717"            # heavyweight tee (6.1 oz)
+  "6030": "6030"            # heavyweight pocket tee
+  "6030cc": "6030"
+  "6014": "6014"            # heavyweight long sleeve
+  "4410": "4410"            # long sleeve pocket
+  "9018": "9018"            # youth midweight (sizes youth: settings youth_styles)
+  "1745": "1745"            # colorblast
+  "1745y": "1745Y"          # youth colorblast
+  "6045": "6045"            # colorblast long sleeve
+  "3023cl": "3023CL"        # women's boxy
+  "2717": "2717"            # pima cotton
+  "2717l": "2717L"          # women's pima
+  "4017": "4017"            # lightweight 4.8 oz (ShirtSpace "C4017 4.8 oz adult tee")
+  "3199": "3199"            # ladies v-neck (ShirtSpace "C3199 ... ldy ... v-nck")
+
+Next Level:
+  # Live listings (Ninja, Blank Apparel, ShirtSpace, Jiffy, Blankstyle) se banayi list. Canonical = bina prefix/suffix number.
+  # 'N' / 'NL' prefix (N6210, NL7610) settings strip_prefix hatata hai; 'NL' / 'J1' suffix (6211NL, 7610J1) yahan map.
+  # ShirtSpace "Aliases" se confirm: N6210 ~ 6210 / NL6210, 6211NL ~ NL6211 / 6211, NL7610 ~ 7610, 3600 ~ NL3600.
+  # Youth (3310, 3311, 3312, 6310, 3710, 3712, 1310: settings youth_styles), women's, long sleeve, pocket, CVC,
+  # triblend, sueded, soft wash, heavyweight ALAG. Tank / crop / sleeveless / hoody / sweatshirt yahan NAHI.
+  "3600": "3600"
+  "3600sw": "3600SW"        # soft wash
+  "6210": "6210"            # CVC
+  "6211": "6211"            # CVC long sleeve
+  "6211nl": "6211"
+  "6240": "6240"            # CVC v-neck
+  "6251": "6251"            # CVC 3/4 raglan
+  "6200": "6200"            # poly/cotton
+  "6010": "6010"            # triblend
+  "6040": "6040"            # triblend v-neck
+  "6051": "6051"            # triblend 3/4 raglan
+  "6071": "6071"            # triblend long sleeve
+  "6410": "6410"            # sueded
+  "6411": "6411"            # sueded long sleeve
+  "6440": "6440"            # sueded v-neck
+  "3601": "3601"            # long sleeve
+  "3602": "3602"            # long body
+  "3604": "3604"            # ringer
+  "3605": "3605"            # pocket
+  "3650": "3650"            # raglan
+  "3200": "3200"            # v-neck
+  "2050": "2050"            # mock twist raglan
+  "1810": "1810"            # ideal jersey
+  "4600": "4600"            # eco heavyweight
+  "4210": "4210"            # eco performance
+  "7200": "7200"            # heavyweight
+  "7211": "7211"            # heavyweight long sleeve
+  "7211j1": "7211"
+  "7410": "7410"            # inspired dye
+  "7410s": "7410S"          # power crew
+  "7415": "7415"            # pocket (inspired dye / power crew)
+  "8211": "8211"            # thermal long sleeve
+  "8211j1": "8211"
+  # --- women's ---
+  "1510": "1510"
+  "1540": "1540"            # ideal v
+  "3900": "3900"            # boyfriend
+  "3910": "3910"
+  "3911": "3911"            # long sleeve
+  "3911nl": "3911"
+  "3940": "3940"            # relaxed v-neck
+  "5030": "5030"            # festival scoop
+  "6600": "6600"            # CVC relaxed
+  "6610": "6610"            # CVC
+  "6640": "6640"            # CVC deep v
+  "6710": "6710"            # triblend
+  "6730": "6730"            # triblend scoop
+  "6740": "6740"            # triblend deep v
+  "6760": "6760"            # triblend dolman
+  "7610": "7610"            # heavyweight boxy
+  "7610j1": "7610"
+  "8212": "8212"            # thermal long sleeve
+  "4240": "4240"            # eco performance
+  # --- youth ---
+  "3310": "3310"
+  "3311": "3311"            # long sleeve
+  "3311nl": "3311"
+  "3312": "3312"            # CVC
+  "6310": "6310"            # triblend
+  "3710": "3710"            # girls princess
+  "3712": "3712"            # girls princess CVC
+  "1310": "1310"            # youth ideal
+  # sweatshirts jinke Jiffy titles 'Crew' kehte hain: alias sirf isliye ki settings exclude_styles inhe skip kare
+  "9000": "9000"
+  "9001": "9001"
+  "9002": "9002"
+  "9002nl": "9002"
+
+Hanes:
+  # Live listings se banayi list. 'H' prefix (H5590, H5180R) settings strip_prefix hatata hai.
+  # ShirtSpace "Aliases" se confirm: 5250T ~ 5250 (yahan T = tagless, TALL NAHI), H5590 ~ 5590, 5190P ~ 5190,
+  # 54500 ~ 5450, H5180R ~ 5180R, 4820 ~ HN4820 / 482000.
+  # Tall: 518T, 5280T. Youth: 498Y, 484Y + settings youth_styles (5370, 5480, 54500). Women's: SL04, S04V, 42VT, 4830, 5680.
+  "5250": "5250"            # authentic
+  "5250t": "5250"
+  "5280": "5280"            # essential-t
+  "5280t": "5280T"          # tall
+  "5286": "5286"            # essential-t long sleeve
+  "5290p": "5290P"          # essential-t pocket
+  "5180": "5180"            # beefy-t
+  "5180r": "5180R"          # beefy-t retro
+  "5186": "5186"            # beefy-t long sleeve
+  "5190": "5190P"           # beefy-t pocket
+  "5190p": "5190P"
+  "518t": "518T"            # beefy-t tall
+  "5170": "5170"            # ecosmart 50/50
+  "4980": "4980"            # perfect-t / nano-t
+  "498pt": "498PT"          # perfect-t DTG
+  "42tb": "42TB"            # triblend
+  "4820": "4820"            # cool dri
+  "482000": "4820"
+  "hn4820": "4820"
+  "482l": "482L"            # cool dri long sleeve
+  "4873": "4873"            # cool dri cotton touch
+  "484l": "484L"            # cool dri cotton touch long sleeve
+  "5586": "5586"            # authentic long sleeve
+  "5590": "5590"            # authentic pocket
+  "5596": "5596"            # authentic long sleeve pocket
+  w110: "W110"              # workwear pocket
+  w120: "W120"              # workwear long sleeve pocket
+  bt100: "BT100"            # beefy-t vintage wash
+  gdh250: "GDH250"          # garment-dyed long sleeve pocket
+  # --- youth ---
+  "5370": "5370"
+  "5480": "5480"
+  "54500": "54500"
+  "5450": "54500"
+  "498y": "498Y"
+  "484y": "484Y"
+  # --- women's ---
+  sl04: "SL04"
+  s04v: "S04V"
+  "42vt": "42VT"
+  "4830": "4830"
+  "5680": "5680"
+
+Port & Company:
+  # Live listings (Blank Apparel, ShirtSpace, Blankstyle, Jiffy, Ninja) ke saare t-shirt codes. "PC" style ka HISSA hai:
+  # strip nahi hota, canonical = poora code (PC54, PC54Y, PC54LS, LPC54 alag). Y = youth, LS = long sleeve, P = pocket,
+  # T = tall (settings tall_styles), L-prefix = women's. Hooded tee / sleeveless / mock turtleneck / toddler / infant NAHI.
+  lpc099v: "LPC099V"
+  lpc147v: "LPC147V"
+  lpc150: "LPC150"
+  lpc150org: "LPC150ORG"
+  lpc330v: "LPC330V"
+  lpc380: "LPC380"
+  lpc381v: "LPC381V"
+  lpc450: "LPC450"
+  lpc450v: "LPC450V"
+  lpc450vls: "LPC450VLS"
+  lpc455v: "LPC455V"
+  lpc54: "LPC54"
+  lpc54ls: "LPC54LS"
+  lpc54v: "LPC54V"
+  lpc54vc: "LPC54VC"
+  lpc55: "LPC55"
+  lpc61: "LPC61"
+  pc01: "PC01"
+  pc099: "PC099"
+  pc099ls: "PC099LS"
+  pc099lsp: "PC099LSP"
+  pc099p: "PC099P"
+  pc099y: "PC099Y"
+  pc142: "PC142"
+  pc145: "PC145"
+  pc145y: "PC145Y"
+  pc147: "PC147"
+  pc147ls: "PC147LS"
+  pc147y: "PC147Y"
+  pc147yls: "PC147YLS"
+  pc148: "PC148"
+  pc148y: "PC148Y"
+  pc149: "PC149"
+  pc149y: "PC149Y"
+  pc150: "PC150"
+  pc330: "PC330"
+  pc330ls: "PC330LS"
+  pc330y: "PC330Y"
+  pc340: "PC340"
+  pc340y: "PC340Y"
+  pc380: "PC380"
+  pc380ls: "PC380LS"
+  pc380y: "PC380Y"
+  pc380yls: "PC380YLS"
+  pc381: "PC381"
+  pc381ls: "PC381LS"
+  pc381y: "PC381Y"
+  pc390: "PC390"
+  pc390y: "PC390Y"
+  pc43: "PC43"
+  pc43ls: "PC43LS"
+  pc43y: "PC43Y"
+  pc450: "PC450"
+  pc450ls: "PC450LS"
+  pc450y: "PC450Y"
+  pc455: "PC455"
+  pc455ls: "PC455LS"
+  pc455y: "PC455Y"
+  pc460: "PC460"
+  pc54: "PC54"
+  pc54c: "PC54C"
+  pc54dtg: "PC54DTG"
+  pc54ls: "PC54LS"
+  pc54p: "PC54P"
+  pc54pfd: "PC54PFD"
+  pc54r: "PC54R"
+  pc54t: "PC54T"
+  pc54v: "PC54V"
+  pc54y: "PC54Y"
+  pc54ydtg: "PC54YDTG"
+  pc54yls: "PC54YLS"
+  pc55: "PC55"
+  pc55ls: "PC55LS"
+  pc55lst: "PC55LST"
+  pc55p: "PC55P"
+  pc55pt: "PC55PT"
+  pc55rs: "PC55RS"
+  pc55t: "PC55T"
+  pc55y: "PC55Y"
+  pc55yrs: "PC55YRS"
+  pc600: "PC600"
+  pc600ls: "PC600LS"
+  pc600p: "PC600P"
+  pc61: "PC61"
+  pc61ls: "PC61LS"
+  pc61lsp: "PC61LSP"
+  pc61lspt: "PC61LSPT"
+  pc61lst: "PC61LST"
+  pc61p: "PC61P"
+  pc61pt: "PC61PT"
+  pc61t: "PC61T"
+  pc61y: "PC61Y"
+  usa100: "USA100"
+  usa100ls: "USA100LS"
+  usa100p: "USA100P"
+
+Shaka Wear:
+  # Phase 9. Live listings: Blank Apparel (URL slug), ShirtSpace (URL slug), Blankstyle (title + sku). Ninja / Jiffy pe brand nahi.
+  # Code teeno sites pe SAME (shmhss, shgd, shgdd, shass, shmhls, mol): koi strip rule nahi. Canonical = site code.
+  # Youth SHSSY / SHRAGY (settings youth_styles). MCS / SHGDC (crop), GMT (muscle), SHTANK yahan NAHI.
+  # SHMHSS Blankstyle table mein tall sizes bhi ('L TALL' ...): style SHMHSS hi, size LT / XLT / 2XLT / 3XLT.
+  shmhss: "SHMHSS"          # max heavyweight s/s
+  shmhls: "SHMHLS"          # max heavyweight l/s
+  shmho: "SHMHO"            # max heavyweight oversized
+  mol: "MOL"                # max heavyweight oversized l/s
+  shgd: "SHGD"              # garment dyed
+  shgdd: "SHGDD"            # garment dyed drop shoulder
+  shgdn: "SHGDN"            # garment dyed designer
+  shgdls: "SHGDLS"          # garment dyed l/s
+  shgrs: "SHGRS"            # garment dyed reverse
+  shgtl: "SHGTL"            # garment dyed terry l/s
+  shass: "SHASS"            # active s/s
+  shals: "SHALS"            # active l/s
+  shssy: "SHSSY"            # youth active s/s
+  shvee: "SHVEE"            # v-neck
+  shrhss: "SHRHSS"          # retro heavyweight
+  shtdss: "SHTDSS"          # tie-dye
+  shclt: "SHCLT"            # curved hem long
+  shrag: "SHRAG"            # 3/4 raglan
+  shragy: "SHRAGY"          # youth 3/4 raglan
+
+Smart Blanks:
+  # Phase 9. Sirf Blankstyle (/smart-blanks-t-shirts). Canonical = sku. 4003 (crop), T100 (tank) yahan NAHI.
+  "402": "402"              # men's premium side-seam
+  "403": "403"              # premium CVC
+  "501": "501"              # men's value
+  "1401": "1401"            # men's long sleeve
+  "3502": "3502"            # youth premium
+  "4001": "4001"            # women's tru-fit
+  "4002": "4002"            # women's tru-fit v-neck
+  m1200: "M1200"            # premium heavyweight s/s
+  m1250: "M1250"            # premium heavyweight l/s
+  uh77: "UH77"              # ultra premium 7.7 oz
+  vt400: "VT400"            # vintage
+  mt600: "MT600"            # mineral
+  rt800: "RT800"            # grunge
+  sb5300: "SB5300"          # classic
+
+Lane Seven:
+  # Phase 9. Blank Apparel / ShirtSpace (URL slug) / Blankstyle (sku): code teeno pe SAME. 'LS' code ka hissa, strip NAHI.
+  # LS86000GD (women's cropped) yahan NAHI.
+  ls15000: "LS15000"        # deluxe
+  ls15001: "LS15001"        # heavyweight
+  ls15009: "LS15009"        # heavyweight long sleeve
+  ls16005: "LS16005"        # urban heavyweight
+  ls24005: "LS24005"        # element
+  lst002: "LST002"          # vintage
+
+Tultex:
+  # Phase 9. Canonical = Ninja / Blank Apparel number. Baaki roop settings rule se: strip_prefix t / 0, strip_suffix tc
+  # (ShirtSpace T202, Aliases: 202; ShirtSpace / Jiffy / Blankstyle 0245TC, ShirtSpace Aliases: 245; Blankstyle 0213, 1900TC).
+  # 602J1 (Jiffy) = 602: Jiffy page title "Combed Cotton T Shirt 602 J1", fabric same (4.2 oz 100% combed ring-spun USA
+  # cotton, 36 singles, retail fit, tear-away label) jaisa Ninja 602; Next Level 7610J1 = 7610 jaisa.
+  # Youth 235 / 265 / 295 (settings youth_styles), 245Y; women's 213 / 214 / 214LS / 216 / 240 / 243 / 244 / 253 / 516 /
+  # 542 / 602W; long sleeve 202LS / 242 / 291 / 591; CVC 602CVC ALAG. Tank (S105, 190, S190), hoodie / fleece
+  # (260, 320, 320Y, 331, 340), polo (400, 401) yahan NAHI.
+  "202": "202"              # fine jersey
+  202ls: "202LS"            # fine jersey long sleeve
+  "207": "207"              # poly-rich v-neck
+  "213": "213"              # women's slim fit fine jersey
+  "214": "214"              # women's slim fit fine jersey v-neck
+  214ls: "214LS"            # women's fine jersey (Jiffy / Blankstyle)
+  "216": "216"              # women's classic fit fine jersey
+  "235": "235"              # youth fine jersey
+  "240": "240"              # women's poly-rich slim fit
+  "241": "241"              # poly-rich
+  "242": "242"              # poly-rich long sleeve
+  "243": "243"              # women's poly-rich scoop
+  "244": "244"              # women's poly-rich v-neck
+  "245": "245"              # fine jersey raglan
+  245y: "245Y"              # youth raglan
+  "246": "246"              # fine jersey ringer
+  "253": "253"              # women's tri-blend
+  "254": "254"              # tri-blend
+  "265": "265"              # youth poly-rich
+  "290": "290"              # heavyweight jersey
+  "291": "291"              # heavyweight jersey long sleeve
+  "293": "293"              # heavyweight pocket
+  "295": "295"              # youth heavyweight
+  "299": "299"              # heavyweight street
+  "502": "502"              # premium cotton
+  "516": "516"              # women's premium cotton
+  "541": "541"              # premium cotton blend
+  "542": "542"              # women's premium cotton blend
+  "591": "591"              # premium cotton long sleeve
+  "602": "602"              # combed cotton
+  602j1: "602"              # Jiffy
+  602cvc: "602CVC"          # combed CVC
+  602w: "602W"              # women's combed cotton
+  "1900": "1900"            # heritage
+
+Fruit of the Loom:
+  # Phase 10. Sirf wo codes jo kisi site ke asli title / URL mein dikhe. Live products: Blankstyle 4930 (long sleeve).
+  # 3931: ShirtSpace link ".../fruit-of-the-loom-3931-adult-hd-cotton-t-shirt" (ab page khaali). Prefix / "R" rule NAHI: koi code
+  # 2+ sites pe alag likha hua nahi mila (Ninja / Blank Apparel pe brand hi nahi, ShirtSpace / Jiffy pe 0 products).
+  # Tank (39TKR), sweatshirt / hoodie yahan NAHI.
+  "4930": "4930"            # HD cotton long sleeve
+  "3931": "3931"            # HD cotton t-shirt
+
+LAT:
+  # Phase 10. Koi strip rule NAHI: ShirtSpace pe L3508 aur 3508, L6901ECO aur 6901ECO ALAG products hain, isliye
+  # "l" prefix / "j1" suffix ek saath hata dene se do products ek ban jaate. Har spelling yahan alag likhi hai.
+  # Proof (ShirtSpace "Aliases" field): L3502 -> 3502, L3519 -> 3519, LAT6906 -> 6906, 3520 -> "LA3520, 3520J1",
+  # 3518 -> "LA3518, 3518J1"; baaki ka proof title (Ninja / Blank Apparel / ShirtSpace / Jiffy ek jaisa).
+  # DOUBT: ShirtSpace L3508 ka Aliases "3508" aur L6901ECO ka "6901ECO" hai, par wahi site alag product 3508 / 6901ECO
+  # (Aliases khaali) bhi bechti hai: merge se ek site ke do products ek style bante, isliye ALAG rakhe.
+  # Youth (youth_styles): 2616 girls, 6101, 6102, 6130, 6137, 6201. Women's / curvy / long sleeve / baseball alag styles.
+  # Yahan NAHI (title ke exclude words se skip): 3522 (dress / cover-up), 6917 (hooded), 3525 (fleece), 2692 / 3592 (tank).
+  "2616": "2616"            # girls fine jersey
+  "3502": "3502"            # women's relaxed vintage wash
+  3502la: "3502"            # Jiffy "Women's Relaxed Vintage Wash T-Shirt 3502LA"
+  l3502: "3502"             # ShirtSpace "lat-l3502-womens-vintage-wash-t-shirt"
+  "3507": "3507"            # women's v-neck fine jersey
+  "3508": "3508"            # women's FINE JERSEY long sleeve (ShirtSpace)
+  3508j1: "L3508"           # Jiffy "Women's Relaxed Fine Jersey Long Sleeve Tee 3508J1"
+  l3508: "L3508"            # ShirtSpace "lat-l3508-ladies-relaxed-long-sleeve" = relaxed long sleeve
+  "3516": "3516"            # women's fine jersey
+  "3518": "3518"            # women's boxy
+  3518j1: "3518"            # Jiffy "Women's Boxy T-Shirt 3518J1"
+  "3519": "3519"            # women's hi-lo
+  l3519: "3519"             # ShirtSpace "lat-l3519-womens-hi-lo-tee"
+  "3520": "3520"            # relaxed / boxy crew
+  3520j1: "3520"            # Jiffy "Relaxed Crew Tee 3520J1"
+  "3534": "3534"            # women's gameday mashup long sleeve
+  "3537": "3537"            # women's football v-neck
+  "3616": "3616"            # women's junior fit
+  "3816": "3816"            # curvy fine jersey
+  "3817": "3817"            # curvy v-neck
+  "3830": "3830"            # curvy baseball
+  "3832": "3832"            # curvy soccer ringer
+  "3833": "3833"            # curvy gameday lace up
+  "3837": "3837"            # curvy football
+  la3530: "LA3530"          # women's baseball (Jiffy + ShirtSpace dono "LA3530")
+  la6911: "LA6911"          # men's forward shoulder (Jiffy)
+  "6101": "6101"            # youth fine jersey
+  "6102": "6102"            # youth vintage wash
+  "6130": "6130"            # youth baseball
+  "6137": "6137"            # youth football
+  "6201": "6201"            # youth long sleeve
+  "6901": "6901"            # unisex fine jersey
+  6901eco: "6901ECO"        # unisex eco tee (Jiffy + ShirtSpace)
+  l6901eco: "L6901ECO"      # ShirtSpace "cvc recycled blend": 6901ECO se ALAG product
+  "6902": "6902"            # unisex vintage wash
+  "6904": "6904"            # unisex bamboo
+  "6906": "6906"            # unisex heavyweight (Blank Apparel)
+  lat6906: "6906"           # ShirtSpace "lat-lat6906-unisex-luxury-heavy-tee"
+  "6918": "6918"            # long sleeve fine jersey (forward shoulder)
+  "6930": "6930"            # baseball fine jersey
+  "6934": "6934"            # unisex gameday mashup long sleeve
+  "6937": "6937"            # football fine jersey

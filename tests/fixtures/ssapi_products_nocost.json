@@ -1,0 +1,4 @@
+[
+  {"sku": "B00760001", "styleID": 16, "brandName": "Gildan", "styleName": "5000", "colorName": "White", "sizeName": "S", "caseQty": 72, "piecePrice": 3.50, "dozenPrice": 3.20, "casePrice": 2.90, "customerPrice": null, "qty": 1200},
+  {"sku": "B00760004", "styleID": 16, "brandName": "Gildan", "styleName": "5000", "colorName": "Black", "sizeName": "S", "caseQty": 72, "piecePrice": 3.60, "dozenPrice": 3.30, "casePrice": 2.95, "customerPrice": 0, "qty": 800}
+]

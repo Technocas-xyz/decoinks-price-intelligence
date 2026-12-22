@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DECOINKS | Market Intelligence</title>
+<style>
+:root{--navy:#14243a;--blue:#2864d7;--ink:#1e293b;--muted:#64748b;--line:#e5eaf1;--bg:#f5f7fb;--green:#e8f7ee;--green-ink:#16834a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:14px/1.45 Inter,Segoe UI,Arial,sans-serif;color:var(--ink)}
+.app{max-width:1440px;margin:auto;padding:28px}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border-radius:11px;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:800;font-size:17px;letter-spacing:-1px}
+h1{font-size:21px;margin:0;color:var(--navy)}.sub{color:var(--muted);font-size:12px;margin-top:3px}
+.status{font-size:12px;color:#536277;background:#fff;border:1px solid var(--line);padding:8px 12px;border-radius:20px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:18px;box-shadow:0 2px 8px #172b4d08}
+.section-title{font-size:15px;font-weight:700;margin:0 0 18px;color:var(--navy)}
+.filters{display:grid;grid-template-columns:1.15fr 1fr 1.2fr 1.3fr;gap:16px}
+.field label{display:block;font-size:12px;font-weight:650;color:#475569;margin-bottom:7px}
+input[type=text],select{width:100%;height:40px;border:1px solid #d9e1ec;border-radius:8px;padding:0 11px;font-size:13px;color:var(--ink);background:#fff;outline:none}
+input:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px #2864d71a}
+.segment{display:flex;border:1px solid #d9e1ec;border-radius:9px;padding:3px;height:40px;gap:3px}
+.segment button{border:0;background:transparent;border-radius:6px;padding:0 18px;flex:1;color:#526174;font-weight:650;cursor:pointer}
+.segment button.active{background:var(--navy);color:#fff}
+.size-tabs{display:flex;gap:6px;flex-wrap:wrap}
+.size-tabs button{border:1px solid #d9e1ec;background:#fff;border-radius:7px;padding:9px 12px;font-size:12px;cursor:pointer;color:#526174}
+.size-tabs button.active{border-color:var(--blue);background:#edf3ff;color:var(--blue);font-weight:700}
+.competitor-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.count{font-size:12px;color:var(--muted)}.count strong{color:var(--blue)}
+.competitors{display:grid;grid-template-columns:repeat(5,minmax(130px,1fr));gap:9px}
+.comp{border:1px solid #e0e6ef;border-radius:8px;padding:10px 11px;display:flex;align-items:center;gap:8px;cursor:pointer;font-size:12px;background:#fff}
+.comp.selected{border-color:#8eb0f7;background:#f1f6ff}.comp input{accent-color:var(--blue);margin:0}
+.actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}
+.btn{border:1px solid #d6deea;background:#fff;color:#435168;border-radius:8px;padding:10px 17px;font-weight:650;cursor:pointer}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff;padding:10px 25px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.results-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:14px}
+.results-head h2{font-size:16px;margin:0;color:var(--navy)}
+.meta{font-size:12px;color:var(--muted);margin-top:4px}
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:9px}
+table{border-collapse:separate;border-spacing:0;width:100%;min-width:800px;font-variant-numeric:tabular-nums}
+th,td{padding:11px 13px;text-align:right;border-bottom:1px solid #edf0f5;white-space:nowrap}
+th{background:#f7f9fc;color:#526174;font-size:11px;text-transform:uppercase;letter-spacing:.04em;font-weight:700;position:sticky;top:0}
+th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:#fff;z-index:1}
+th:first-child{background:#f7f9fc;z-index:2}
+tbody tr:last-child td{border-bottom:0}td{font-size:12px;color:#334155}
+td.low{background:var(--green);color:var(--green-ink);font-weight:750}
+.qty{font-weight:700;color:#1e293b}
+.legend{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--muted);margin-top:12px}
+.swatch{width:12px;height:12px;border-radius:3px;background:var(--green);border:1px solid #c6ebd3}
+.foot{font-size:11px;color:#8793a4;margin-top:14px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#14243a;color:#fff;padding:11px 16px;border-radius:9px;box-shadow:0 8px 24px #0002;display:none}
+@media(max-width:900px){.filters{grid-template-columns:repeat(2,1fr)}.competitors{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:560px){.app{padding:15px}.filters{grid-template-columns:1fr}.competitors{grid-template-columns:repeat(2,1fr)}header{align-items:flex-start;gap:10px;flex-direction:column}.results-head{align-items:flex-start;flex-direction:column}.actions{justify-content:stretch}.actions button{flex:1}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+ <div class="brand"><div class="logo">D</div><div><h1>DECOINKS</h1><div class="sub">MARKET INTELLIGENCE · COMPETITOR PRICE COMPARISON</div></div></div>
+ <div class="status" id="status">● Live data &nbsp;|&nbsp; USD</div>
+</header>
+<section class="panel">
+ <h2 class="section-title">Product & comparison settings</h2>
+ <div class="filters">
+  <div class="field"><label for="brand">Brand</label><select id="brand"></select></div>
+  <div class="field"><label for="style">Style No.</label><input id="style" type="text" list="styleList" value="5000" placeholder="Enter style number"><datalist id="styleList"></datalist></div>
+  <div class="field"><label>Color selection</label><div class="segment" id="colorTabs"></div></div>
+  <div class="field"><label>Size</label><div class="size-tabs" id="sizeTabs"></div></div>
+ </div>
+ <div style="margin-top:22px">
+  <div class="competitor-head"><div class="section-title" style="margin:0">Select competitors</div><div class="count"><strong id="selectedCount">0</strong> selected · choose 2–15</div></div>
+  <div class="competitors" id="competitors"></div>
+ </div>
+ <div class="actions"><button class="btn" id="resetBtn">Reset</button><button class="btn primary" id="generateBtn">Generate comparison&nbsp; →</button></div>
+</section>
+<section class="panel">
+ <div class="results-head"><div><h2>Competitor price comparison</h2><div class="meta" id="resultMeta">Select a product and click Generate</div></div><button class="btn" id="downloadBtn">↓ &nbsp;Download Excel</button></div>
+ <div class="table-wrap"><table id="priceTable"><thead></thead><tbody></tbody></table></div>
+ <div class="legend"><span class="swatch"></span> Lowest available unit price for that quantity</div>
+ <div class="foot">Unit prices from the latest scrape of each competitor. For a quantity, the competitor's own quantity tier at or below it is used (e.g. 24 pcs → 12+ tier). Missing prices display as &mdash;.</div>
+</section>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+// ---------- State ----------
+let competitorList = [];          // [{id, name}] backend se
+const selected = new Set();       // selected competitor ids
+let color = '', size = '';        // size = abhi selected size tab ('M', '2XL' ...)
+let lastResult = null;            // Download ke liye last table
+const $ = id => document.getElementById(id);
+const get = async url => { const r = await fetch(url); if (!r.ok) throw new Error(r.status); return r.json(); };
+
+// ---------- 1) Page load: dropdowns + competitors backend se ----------
+async function init() {
+  try {
+    const [opts, comps] = await Promise.all([get('/options'), get('/competitors')]);
+    $('brand').innerHTML = (opts.brands.length ? opts.brands : ['Gildan']).map(b => `<option>${b}</option>`).join('');
+    competitorList = comps;
+    resetSelection();
+    renderCompetitors();
+    await loadBrand();
+  } catch (e) {
+    $('status').textContent = '● Backend not reachable';
+  }
+}
+
+// Brand ke hisaab se style list + colors (/options?brand=...). Default style: Gildan 5000 / BELLA+CANVAS 3001
+const DEFAULT_STYLE = { 'Gildan': '5000', 'BELLA+CANVAS': '3001' };
+async function loadBrand() {
+  const brand = $('brand').value;
+  const opts = await get('/options?' + new URLSearchParams({ brand }));
+  $('styleList').innerHTML = opts.styles.map(s => `<option value="${s}">`).join('');
+  const want = DEFAULT_STYLE[brand];
+  $('style').value = opts.styles.includes(want) ? want : (opts.styles[0] || '');
+  renderColors(opts.colors.length ? opts.colors : ['White', 'Black']);
+  await loadSizes();                                 // size tabs: is brand + style ke sizes
+  if (opts.styles.length) generate(false);
+}
+$('brand').addEventListener('change', () => loadBrand().catch(() => notify('Could not load styles.')));
+
+// Color tabs DB ke colors se (White / Black ...)
+function renderColors(colors) {
+  color = colors[0];
+  $('colorTabs').innerHTML = colors.map((c, i) => `<button class="${i === 0 ? 'active' : ''}" data-value="${c}">${c}</button>`).join('');
+  document.querySelectorAll('#colorTabs button').forEach(b => b.addEventListener('click', () => {
+    color = b.dataset.value;
+    document.querySelectorAll('#colorTabs button').forEach(x => x.classList.toggle('active', x === b));
+    generate(false);
+  }));
+}
+
+// ---------- 2) Competitor checkboxes (2–15) ----------
+function resetSelection() { selected.clear(); competitorList.slice(0, 15).forEach(c => selected.add(c.id)); }
+
+function renderCompetitors() {
+  const root = $('competitors'); root.innerHTML = '';
+  competitorList.forEach(c => {
+    const label = document.createElement('label');
+    label.className = 'comp' + (selected.has(c.id) ? ' selected' : '');
+    label.innerHTML = `<input type="checkbox" ${selected.has(c.id) ? 'checked' : ''}><span>${c.name}</span>`;
+    label.querySelector('input').addEventListener('change', e => {
+      if (e.target.checked) {
+        if (selected.size >= 15) { e.target.checked = false; notify('You can select up to 15 competitors.'); return; }
+        selected.add(c.id);
+      } else selected.delete(c.id);
+      label.classList.toggle('selected', e.target.checked);
+      updateCount();
+    });
+    root.appendChild(label);
+  });
+  updateCount();
+}
+
+function updateCount() {
+  $('selectedCount').textContent = selected.size;
+  $('generateBtn').disabled = selected.size < 1 || selected.size > 15;
+}
+
+// ---------- 3) Size tabs: brand + style ke latest snapshot ke sizes (/options?brand=&style=) ----------
+let sizeReq = 0;                                     // style tez badalne par purana jawab ignore
+async function loadSizes() {
+  const req = ++sizeReq;
+  const opts = await get('/options?' + new URLSearchParams({ brand: $('brand').value, style: $('style').value.trim() }));
+  if (req !== sizeReq) return false;                 // naya request aa chuka hai
+  renderSizes(opts.sizes);
+  return true;
+}
+
+// Har size ka ek tab (backend order: adult, tall, youth). Default M agar hai, warna pehla size.
+function renderSizes(sizes) {
+  size = sizes.includes('M') ? 'M' : (sizes[0] || '');
+  $('sizeTabs').innerHTML = sizes.map(z => `<button class="${z === size ? 'active' : ''}" data-value="${z}">${z}</button>`).join('');
+  document.querySelectorAll('#sizeTabs button').forEach(b => b.addEventListener('click', () => {
+    size = b.dataset.value;
+    document.querySelectorAll('#sizeTabs button').forEach(x => x.classList.toggle('active', x === b));
+    generate(false);                                 // sirf size badla: matrix dobara
+  }));
+}
+
+// Style badalne par us style ke sizes ke tabs dobara banao, phir table refresh
+$('style').addEventListener('change', async () => {
+  try { if (await loadSizes()) generate(false); } catch (e) { notify('Could not load sizes.'); }
+});
+// ---------- 4) Generate: /matrix call -> table ----------
+async function generate(showToast = true) {
+  if (selected.size < 1) { notify('Select at least 1 competitors.'); return; }
+  if (!size) {                                       // is style ka koi size nahi mila
+    lastResult = null;
+    $('priceTable').querySelector('thead').innerHTML = '';
+    $('priceTable').querySelector('tbody').innerHTML = '';
+    $('resultMeta').textContent = 'No sizes found for this style';
+    return;
+  }
+  const ids = competitorList.filter(c => selected.has(c.id)).map(c => c.id);   // config order
+  const q = new URLSearchParams({ brand: $('brand').value, style_no: $('style').value.trim(),
+                                  color, size, competitors: ids.join(',') });
+  try {
+    lastResult = await get('/matrix?' + q);
+    renderTable(lastResult);
+    if (showToast) notify('Comparison generated.');
+  } catch (e) { notify('Could not load prices.'); }
+}
+
+function renderTable(d) {
+  $('priceTable').querySelector('thead').innerHTML =
+    '<tr><th>Quantity</th>' + d.competitors.map(c => `<th>${c.name}</th>`).join('') + '</tr>';
+  $('priceTable').querySelector('tbody').innerHTML = d.rows.map(r => {
+    const valid = r.prices.filter(v => v !== null).map(Number);
+    const min = valid.length ? Math.min(...valid) : null;   // har row ka sabse sasta = green
+    return `<tr><td class="qty">${r.quantity} pcs</td>` + r.prices.map(v => v === null
+      ? '<td style="color:#a0a9b7">&mdash;</td>'
+      : `<td class="${Number(v) === min ? 'low' : ''}">$${Number(v).toFixed(2)}</td>`).join('') + '</tr>';
+  }).join('');
+  const at = d.latest_scraped_at ? 'Latest scrape ' + new Date(d.latest_scraped_at).toLocaleString() : 'No data yet';
+  $('resultMeta').textContent = `${d.brand} · ${d.style_no || '—'} · ${d.color} · ${d.size} · ${at}`;
+}
+
+// ---------- 5) Reset ----------
+$('resetBtn').addEventListener('click', () => {
+  resetSelection();
+  $('brand').selectedIndex = 0;
+  loadBrand().catch(() => {});                      // pehle brand ki style list wapas
+  document.querySelectorAll('#colorTabs button').forEach((b, i) => { b.classList.toggle('active', i === 0); if (i === 0) color = b.dataset.value; });
+  renderCompetitors();
+});
+
+// ---------- 6) Download (CSV, Excel mein khulta hai) ----------
+$('downloadBtn').addEventListener('click', () => {
+  if (!lastResult) { notify('Generate a comparison first.'); return; }
+  const d = lastResult;
+  const rows = [['DECOINKS Market Intelligence'], ['Brand', d.brand], ['Style No.', d.style_no], ['Color', d.color],
+    ['Size', d.size], ['Latest Scrape', d.latest_scraped_at || ''], [], ['Quantity', ...d.competitors.map(c => c.name)]];
+  d.rows.forEach(r => rows.push([r.quantity, ...r.prices.map(v => v === null ? 'N/A' : Number(v).toFixed(2))]));
+  const csv = rows.map(r => r.map(v => '"' + String(v ?? '').replaceAll('"', '""') + '"').join(',')).join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+  a.download = 'decoinks_price_comparison.csv'; a.click(); URL.revokeObjectURL(a.href);
+  notify('CSV export downloaded. Open it in Excel.');
+});
+
+$('generateBtn').addEventListener('click', () => generate(true));
+
+function notify(msg) { const t = $('toast'); t.textContent = msg; t.style.display = 'block'; setTimeout(() => t.style.display = 'none', 2300); }
+
+init();
+</script>
+</body>
+</html>

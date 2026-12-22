@@ -1,0 +1,9 @@
+[
+  {"sku": "B00760001", "gtin": "00821780000011", "styleID": 16, "brandName": "Gildan", "styleName": "5000", "colorName": "White", "sizeName": "S", "caseQty": 72, "piecePrice": 3.50, "dozenPrice": 3.20, "casePrice": 2.90, "customerPrice": 2.10, "qty": 1200},
+  {"sku": "B00760002", "gtin": "00821780000028", "styleID": 16, "brandName": "Gildan", "styleName": "5000", "colorName": "White", "sizeName": "M", "caseQty": 72, "piecePrice": 3.50, "dozenPrice": 3.20, "casePrice": 2.90, "customerPrice": 2.10, "qty": 900},
+  {"sku": "B00760003", "gtin": "00821780000035", "styleID": 16, "brandName": "Gildan", "styleName": "5000", "colorName": "White", "sizeName": "3XL", "caseQty": 24, "piecePrice": 6.20, "dozenPrice": 5.90, "casePrice": 5.50, "customerPrice": 4.10, "qty": 150},
+  {"sku": "B00760004", "gtin": "00821780000042", "styleID": 16, "brandName": "Gildan", "styleName": "5000", "colorName": "Black", "sizeName": "S", "caseQty": 72, "piecePrice": 3.60, "dozenPrice": 3.30, "casePrice": 3.60, "customerPrice": 2.20, "qty": 800},
+  {"sku": "B00760005", "gtin": "00821780000059", "styleID": 16, "brandName": "Gildan", "styleName": "5000", "colorName": "Black", "sizeName": "2XL", "caseQty": 36, "piecePrice": 5.50, "dozenPrice": 0, "casePrice": 4.80, "customerPrice": 3.30, "qty": 300},
+  {"sku": "B00760006", "gtin": "00821780000066", "styleID": 16, "brandName": "Gildan", "styleName": "5000", "colorName": "Red", "sizeName": "M", "caseQty": 72, "piecePrice": 3.90, "dozenPrice": 3.60, "casePrice": 3.20, "customerPrice": 2.40, "qty": 500},
+  {"sku": "B00760007", "gtin": "00821780000073", "styleID": 16, "brandName": "Gildan", "styleName": "5000", "colorName": "Black Heather", "sizeName": "S", "caseQty": 72, "piecePrice": 4.20, "dozenPrice": 3.90, "casePrice": 3.50, "customerPrice": 2.60, "qty": 400}
+]

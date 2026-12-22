@@ -1,0 +1,4 @@
+[
+  {"sku": "B00761001", "gtin": "00821780001011", "styleID": 17, "brandName": "Gildan", "styleName": "5000B", "colorName": "White", "sizeName": "S", "caseQty": 72, "piecePrice": 2.80, "dozenPrice": 2.60, "casePrice": 2.40, "customerPrice": 1.70, "qty": 600},
+  {"sku": "B00761002", "gtin": "00821780001028", "styleID": 17, "brandName": "Gildan", "styleName": "5000B", "colorName": "White", "sizeName": "M", "caseQty": 72, "piecePrice": 2.80, "dozenPrice": 2.60, "casePrice": 2.40, "customerPrice": 1.70, "qty": 500}
+]

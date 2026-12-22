@@ -1,0 +1,49 @@
+# app (dashboard + API) + worker (daily scrape) + Postgres. Setup: copy .env.example to .env, fill it, then
+#   docker compose up -d --build        -> http://<server>:8000  (login = DASHBOARD_USER / DASHBOARD_PASSWORD)
+# Restore the database backup first time: see DEPLOY.md.
+x-app-env: &app-env
+  # Overrides any DATABASE_URL in .env: inside Docker the database is always the "db" service below.
+  DATABASE_URL: postgresql+psycopg://pip:${DB_PASSWORD:?set DB_PASSWORD in .env}@db:5432/pip
+  # Linux: Playwright's bundled Chromium (no Edge).
+  BROWSER_CHANNEL: ""
+
+services:
+  db:
+    # 17 = same major version as the backup (pg_dump 17); pg_restore cannot restore a newer-version dump into an older server.
+    image: postgres:17
+    environment:
+      POSTGRES_DB: pip
+      POSTGRES_USER: pip
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pip -d pip"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+
+  api:                       # dashboard + order page + API
+    build: .
+    image: pip-app
+    env_file: .env
+    environment: *app-env
+    ports: ["8000:8000"]
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  worker:                    # daily auto-scrape (APScheduler, python -m app.scheduler)
+    build: .
+    image: pip-app
+    env_file: .env
+    environment: *app-env
+    command: python -m app.scheduler
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  pgdata:

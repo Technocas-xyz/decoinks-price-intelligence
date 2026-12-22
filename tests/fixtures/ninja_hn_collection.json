@@ -1,0 +1,444 @@
+{
+    "products":  [
+                     {
+                         "id":  7004310601811,
+                         "title":  "Hanes 5250T Men\u0027s Authentic-T T-Shirt",
+                         "handle":  "hanes-5250t",
+                         "vendor":  "Hanes",
+                         "product_type":  "T-Shirts",
+                         "tags":  [
+
+                                  ]
+                     },
+                     {
+                         "id":  7004310634579,
+                         "title":  "Hanes 5280 Unisex Comfortsoft Cotton T-Shirt",
+                         "handle":  "hanes-5280",
+                         "vendor":  "Hanes",
+                         "product_type":  "T-Shirts",
+                         "tags":  [
+
+                                  ]
+                     },
+                     {
+                         "id":  7004310339667,
+                         "title":  "Hanes 4980 Unisex Nano-T T-Shirt",
+                         "handle":  "hanes-4980",
+                         "vendor":  "Hanes",
+                         "product_type":  "T-Shirts",
+                         "tags":  [
+
+                                  ]
+                     },
+                     {
+                         "id":  7004311224403,
+                         "title":  "Hanes P170 Unisex Ecosmart 50/50 Pullover Hooded Sweatshirt",
+                         "handle":  "hanes-p170",
+                         "vendor":  "Hanes",
+                         "product_type":  "Sweatshirts | Fleece",
+                         "tags":  [
+
+                                  ]
+                     },
+                     {
+                         "id":  7004310470739,
+                         "title":  "Hanes 5180 Unisex Beefy-T T-Shirt",
+                         "handle":  "hanes-5180",
+                         "vendor":  "Hanes",
+                         "product_type":  "T-Shirts",
+                         "tags":  [
+
+                                  ]
+                     },
+                     {
+                         "id":  7004335702099,
+                         "title":  "Hanes 5370 Youth 50/50 T-Shirt",
+                         "handle":  "hanes-5370",
+                         "vendor":  "Hanes",
+                         "product_type":  "T-Shirts",
+                         "tags":  [
+
+                                  ]
+                     },
+                     {
+                         "id":  7004311486547,
+                         "title":  "Hanes W120 Adult Workwear Long-Sleeve Pocket T-Shirt",
+                         "handle":  "hanes-w120",
+                         "vendor":  "Hanes",
+                         "product_type":  "T-Shirts",
+                         "tags":  [
+
+                                  ]
+                     },
+                     {
+                         "id":  7004311453779,
+                         "title":  "Hanes W110 Adult Workwear Pocket T-Shirt",
+                         "handle":  "hanes-w110",
+                         "vendor":  "Hanes",
+                         "product_type":  "T-Shirts",
+                         "tags":  [
+
+                                  ]
+                     },
+                     {
+                         "id":  7004311421011,
+                         "title":  "Hanes SL04 Ladies\u0027 Nano-T T-Shirt",
+                         "handle":  "hanes-sl04",
+                         "vendor":  "Hanes",
+                         "product_type":  "T-Shirts",
+                         "tags":  [
+
+                                  ]
+                     },
+                     {
+                         "id":  7004311388243,
+                         "title":  "Hanes S04V Ladies\u0027 Nano-T V-Neck T-Shirt",
+                         "handle":  "hanes-s04v",
+                         "vendor":  "Hanes",
+                         "product_type":  "T-Shirts",
+                         "tags":  [
+
+                                  ]
+                     },
+                     {
+                         "id":  7004311355475,
+                         "title":  "Hanes P480 Youth EcoSmart 50/50 Full-Zip Hooded Sweatshirt",
+                         "handle":  "hanes-p480",
+                         "vendor":  "Hanes",
+                         "product_type":  "Sweatshirts | Fleece",
+                         "tags":  [
+
+                                  ]
+                     },
+                     {
+                         "id":  7004311322707,
+                         "title":  "Hanes P473 Youth EcoSmart 50/50 Pullover Hooded Sweatshirt",
+                         "handle":  "hanes-p473",
+                         "vendor":  "Hanes",
+                         "product_type":  "Sweatshirts | Fleece",
+                         "tags":  [
+
+                                  ]
+                     },
+                     {
+                         "id":  7004311257171,
+                         "title":  "Hanes P180 Adult EcoSmart 50/50 Full-Zip Hooded Sweatshirt",
+                         "handle":  "hanes-p180",
+                         "vendor":  "Hanes",
+                         "product_type":  "Sweatshirts | Fleece",
+                         "tags":  [
+
+                                  ]
+                     },
+                     {
+                         "id":  7004311191635,
+                         "title":  "Hanes P1607 Unisex Ecosmart 50/50 Crewneck Sweatshirt",
+                         "handle":  "hanes-p1607",
+                         "vendor":  "Hanes",
+                         "product_type":  "Sweatshirts | Fleece",
+                         "tags":  [
+
+                                  ]
+                     },
+                     {
+                         "id":  7004311093331,
+                         "title":  "Hanes H5590 Men\u0027s Authentic-T Pocket T-Shirt",
+                         "handle":  "hanes-h5590",
+                         "vendor":  "Hanes",
+                         "product_type":  "T-Shirts",
+                         "tags":  [
+
+                                  ]
+                     },
+                     {
+                         "id":  7004311060563,
+                         "title":  "Hanes F280 Adult Ultimate Cotton 90/10 Full-Zip Hooded Sweatshirt",
+                         "handle":  "hanes-f280",
+                         "vendor":  "Hanes",
+                         "product_type":  "Sweatshirts | Fleece",
+                         "tags":  [
+
+                                  ]
+                     },
+                     {
+                         "id":  7004311027795,
+                         "title":  "Hanes F260 Adult Ultimate Cotton 90/10 Fleece Crew",
+                         "handle":  "hanes-f260",
+                         "vendor":  "Hanes",
+                         "product_type":  "Sweatshirts | Fleece",
+                         "tags":  [
+
+                                  ]
+                     },
+                     {
+                         "id":  7004310962259,
+                         "title":  "Hanes F170 Adult Ultimate Cotton 90/10 Pullover Hooded Sweatshirt",
+                         "handle":  "hanes-f170",
+                         "vendor":  "Hanes",
+                         "product_type":  "Sweatshirts | Fleece",
+                         "tags":  [
+
+                                  ]
+                     },
+                     {
+                         "id":  7004310863955,
+                         "title":  "Hanes 5596 Men\u0027s Authentic-T Long-Sleeve Pocket T-Shirt",
+                         "handle":  "hanes-5596",
+                         "vendor":  "Hanes",
+                         "product_type":  "T-Shirts",
+                         "tags":  [
+
+                                  ]
+                     },
+                     {
+                         "id":  7004310831187,
+                         "title":  "Hanes 5586 Adult Authentic-T Long-Sleeve T-Shirt",
+                         "handle":  "hanes-5586",
+                         "vendor":  "Hanes",
+                         "product_type":  "T-Shirts",
+                         "tags":  [
+
+                                  ]
+                     },
+                     {
+                         "id":  7004310765651,
+                         "title":  "Hanes 5480 Youth Comfortsoft Cotton T-Shirt",
+                         "handle":  "hanes-5480",
+                         "vendor":  "Hanes",
+                         "product_type":  "T-Shirts",
+                         "tags":  [
+
+                                  ]
+                     },
+                     {
+                         "id":  7004310732883,
+                         "title":  "Hanes 54500 Youth Authentic-T T-Shirt",
+                         "handle":  "hanes-54500",
+                         "vendor":  "Hanes",
+                         "product_type":  "T-Shirts",
+                         "tags":  [
+
+                                  ]
+                     },
+                     {
+                         "id":  7004310667347,
+                         "title":  "Hanes 5286 Men\u0027s ComfortSoft Cotton Long-Sleeve T-Shirt",
+                         "handle":  "hanes-5286",
+                         "vendor":  "Hanes",
+                         "product_type":  "T-Shirts",
+                         "tags":  [
+
+                                  ]
+                     },
+                     {
+                         "id":  7004310569043,
+                         "title":  "Hanes 5190P Adult Beefy-T with Pocket",
+                         "handle":  "hanes-5190p",
+                         "vendor":  "Hanes",
+                         "product_type":  "T-Shirts",
+                         "tags":  [
+
+                                  ]
+                     },
+                     {
+                         "id":  7004310536275,
+                         "title":  "Hanes 518T Men\u0027s Tall Beefy-T",
+                         "handle":  "hanes-518t",
+                         "vendor":  "Hanes",
+                         "product_type":  "T-Shirts",
+                         "tags":  [
+
+                                  ]
+                     },
+                     {
+                         "id":  7004310503507,
+                         "title":  "Hanes 5186 Adult Long-Sleeve Beefy-T",
+                         "handle":  "hanes-5186",
+                         "vendor":  "Hanes",
+                         "product_type":  "T-Shirts",
+                         "tags":  [
+
+                                  ]
+                     },
+                     {
+                         "id":  7004310437971,
+                         "title":  "Hanes 5170 Unisex 50/50 T-Shirt",
+                         "handle":  "hanes-5170",
+                         "vendor":  "Hanes",
+                         "product_type":  "T-Shirts",
+                         "tags":  [
+
+                                  ]
+                     },
+                     {
+                         "id":  7004310405203,
+                         "title":  "Hanes 498Y Youth Nano-T T-Shirt",
+                         "handle":  "hanes-498y",
+                         "vendor":  "Hanes",
+                         "product_type":  "T-Shirts",
+                         "tags":  [
+
+                                  ]
+                     },
+                     {
+                         "id":  7004310241363,
+                         "title":  "Hanes 482L Adult Cool DRI with FreshIQ Long-Sleeve Performance T-Shirt",
+                         "handle":  "hanes-482l",
+                         "vendor":  "Hanes",
+                         "product_type":  "T-Shirts",
+                         "tags":  [
+
+                                  ]
+                     },
+                     {
+                         "id":  7004310208595,
+                         "title":  "Hanes 4820 Adult Cool DRI with FreshIQ T-Shirt",
+                         "handle":  "hanes-4820",
+                         "vendor":  "Hanes",
+                         "product_type":  "T-Shirts",
+                         "tags":  [
+
+                                  ]
+                     },
+                     {
+                         "id":  7004310077523,
+                         "title":  "Hanes 42TB Adult X-Temp Triblend T-Shirt",
+                         "handle":  "hanes-42tb",
+                         "vendor":  "Hanes",
+                         "product_type":  "T-Shirts",
+                         "tags":  [
+
+                                  ]
+                     },
+                     {
+                         "id":  7004309946451,
+                         "title":  "Hanes 054Y Youth 50/50 EcoSmart Jersey Knit Polo",
+                         "handle":  "hanes-054y",
+                         "vendor":  "Hanes",
+                         "product_type":  "Polos",
+                         "tags":  [
+
+                                  ]
+                     },
+                     {
+                         "id":  7004309913683,
+                         "title":  "Hanes 054 Adult 50/50 EcoSmart Jersey Knit Polo",
+                         "handle":  "hanes-054",
+                         "vendor":  "Hanes",
+                         "product_type":  "Polos",
+                         "tags":  [
+
+                                  ]
+                     },
+                     {
+                         "id":  7920829333587,
+                         "title":  "Hanes 5290P Essential-T Pocket T-Shirt",
+                         "handle":  "hanes-5290p",
+                         "vendor":  "Hanes",
+                         "product_type":  "T-Shirts",
+                         "tags":  [
+
+                                  ]
+                     },
+                     {
+                         "id":  7920829694035,
+                         "title":  "Hanes P650 Unisex EcoSmart Sweatpants",
+                         "handle":  "hanes-p650",
+                         "vendor":  "Hanes",
+                         "product_type":  "Pants",
+                         "tags":  [
+
+                                  ]
+                     },
+                     {
+                         "id":  7920829595731,
+                         "title":  "Hanes OG900 Men\u0027s Beefy Sweats Premium Heavyweight Quarter-Zip Sweatshirt",
+                         "handle":  "hanes-og900",
+                         "vendor":  "Hanes",
+                         "product_type":  "Sweatshirts | Fleece",
+                         "tags":  [
+
+                                  ]
+                     },
+                     {
+                         "id":  7920829366355,
+                         "title":  "Hanes 5280T Essential-T Tall T-Shirt",
+                         "handle":  "hanes-5280t",
+                         "vendor":  "Hanes",
+                         "product_type":  "T-Shirts",
+                         "tags":  [
+
+                                  ]
+                     },
+                     {
+                         "id":  7920829759571,
+                         "title":  "Hanes OG700 Unisex Beefy Sweats Premium Heavyweight Hooded Sweatshirt",
+                         "handle":  "hanes-og700",
+                         "vendor":  "Hanes",
+                         "product_type":  "Sweatshirts | Fleece",
+                         "tags":  [
+
+                                  ]
+                     },
+                     {
+                         "id":  7920829300819,
+                         "title":  "Hanes 5180R Unisex Beefy-T Retro Street T-Shirt",
+                         "handle":  "hanes-5180r",
+                         "vendor":  "Hanes",
+                         "product_type":  "T-Shirts",
+                         "tags":  [
+
+                                  ]
+                     },
+                     {
+                         "id":  7920829628499,
+                         "title":  "Hanes RS160 Unisex Perfect Sweats Crewneck Sweatshirt",
+                         "handle":  "hanes-rs160",
+                         "vendor":  "Hanes",
+                         "product_type":  "Sweatshirts | Fleece",
+                         "tags":  [
+
+                                  ]
+                     },
+                     {
+                         "id":  7920829235283,
+                         "title":  "Hanes 498PT Unisex Perfect-T DTG T-Shirt",
+                         "handle":  "hanes-498pt",
+                         "vendor":  "Hanes",
+                         "product_type":  "T-Shirts",
+                         "tags":  [
+
+                                  ]
+                     },
+                     {
+                         "id":  7920829530195,
+                         "title":  "Hanes OG600 Unisex Beefy Sweats Premium Heavyweight Crewneck Sweatshirt",
+                         "handle":  "hanes-og600",
+                         "vendor":  "Hanes",
+                         "product_type":  "Sweatshirts | Fleece",
+                         "tags":  [
+
+                                  ]
+                     },
+                     {
+                         "id":  7920830087251,
+                         "title":  "Hanes RS170 Unisex Perfect Sweats Hooded Sweatshirt",
+                         "handle":  "hanes-rs170",
+                         "vendor":  "Hanes",
+                         "product_type":  "Sweatshirts | Fleece",
+                         "tags":  [
+
+                                  ]
+                     },
+                     {
+                         "id":  7920829726803,
+                         "title":  "Hanes P360 Youth EcoSmart Crewneck Sweatshirt",
+                         "handle":  "hanes-p360",
+                         "vendor":  "Hanes",
+                         "product_type":  "Sweatshirts | Fleece",
+                         "tags":  [
+
+                                  ]
+                     }
+                 ]
+}

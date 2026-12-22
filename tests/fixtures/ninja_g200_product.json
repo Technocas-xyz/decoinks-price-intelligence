@@ -1,0 +1,175 @@
+{
+    "id":  7004307456083,
+    "title":  "Gildan G200 Adult Ultra Cotton T-Shirt",
+    "handle":  "gildan-g200",
+    "vendor":  "Gildan",
+    "product_type":  "T-Shirts",
+    "options":  [
+                    {
+                        "name":  "Color",
+                        "values":  [
+                                       "WHITE",
+                                       "BLACK"
+                                   ]
+                    },
+                    {
+                        "name":  "Size",
+                        "values":  [
+                                       "S",
+                                       "M",
+                                       "L",
+                                       "XL",
+                                       "2XL",
+                                       "3XL",
+                                       "4XL",
+                                       "5XL"
+                                   ]
+                    }
+                ],
+    "variants":  [
+                     {
+                         "id":  42484878344275,
+                         "option1":  "WHITE",
+                         "option2":  "S",
+                         "price":  "2.74",
+                         "compare_at_price":  "",
+                         "available":  null,
+                         "sku":  "00821780003735-V2"
+                     },
+                     {
+                         "id":  42484880212051,
+                         "option1":  "WHITE",
+                         "option2":  "M",
+                         "price":  "3.75",
+                         "compare_at_price":  "",
+                         "available":  null,
+                         "sku":  "00821780001001-V2"
+                     },
+                     {
+                         "id":  42484883783763,
+                         "option1":  "WHITE",
+                         "option2":  "L",
+                         "price":  "3.75",
+                         "compare_at_price":  "",
+                         "available":  null,
+                         "sku":  "00821780001002-V2"
+                     },
+                     {
+                         "id":  42484885192787,
+                         "option1":  "WHITE",
+                         "option2":  "XL",
+                         "price":  "3.75",
+                         "compare_at_price":  "",
+                         "available":  null,
+                         "sku":  "00821780001003-V2"
+                     },
+                     {
+                         "id":  42484885979219,
+                         "option1":  "WHITE",
+                         "option2":  "2XL",
+                         "price":  "5.52",
+                         "compare_at_price":  "",
+                         "available":  null,
+                         "sku":  "00821780001004-V2"
+                     },
+                     {
+                         "id":  42484889682003,
+                         "option1":  "WHITE",
+                         "option2":  "3XL",
+                         "price":  "7.15",
+                         "compare_at_price":  "",
+                         "available":  null,
+                         "sku":  "00821780001005-V2"
+                     },
+                     {
+                         "id":  42484890632275,
+                         "option1":  "WHITE",
+                         "option2":  "4XL",
+                         "price":  "7.42",
+                         "compare_at_price":  "",
+                         "available":  null,
+                         "sku":  "00821780010503-V2"
+                     },
+                     {
+                         "id":  42484891418707,
+                         "option1":  "WHITE",
+                         "option2":  "5XL",
+                         "price":  "7.42",
+                         "compare_at_price":  "",
+                         "available":  null,
+                         "sku":  "00821780032161-V2"
+                     },
+                     {
+                         "id":  42484879196243,
+                         "option1":  "BLACK",
+                         "option2":  "S",
+                         "price":  "3.26",
+                         "compare_at_price":  "",
+                         "available":  null,
+                         "sku":  "00821780001018-V2"
+                     },
+                     {
+                         "id":  42484880670803,
+                         "option1":  "BLACK",
+                         "option2":  "M",
+                         "price":  "3.89",
+                         "compare_at_price":  "",
+                         "available":  null,
+                         "sku":  "00821780001019-V2"
+                     },
+                     {
+                         "id":  42484883816531,
+                         "option1":  "BLACK",
+                         "option2":  "L",
+                         "price":  "3.89",
+                         "compare_at_price":  "",
+                         "available":  null,
+                         "sku":  "00821780001020-V2"
+                     },
+                     {
+                         "id":  42484884242515,
+                         "option1":  "BLACK",
+                         "option2":  "XL",
+                         "price":  "3.89",
+                         "compare_at_price":  "",
+                         "available":  null,
+                         "sku":  "00821780001021-V2"
+                     },
+                     {
+                         "id":  42484886011987,
+                         "option1":  "BLACK",
+                         "option2":  "2XL",
+                         "price":  "6.17",
+                         "compare_at_price":  "",
+                         "available":  null,
+                         "sku":  "00821780001022-V2"
+                     },
+                     {
+                         "id":  42484889649235,
+                         "option1":  "BLACK",
+                         "option2":  "3XL",
+                         "price":  "8.01",
+                         "compare_at_price":  "",
+                         "available":  null,
+                         "sku":  "00821780001023-V2"
+                     },
+                     {
+                         "id":  42484890533971,
+                         "option1":  "BLACK",
+                         "option2":  "4XL",
+                         "price":  "8.01",
+                         "compare_at_price":  "",
+                         "available":  null,
+                         "sku":  "00821780010504-V2"
+                     },
+                     {
+                         "id":  42484891091027,
+                         "option1":  "BLACK",
+                         "option2":  "5XL",
+                         "price":  "8.01",
+                         "compare_at_price":  "",
+                         "available":  null,
+                         "sku":  "00821780032183-V2"
+                     }
+                 ]
+}

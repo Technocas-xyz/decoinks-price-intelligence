@@ -1,0 +1,248 @@
+{
+    "id":  7004323184723,
+    "title":  "Bella + Canvas 3001CVC Unisex Heather CVC T-Shirt",
+    "handle":  "bellacanvas-3001cvc",
+    "vendor":  "Bella + Canvas",
+    "product_type":  "T-Shirts",
+    "options":  [
+                    {
+                        "name":  "Color",
+                        "values":  [
+                                       "SOLID WHT BLEND",
+                                       "ATHLETIC HEATHER",
+                                       "BLACK HEATHER",
+                                       "DEEP HEATHER",
+                                       "DRK GREY HEATHER",
+                                       "HEATHER AQUA",
+                                       "HEATHER AUTUMN",
+                                       "HEATHER BLUE",
+                                       "HEATHER BROWN",
+                                       "HEATHER CARDINAL",
+                                       "HEATHER CEMENT",
+                                       "HEATHER CLAY",
+                                       "HEATHER DUST",
+                                       "HEATHER EMERALD",
+                                       "HEATHER FOREST",
+                                       "HEATHER GREEN",
+                                       "HEATHER ICE BLUE",
+                                       "HEATHER KELLY",
+                                       "HEATHER LAPIS",
+                                       "HEATHER MAGENTA",
+                                       "HEATHER MAROON",
+                                       "HEATHER MAUVE",
+                                       "HEATHER MID NAVY",
+                                       "HEATHER MINT",
+                                       "HEATHER MUSTARD",
+                                       "HEATHER NAVY",
+                                       "HEATHER OLIVE",
+                                       "HEATHER ORANGE",
+                                       "HEATHER ORCHID",
+                                       "HEATHER PEACH",
+                                       "HEATHER PURPLE",
+                                       "HEATHER RED",
+                                       "HEATHER SAGE",
+                                       "HEATHER SEA GRN",
+                                       "HEATHER SLATE",
+                                       "HEATHER STONE",
+                                       "HEATHER STORM",
+                                       "HEATHER SUNSET",
+                                       "HEATHER TAN",
+                                       "HEATHER YELLOW",
+                                       "HEATHR COOL GREY",
+                                       "HEATHR DEEP TEAL",
+                                       "HEATHR MARMALADE",
+                                       "HEATHR SAND DUNE",
+                                       "HTH PRSM DSTY BL",
+                                       "HTH PRSM ICE BLU",
+                                       "HTHR BLUE LAGOON",
+                                       "HTHR BUBBLE GUM",
+                                       "HTHR CANVAS RED",
+                                       "HTHR CHARITY PNK",
+                                       "HTHR COLUM BLUE",
+                                       "HTHR DUSTY BLUE",
+                                       "HTHR GRASS GREEN",
+                                       "HTHR MILTARY GRN",
+                                       "HTHR PRISM BLUE",
+                                       "HTHR PRISM LILAC",
+                                       "HTHR PRISM MINT",
+                                       "HTHR PRISM PEACH",
+                                       "HTHR PRSM NATURL",
+                                       "HTHR PRSM SUNSET",
+                                       "HTHR RASPBERRY",
+                                       "HTHR TEAM PURPLE",
+                                       "HTHR TRUE ROYAL",
+                                       "HTHR YELLOW GOLD",
+                                       "SOLID BLK BLEND"
+                                   ]
+                    },
+                    {
+                        "name":  "Size",
+                        "values":  [
+                                       "XS",
+                                       "S",
+                                       "M",
+                                       "L",
+                                       "XL",
+                                       "2XL",
+                                       "3XL",
+                                       "4XL",
+                                       "5XL"
+                                   ]
+                    }
+                ],
+    "variants":  [
+                     {
+                         "id":  42484276002899,
+                         "option1":  "SOLID WHT BLEND",
+                         "option2":  "XS",
+                         "price":  "4.54",
+                         "compare_at_price":  "",
+                         "available":  null,
+                         "sku":  "00884913343702-V2"
+                     },
+                     {
+                         "id":  42484278001747,
+                         "option1":  "SOLID WHT BLEND",
+                         "option2":  "S",
+                         "price":  "5.53",
+                         "compare_at_price":  "",
+                         "available":  null,
+                         "sku":  "00884913343719-V2"
+                     },
+                     {
+                         "id":  42484280098899,
+                         "option1":  "SOLID WHT BLEND",
+                         "option2":  "M",
+                         "price":  "5.53",
+                         "compare_at_price":  "",
+                         "available":  null,
+                         "sku":  "00884913343726-V2"
+                     },
+                     {
+                         "id":  42484282687571,
+                         "option1":  "SOLID WHT BLEND",
+                         "option2":  "L",
+                         "price":  "5.53",
+                         "compare_at_price":  "",
+                         "available":  null,
+                         "sku":  "00884913343733-V2"
+                     },
+                     {
+                         "id":  42484284751955,
+                         "option1":  "SOLID WHT BLEND",
+                         "option2":  "XL",
+                         "price":  "5.53",
+                         "compare_at_price":  "",
+                         "available":  null,
+                         "sku":  "00884913343740-V2"
+                     },
+                     {
+                         "id":  42484287307859,
+                         "option1":  "SOLID WHT BLEND",
+                         "option2":  "2XL",
+                         "price":  "7.27",
+                         "compare_at_price":  "",
+                         "available":  null,
+                         "sku":  "00884913343757-V2"
+                     },
+                     {
+                         "id":  42484289175635,
+                         "option1":  "SOLID WHT BLEND",
+                         "option2":  "3XL",
+                         "price":  "8.53",
+                         "compare_at_price":  "",
+                         "available":  null,
+                         "sku":  "00884913343887-V2"
+                     },
+                     {
+                         "id":  42484290617427,
+                         "option1":  "SOLID WHT BLEND",
+                         "option2":  "4XL",
+                         "price":  "9.97",
+                         "compare_at_price":  "",
+                         "available":  null,
+                         "sku":  "00884913343894-V2"
+                     },
+                     {
+                         "id":  42484276396115,
+                         "option1":  "BLACK HEATHER",
+                         "option2":  "XS",
+                         "price":  "5.82",
+                         "compare_at_price":  "",
+                         "available":  null,
+                         "sku":  "00884913550551-V2"
+                     },
+                     {
+                         "id":  42484277051475,
+                         "option1":  "BLACK HEATHER",
+                         "option2":  "S",
+                         "price":  "5.82",
+                         "compare_at_price":  "",
+                         "available":  null,
+                         "sku":  "00884913550568-V2"
+                     },
+                     {
+                         "id":  42484280229971,
+                         "option1":  "BLACK HEATHER",
+                         "option2":  "M",
+                         "price":  "5.82",
+                         "compare_at_price":  "",
+                         "available":  null,
+                         "sku":  "00884913550575-V2"
+                     },
+                     {
+                         "id":  42484282556499,
+                         "option1":  "BLACK HEATHER",
+                         "option2":  "L",
+                         "price":  "5.82",
+                         "compare_at_price":  "",
+                         "available":  null,
+                         "sku":  "00884913550582-V2"
+                     },
+                     {
+                         "id":  42484283736147,
+                         "option1":  "BLACK HEATHER",
+                         "option2":  "XL",
+                         "price":  "5.82",
+                         "compare_at_price":  "",
+                         "available":  null,
+                         "sku":  "00884913550599-V2"
+                     },
+                     {
+                         "id":  42484287471699,
+                         "option1":  "BLACK HEATHER",
+                         "option2":  "2XL",
+                         "price":  "7.06",
+                         "compare_at_price":  "",
+                         "available":  null,
+                         "sku":  "00884913550605-V2"
+                     },
+                     {
+                         "id":  42484289634387,
+                         "option1":  "BLACK HEATHER",
+                         "option2":  "3XL",
+                         "price":  "8.53",
+                         "compare_at_price":  "",
+                         "available":  null,
+                         "sku":  "00884913550612-V2"
+                     },
+                     {
+                         "id":  42484290224211,
+                         "option1":  "BLACK HEATHER",
+                         "option2":  "4XL",
+                         "price":  "9.97",
+                         "compare_at_price":  "",
+                         "available":  null,
+                         "sku":  "00884913550629-V2"
+                     },
+                     {
+                         "id":  42484291960915,
+                         "option1":  "BLACK HEATHER",
+                         "option2":  "5XL",
+                         "price":  "11.44",
+                         "compare_at_price":  "",
+                         "available":  null,
+                         "sku":  "00884913656352-V2"
+                     }
+                 ]
+}

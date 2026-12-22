@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DECOINKS Market Intelligence – Order Comparison</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+  :root{
+    --navy:#0f2a5f; --navy2:#163a7a; --blue:#1f6feb; --line:#d9e2f1; --head:#e8f0fb;
+    --bg:#f3f6fb; --text:#1b2433; --muted:#5b6b82; --green:#c9f0c1; --red:#d93636;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);font-size:14px}
+  .wrap{max-width:1800px;margin:0 auto;padding:18px 16px 40px}
+  header{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+  .logo{width:42px;height:42px;border-radius:8px;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:800;font-size:22px}
+  .brand{font-weight:800;font-size:26px;color:var(--navy);letter-spacing:.5px}
+  .sub{color:var(--muted);font-size:16px;letter-spacing:.5px}
+  .status{margin-left:auto;font-size:12px;padding:5px 10px;border-radius:20px;background:#fff;border:1px solid var(--line);color:var(--muted)}
+  .status.ok{color:#1a7f37;border-color:#b6e3c2}
+  .status.bad{color:var(--red);border-color:#f3c0c0}
+
+  .card{background:#fff;border-radius:12px;box-shadow:0 1px 3px rgba(15,42,95,.08);margin-bottom:18px;overflow:hidden}
+  .card-h{background:var(--navy);color:#fff;font-weight:700;font-size:18px;padding:10px 20px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;user-select:none}
+  .card-h .chev{transition:transform .2s}
+  .card.closed .chev{transform:rotate(180deg)}
+  .card.closed .card-b{display:none}
+  .card-b{padding:16px 20px}
+
+  .meta{display:grid;grid-template-columns:1fr 1fr 1.3fr 1fr 1fr;gap:18px;margin-bottom:16px}
+  label.f{display:block;font-weight:600;font-size:13px;margin-bottom:5px}
+  input,select{width:100%;height:34px;border:1px solid var(--line);border-radius:7px;padding:0 10px;font:inherit;background:#fff;color:var(--text)}
+  input:focus,select:focus{outline:2px solid #bcd3fb;border-color:var(--blue)}
+  input[readonly]{background:#eef2f8}
+
+  table{border-collapse:collapse;width:100%}
+  .items th{background:var(--head);text-align:left;font-size:12.5px;font-weight:700;padding:9px 8px;text-transform:uppercase;letter-spacing:.3px}
+  .items td{padding:5px 8px;border-bottom:1px solid #eef2f8}
+  .items .num{width:42px;text-align:center;color:var(--muted)}
+  .items .qty input{text-align:center}
+  .act{white-space:nowrap}
+  .icon{background:none;border:0;cursor:pointer;font-size:16px;padding:4px 6px;border-radius:6px}
+  .icon:hover{background:#eef2f8}
+  .icon.del{color:var(--red)}
+  .items-scroll{max-height:300px;overflow:auto;border:1px solid var(--line);border-radius:8px}
+
+  .row-actions{display:flex;align-items:center;gap:10px;margin:12px 0 16px}
+  .btn{height:36px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:#fff;font:inherit;font-weight:600;cursor:pointer;color:var(--text)}
+  .btn:hover{background:#f6f9fe}
+  .btn.outline{border-color:var(--blue);color:var(--blue)}
+  .btn.primary{background:var(--blue);border-color:var(--blue);color:#fff;padding:0 22px}
+  .btn.primary:disabled{opacity:.5;cursor:not-allowed}
+  .btn.xl{border-color:#9bd3a8;color:#1a7f37;background:#f1fbf3}
+  .totals{margin-left:auto;background:var(--head);padding:8px 16px;border-radius:8px}
+  .totals b{color:var(--blue)}
+
+  .sellers-title{font-weight:700;margin-bottom:8px}
+  .sellers{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .chip{display:flex;align-items:center;gap:8px;background:#eef3fb;border:1px solid var(--line);border-radius:8px;padding:7px 12px;cursor:pointer}
+  .chip input{width:16px;height:16px;margin:0;accent-color:var(--blue)}
+  .sellers .spacer{flex:1}
+
+  .cmp-top{display:flex;justify-content:flex-end;margin-bottom:10px;gap:10px}
+  .cmp-scroll{overflow:auto;border:1px solid var(--line);border-radius:8px}
+  .cmp{font-size:13px}
+  .cmp th,.cmp td{padding:6px 6px;border-bottom:1px solid #eef2f8;white-space:nowrap}
+  .cmp thead th{background:var(--head);font-size:11px;text-transform:uppercase}
+  .cmp thead .seller{text-align:center;font-size:12.5px;border-left:2px solid #fff;background:#d6e4f8}
+  .cmp thead .sub-h{text-align:center;font-size:10px;color:var(--muted)}
+  .cmp td.r{text-align:right}
+  .cmp td.c{text-align:center}
+  .cmp td.wrap-ok{white-space:normal;min-width:70px}
+  .cmp td.first-of-seller,.cmp th.first-of-seller{border-left:2px solid #e3ebf7}
+  .cmp td.best{background:var(--green);font-weight:700}
+  .cmp td.na{color:#9aa7ba;text-align:center}
+  .cmp .tier{display:block;font-size:10.5px;color:var(--muted);font-weight:400}
+  .cmp tr.subtotal td{background:#e3ecf9;font-weight:700;font-size:13.5px}
+  .cmp tr.ship td{background:#f7f9fd}
+  .cmp tr.ship input{width:72px;height:28px;text-align:right;margin-left:auto;display:block}
+  .cmp tr.total td{background:var(--navy2);color:#fff;font-weight:800;font-size:15px}
+  .cmp tr.total td.best{background:var(--green);color:var(--navy)}
+  .legend{display:flex;align-items:center;gap:8px;margin-top:10px;color:var(--muted);font-size:13px}
+  .legend span{display:inline-block;width:26px;height:16px;background:var(--green);border-radius:3px}
+  .note{color:var(--muted);font-size:12.5px;margin-top:6px}
+  .empty{padding:30px;text-align:center;color:var(--muted)}
+  .err{background:#fdecec;border:1px solid #f3c0c0;color:#9b1c1c;padding:10px 14px;border-radius:8px;margin-bottom:10px;display:none}
+  @media (max-width:1000px){.meta{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">D</div>
+    <div class="brand">DECOINKS</div>
+    <div class="sub">MARKET INTELLIGENCE</div>
+    <div id="status" class="status">Connecting…</div>
+  </header>
+
+  <!-- 1. ORDER FEEDING -->
+  <section class="card" id="card1">
+    <div class="card-h" onclick="toggleCard('card1')">1. Order Feeding <span class="chev">▲</span></div>
+    <div class="card-b">
+      <div class="meta">
+        <div><label class="f">Enquiry No. (Auto)</label><input id="enqNo" readonly></div>
+        <div><label class="f">Enquiry Date</label><input id="enqDate" type="date"></div>
+        <div><label class="f">Buyer / Location</label><input id="buyer" placeholder="e.g. Corona, CA (USA)"></div>
+        <div><label class="f">Delivery Zip Code</label><input id="zip" placeholder="e.g. 92879" maxlength="10"></div>
+        <div><label class="f">Currency</label><select id="currency"><option>USD</option></select></div>
+      </div>
+
+      <div class="items-scroll">
+        <table class="items">
+          <thead><tr>
+            <th class="num">#</th><th>Category</th><th>Brand</th><th>Style No.</th>
+            <th>Color</th><th>Size</th><th style="width:110px">Qty</th><th style="width:110px">Action</th>
+          </tr></thead>
+          <tbody id="itemsBody"></tbody>
+        </table>
+      </div>
+
+      <div class="row-actions">
+        <button class="btn outline" onclick="addItem()">＋ Add Item</button>
+        <button class="btn" onclick="document.getElementById('importFile').click()">⇪ Import Items (Excel)</button>
+        <input type="file" id="importFile" accept=".xlsx,.xls,.csv" hidden onchange="importExcel(this)">
+        <div class="totals"><span id="lineCount">0 Line Items</span> &nbsp;|&nbsp; Total Quantity: <b id="totalQty">0 pcs</b></div>
+      </div>
+
+      <div class="sellers-title">Select Sellers to Compare</div>
+      <div class="sellers">
+        <div id="sellerChips" style="display:contents"></div>
+        <div class="spacer"></div>
+        <button class="btn" onclick="resetAll()">Reset</button>
+        <button class="btn primary" id="genBtn" onclick="generate()">Generate Comparison →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. COST COMPARISON -->
+  <section class="card" id="card2">
+    <div class="card-h" onclick="toggleCard('card2')">2. Cost Comparison <span class="chev">▲</span></div>
+    <div class="card-b">
+      <div id="cmpErr" class="err"></div>
+      <div class="cmp-top"><button class="btn xl" id="xlBtn" onclick="downloadExcel()" disabled>⬇ Download Excel</button></div>
+      <div id="cmpArea"><div class="empty">Add items, select sellers and click <b>Generate Comparison</b>.</div></div>
+      <div class="legend"><span></span> = Lowest unit price per item &nbsp;·&nbsp; “—” = not sold / no price for that exact style, color &amp; size</div>
+      <div class="note">Unit price = that seller's bulk tier for the line's quantity (latest scrape). Shipping is entered manually.</div>
+    </div>
+  </section>
+</div>
+
+<script>
+/* ================= CONFIG ================= */
+const API = "";                                 // same-origin: relative paths (/api/...), kisi bhi domain pe chalta hai
+const CATEGORIES = ["T-Shirt"];                  // abhi sirf T-shirts scrape hote hain
+const COLORS_DEFAULT = ["White", "Black"];
+
+/* ================= STATE ================= */
+let competitors = [];   // [{id, name}]
+let brands = [];
+let items = [];         // [{category, brand, style, color, size, qty, styles:[], colors:[], sizes:[]}]
+let lastResult = null;  // comparison result for Excel
+const styleCache = {}, variantCache = {};
+
+/* ================= HELPERS ================= */
+const $ = id => document.getElementById(id);
+const money = v => "$" + Number(v).toLocaleString("en-US", {minimumFractionDigits:2, maximumFractionDigits:2});
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+async function getJSON(path, opts) {
+  const r = await fetch(API + path, opts);
+  if (!r.ok) throw new Error(`${r.status} ${r.statusText} — ${path}`);
+  return r.json();
+}
+function toggleCard(id){ $(id).classList.toggle("closed"); }
+function setStatus(ok, msg){ const s=$("status"); s.textContent=msg; s.className="status "+(ok?"ok":"bad"); }
+
+function newEnquiryNo(){
+  let n = 1;
+  try { n = (parseInt(localStorage.getItem("enqCounter")) || 0) + 1; localStorage.setItem("enqCounter", n); } catch(e) {}
+  return `ENQ-${new Date().getFullYear()}-${String(n).padStart(4,"0")}`;
+}
+
+/* ================= LOAD CATALOG ================= */
+async function loadCatalog(){
+  try {
+    const data = await getJSON("/api/catalog");
+    competitors = data.competitors || [];
+    brands = data.brands || [];
+    setStatus(true, "Backend connected");
+  } catch(e) {
+    setStatus(false, "Backend not reachable");
+    showErr("Backend se connect nahi ho saka. Check karo ke uvicorn chal raha hai (" + location.origin + ").");
+  }
+  renderSellers();
+  renderItems();
+}
+
+async function stylesFor(brand){
+  if (!brand) return [];
+  if (!styleCache[brand]) styleCache[brand] = getJSON("/api/catalog/styles?brand=" + encodeURIComponent(brand)).catch(()=>[]);
+  return styleCache[brand];
+}
+async function variantsFor(brand, style){
+  if (!brand || !style) return {colors:[], sizes:[]};
+  const k = brand + "|" + style;
+  if (!variantCache[k]) variantCache[k] = getJSON(`/api/catalog/variants?brand=${encodeURIComponent(brand)}&style=${encodeURIComponent(style)}`).catch(()=>({colors:[],sizes:[]}));
+  return variantCache[k];
+}
+
+/* ================= SELLERS ================= */
+function renderSellers(){
+  $("sellerChips").innerHTML = competitors.map(c =>
+    `<label class="chip"><input type="checkbox" class="sellerCb" value="${esc(c.id)}" checked> ${esc(c.name)}</label>`
+  ).join("") || `<span class="note">No sellers loaded.</span>`;
+}
+const selectedSellers = () => [...document.querySelectorAll(".sellerCb:checked")].map(cb => cb.value);
+
+/* ================= ITEMS ================= */
+function blankItem(){ return {category:CATEGORIES[0], brand:"", style:"", color:"", size:"", qty:1, styles:[], colors:[], sizes:[]}; }
+function addItem(data){ items.push(Object.assign(blankItem(), data||{})); renderItems(); }
+function removeItem(i){ items.splice(i,1); renderItems(); }
+function duplicateItem(i){ const c = Object.assign({}, items[i]); items.splice(i+1,0,c); renderItems(); }
+
+function opts(list, val, placeholder){
+  let h = placeholder ? `<option value="">${placeholder}</option>` : "";
+  for (const o of list) h += `<option ${o===val?"selected":""}>${esc(o)}</option>`;
+  if (val && !list.includes(val)) h += `<option selected>${esc(val)}</option>`;   // imported value not in list
+  return h;
+}
+
+function renderItems(){
+  const body = $("itemsBody");
+  body.innerHTML = items.map((it,i) => `
+    <tr>
+      <td class="num">${i+1}</td>
+      <td><select onchange="items[${i}].category=this.value">${opts(CATEGORIES, it.category)}</select></td>
+      <td><select onchange="onBrand(${i}, this.value)">${opts(brands, it.brand, "Select brand")}</select></td>
+      <td><input list="styles${i}" value="${esc(it.style)}" placeholder="Style no." onchange="onStyle(${i}, this.value.trim())">
+          <datalist id="styles${i}">${it.styles.map(s=>`<option value="${esc(s)}">`).join("")}</datalist></td>
+      <td><select onchange="items[${i}].color=this.value">${opts(it.colors.length?it.colors:COLORS_DEFAULT, it.color, "Color")}</select></td>
+      <td><select onchange="items[${i}].size=this.value">${opts(it.sizes, it.size, "Size")}</select></td>
+      <td class="qty"><input type="number" min="1" value="${it.qty}" onchange="onQty(${i}, this.value)"></td>
+      <td class="act">
+        <button class="icon" title="Edit" onclick="this.closest('tr').querySelector('input').focus()">✎</button>
+        <button class="icon" title="Duplicate" onclick="duplicateItem(${i})">⧉</button>
+        <button class="icon del" title="Delete" onclick="removeItem(${i})">🗑</button>
+      </td>
+    </tr>`).join("");
+  const q = items.reduce((s,it)=>s+(+it.qty||0),0);
+  $("lineCount").textContent = `${items.length} Line Item${items.length===1?"":"s"}`;
+  $("totalQty").textContent = `${q} pcs`;
+}
+
+async function onBrand(i, brand){
+  const it = items[i];
+  it.brand = brand; it.style = ""; it.color = ""; it.size = ""; it.colors = []; it.sizes = [];
+  it.styles = await stylesFor(brand);
+  renderItems();
+}
+async function onStyle(i, style){
+  const it = items[i];
+  it.style = style.toUpperCase();
+  const v = await variantsFor(it.brand, it.style);
+  it.colors = v.colors || []; it.sizes = v.sizes || [];
+  if (!it.colors.includes(it.color)) it.color = it.colors[0] || "";
+  if (!it.sizes.includes(it.size)) it.size = it.sizes.includes("M") ? "M" : (it.sizes[0] || "");
+  renderItems();
+}
+function onQty(i, v){ items[i].qty = Math.max(1, parseInt(v)||1); renderItems(); }
+
+/* ================= IMPORT EXCEL ================= */
+// Columns expected (any order, header row): Category, Brand, Style, Color, Size, Qty
+async function importExcel(input){
+  const file = input.files[0]; input.value = "";
+  if (!file) return;
+  if (typeof XLSX === "undefined") { alert("Excel library load nahi hui (internet check karo)."); return; }
+  const wb = XLSX.read(await file.arrayBuffer());
+  const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], {defval:""});
+  const pick = (r, ...keys) => { for (const k of Object.keys(r)) if (keys.includes(k.toLowerCase().replace(/[^a-z]/g,""))) return String(r[k]).trim(); return ""; };
+  let added = 0;
+  for (const r of rows) {
+    const brand = pick(r,"brand"), style = pick(r,"style","styleno","stylenumber");
+    if (!brand || !style) continue;
+    const it = Object.assign(blankItem(), {
+      category: pick(r,"category") || CATEGORIES[0], brand, style: style.toUpperCase(),
+      color: pick(r,"color","colour"), size: pick(r,"size").toUpperCase(), qty: Math.max(1, parseInt(pick(r,"qty","quantity"))||1)
+    });
+    items.push(it); added++;
+    stylesFor(brand).then(s => { it.styles = s; });
+    variantsFor(brand, it.style).then(v => { it.colors = v.colors||[]; it.sizes = v.sizes||[]; renderItems(); });
+  }
+  renderItems();
+  alert(`${added} item(s) imported.`);
+}
+
+/* ================= GENERATE ================= */
+function showErr(msg){ const e=$("cmpErr"); e.textContent=msg; e.style.display = msg ? "block":"none"; }
+
+async function generate(){
+  showErr("");
+  const sellers = selectedSellers();
+  const valid = items.filter(it => it.brand && it.style && it.color && it.size && it.qty > 0);
+  if (!valid.length) return showErr("Kam az kam ek complete item chahiye (brand, style, color, size, qty).");
+  if (valid.length < items.length) return showErr("Kuch items adhoore hain — har line mein brand, style, color aur size bharo.");
+  if (!sellers.length) return showErr("Kam az kam ek seller select karo.");
+
+  $("genBtn").disabled = true; $("genBtn").textContent = "Comparing…";
+  try {
+    const res = await getJSON("/api/order-compare", {
+      method: "POST", headers: {"Content-Type":"application/json"},
+      body: JSON.stringify({
+        competitors: sellers,
+        items: valid.map(it => ({brand:it.brand, style:it.style, color:it.color, size:it.size, qty:+it.qty}))
+      })
+    });
+    lastResult = {res, items: valid.map(it => ({...it}))};
+    renderComparison();
+    $("xlBtn").disabled = false;
+  } catch(e) {
+    showErr("Comparison fail hua: " + e.message);
+  } finally {
+    $("genBtn").disabled = false; $("genBtn").textContent = "Generate Comparison →";
+  }
+}
+
+/* ================= RENDER COMPARISON ================= */
+const shipping = {};   // competitor id -> number (manual)
+
+function computeTotals(){
+  const {res, items: its} = lastResult;
+  const comps = res.competitors;
+  const sub = {}, complete = {}, priced = {};
+  comps.forEach(c => { sub[c.id] = 0; complete[c.id] = true; priced[c.id] = 0; });
+  res.lines.forEach((ln, i) => comps.forEach(c => {
+    const p = ln.prices[c.id];
+    if (p && p.unit_price != null) { sub[c.id] += p.unit_price * its[i].qty; priced[c.id]++; } else complete[c.id] = false;
+  }));
+  const total = {};
+  comps.forEach(c => total[c.id] = sub[c.id] + (+shipping[c.id] || 0));
+  return {sub, complete, total, priced};
+}
+
+function renderComparison(){
+  const {res, items: its} = lastResult;
+  const comps = res.competitors;
+  const {sub, complete, total, priced} = computeTotals();
+  const amt = (c, v) => priced[c.id] ? money(v) + (complete[c.id] ? "" : "*") : "—";
+  const qtySum = its.reduce((s,it)=>s+it.qty,0);
+
+  // lowest total among sellers that have a price for EVERY line
+  const fullIds = comps.filter(c => complete[c.id]).map(c => c.id);
+  const bestTotal = fullIds.length ? Math.min(...fullIds.map(id => total[id])) : null;
+
+  let h = `<div class="cmp-scroll"><table class="cmp"><thead>
+    <tr><th rowspan="2">#</th><th rowspan="2">Cat.</th><th rowspan="2">Brand</th><th rowspan="2">Style No.</th>
+        <th rowspan="2">Color</th><th rowspan="2">Size</th><th rowspan="2">Qty</th>
+        ${comps.map(c=>`<th colspan="2" class="seller">${esc(c.name.toUpperCase())}</th>`).join("")}</tr>
+    <tr>${comps.map(()=>`<th class="sub-h first-of-seller">Unit Price</th><th class="sub-h">Amount</th>`).join("")}</tr>
+  </thead><tbody>`;
+
+  res.lines.forEach((ln, i) => {
+    const it = its[i];
+    const avail = comps.map(c => ln.prices[c.id]?.unit_price).filter(v => v != null);
+    const min = avail.length ? Math.min(...avail) : null;
+    h += `<tr><td class="c">${i+1}</td><td>${esc(it.category)}</td><td class="wrap-ok">${esc(it.brand)}</td><td>${esc(it.style)}</td>
+          <td>${esc(it.color)}</td><td class="c">${esc(it.size)}</td><td class="c">${it.qty}</td>`;
+    comps.forEach(c => {
+      const p = ln.prices[c.id];
+      if (!p || p.unit_price == null) { h += `<td class="na first-of-seller">—</td><td class="na">—</td>`; return; }
+      const best = avail.length > 1 && p.unit_price === min ? " best" : "";
+      const tier = p.tier_qty > 1 ? `<span class="tier">${p.tier_qty}+ tier</span>` : "";
+      h += `<td class="r first-of-seller${best}" title="Scraped ${esc(p.scraped_at||"")}">${money(p.unit_price)}${tier}</td>
+            <td class="r">${money(p.unit_price * it.qty)}</td>`;
+    });
+    h += `</tr>`;
+  });
+
+  h += `<tr class="subtotal"><td colspan="6">Sub Total (Order Cost)</td><td class="c">${qtySum}</td>
+        ${comps.map(c=>`<td class="first-of-seller"></td><td class="r">${amt(c, sub[c.id])}</td>`).join("")}</tr>`;
+  h += `<tr class="ship"><td colspan="7">Shipping Cost (To Zip: ${esc($("zip").value || "—")})</td>
+        ${comps.map(c=>`<td class="first-of-seller"></td><td><input type="number" min="0" step="0.01" placeholder="0.00"
+          value="${shipping[c.id] ?? ""}" onchange="shipping['${c.id}']=this.value===''?undefined:+this.value; renderComparison()"></td>`).join("")}</tr>`;
+  h += `<tr class="total"><td colspan="7">Total Landed Cost</td>
+        ${comps.map(c=>{
+          const best = complete[c.id] && total[c.id] === bestTotal && fullIds.length > 1 ? " best" : "";
+          return `<td class="first-of-seller${best}"></td><td class="r${best}">${amt(c, total[c.id])}</td>`;
+        }).join("")}</tr>`;
+  h += `</tbody></table></div>`;
+  if (comps.some(c => !complete[c.id]))
+    h += `<div class="note">* Incomplete: this seller has no price for one or more lines, so its total is not comparable and is never marked cheapest.</div>`;
+  $("cmpArea").innerHTML = h;
+}
+
+/* ================= EXCEL EXPORT ================= */
+function downloadExcel(){
+  if (!lastResult) return;
+  if (typeof XLSX === "undefined") { alert("Excel library load nahi hui (internet check karo)."); return; }
+  const {res, items: its} = lastResult;
+  const comps = res.competitors;
+  const {sub, complete, total} = computeTotals();
+  const head = ["#","Category","Brand","Style No.","Color","Size","Qty"];
+  comps.forEach(c => head.push(`${c.name} Unit Price`, `${c.name} Amount`));
+  const aoa = [
+    ["DECOINKS Market Intelligence — Order Cost Comparison"],
+    ["Enquiry No.", $("enqNo").value, "Date", $("enqDate").value, "Buyer", $("buyer").value, "Zip", $("zip").value, "Currency", $("currency").value],
+    [], head
+  ];
+  res.lines.forEach((ln,i) => {
+    const it = its[i], r = [i+1, it.category, it.brand, it.style, it.color, it.size, it.qty];
+    comps.forEach(c => { const p = ln.prices[c.id]; r.push(p?.unit_price ?? "N/A", p?.unit_price != null ? +(p.unit_price*it.qty).toFixed(2) : "N/A"); });
+    aoa.push(r);
+  });
+  const row = (label, f) => { const r = [label,"","","","","",""]; comps.forEach(c => r.push("", f(c))); return r; };
+  aoa.push(row("Sub Total (Order Cost)", c => +sub[c.id].toFixed(2) + (complete[c.id] ? "" : " (incomplete)")));
+  aoa.push(row("Shipping Cost", c => +shipping[c.id] || 0));
+  aoa.push(row("Total Landed Cost", c => +total[c.id].toFixed(2) + (complete[c.id] ? "" : " (incomplete)")));
+  const ws = XLSX.utils.aoa_to_sheet(aoa);
+  ws["!cols"] = head.map((h,i)=>({wch: i<7 ? 12 : 18}));
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "Cost Comparison");
+  XLSX.writeFile(wb, `${$("enqNo").value || "Order"}_Comparison.xlsx`);
+}
+
+/* ================= RESET / INIT ================= */
+function resetAll(){
+  if (!confirm("Saare items aur comparison clear kar dein?")) return;
+  items = []; lastResult = null; for (const k in shipping) delete shipping[k];
+  $("buyer").value = ""; $("zip").value = "";
+  $("cmpArea").innerHTML = `<div class="empty">Add items, select sellers and click <b>Generate Comparison</b>.</div>`;
+  $("xlBtn").disabled = true; showErr("");
+  document.querySelectorAll(".sellerCb").forEach(cb => cb.checked = true);
+  addItem();
+}
+
+$("enqNo").value = newEnquiryNo();
+$("enqDate").value = new Date().toISOString().slice(0,10);
+addItem();
+loadCatalog();
+</script>
+</body>
+</html>

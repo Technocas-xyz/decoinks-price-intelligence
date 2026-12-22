@@ -1,0 +1,484 @@
+{
+    "products":  [
+                     {
+                         "id":  7004329508947,
+                         "title":  "Jerzees 29M Adult DRI-POWER ACTIVE T-Shirt",
+                         "handle":  "jerzees-29m",
+                         "vendor":  "Jerzees",
+                         "product_type":  "T-Shirts",
+                         "tags":  [
+
+                                  ]
+                     },
+                     {
+                         "id":  7004331114579,
+                         "title":  "Jerzees 996 Adult NuBlend FleecePullover Hooded Sweatshirt",
+                         "handle":  "jerzees-996",
+                         "vendor":  "Jerzees",
+                         "product_type":  "Sweatshirts | Fleece",
+                         "tags":  [
+
+                                  ]
+                     },
+                     {
+                         "id":  7004330328147,
+                         "title":  "Jerzees 562 Adult NuBlend FleeceCrew",
+                         "handle":  "jerzees-562",
+                         "vendor":  "Jerzees",
+                         "product_type":  "Sweatshirts | Fleece",
+                         "tags":  [
+
+                                  ]
+                     },
+                     {
+                         "id":  7004329476179,
+                         "title":  "Jerzees 29L Adult DRI-POWER ACTIVE Long-Sleeve T-Shirt",
+                         "handle":  "jerzees-29l",
+                         "vendor":  "Jerzees",
+                         "product_type":  "T-Shirts",
+                         "tags":  [
+
+                                  ]
+                     },
+                     {
+                         "id":  7004329410643,
+                         "title":  "Jerzees 29B Youth DRI-POWER ACTIVE T-Shirt",
+                         "handle":  "jerzees-29b",
+                         "vendor":  "Jerzees",
+                         "product_type":  "T-Shirts",
+                         "tags":  [
+
+                                  ]
+                     },
+                     {
+                         "id":  7004331180115,
+                         "title":  "Jerzees 996Y Youth NuBlend Fleece Pullover Hooded Sweatshirt",
+                         "handle":  "jerzees-996y",
+                         "vendor":  "Jerzees",
+                         "product_type":  "Sweatshirts | Fleece",
+                         "tags":  [
+
+                                  ]
+                     },
+                     {
+                         "id":  7004331081811,
+                         "title":  "Jerzees 995Y Youth NuBlend Quarter-Zip Cadet Collar Sweatshirt",
+                         "handle":  "jerzees-995y",
+                         "vendor":  "Jerzees",
+                         "product_type":  "Sweatshirts | Fleece",
+                         "tags":  [
+
+                                  ]
+                     },
+                     {
+                         "id":  7004331049043,
+                         "title":  "Jerzees 995M Adult NuBlend Quarter-Zip Cadet Collar Sweatshirt",
+                         "handle":  "jerzees-995m",
+                         "vendor":  "Jerzees",
+                         "product_type":  "Sweatshirts | Fleece",
+                         "tags":  [
+
+                                  ]
+                     },
+                     {
+                         "id":  7004330983507,
+                         "title":  "Jerzees 993B Youth NuBlend Fleece Full-Zip Hooded Sweatshirt",
+                         "handle":  "jerzees-993b",
+                         "vendor":  "Jerzees",
+                         "product_type":  "Sweatshirts | Fleece",
+                         "tags":  [
+
+                                  ]
+                     },
+                     {
+                         "id":  7004330950739,
+                         "title":  "Jerzees 993 Adult NuBlend Fleece Full-Zip Hooded Sweatshirt",
+                         "handle":  "jerzees-993",
+                         "vendor":  "Jerzees",
+                         "product_type":  "Sweatshirts | Fleece",
+                         "tags":  [
+
+                                  ]
+                     },
+                     {
+                         "id":  7004330917971,
+                         "title":  "Jerzees 975YR Youth Nublend Youth Fleece Jogger",
+                         "handle":  "jerzees-975yr",
+                         "vendor":  "Jerzees",
+                         "product_type":  "Pants",
+                         "tags":  [
+
+                                  ]
+                     },
+                     {
+                         "id":  7004330885203,
+                         "title":  "Jerzees 975MPR Adult Nublend Jogger",
+                         "handle":  "jerzees-975mpr",
+                         "vendor":  "Jerzees",
+                         "product_type":  "Pants",
+                         "tags":  [
+
+                                  ]
+                     },
+                     {
+                         "id":  7004330786899,
+                         "title":  "Jerzees 974MP Adult NuBlend Open-Bottom Fleece Sweatpants",
+                         "handle":  "jerzees-974mp",
+                         "vendor":  "Jerzees",
+                         "product_type":  "Pants",
+                         "tags":  [
+
+                                  ]
+                     },
+                     {
+                         "id":  7004330754131,
+                         "title":  "Jerzees 973B Youth NuBlend Fleece Sweatpants",
+                         "handle":  "jerzees-973b",
+                         "vendor":  "Jerzees",
+                         "product_type":  "Pants",
+                         "tags":  [
+
+                                  ]
+                     },
+                     {
+                         "id":  7004330721363,
+                         "title":  "Jerzees 973 Adult NuBlend Fleece Sweatpants",
+                         "handle":  "jerzees-973",
+                         "vendor":  "Jerzees",
+                         "product_type":  "Pants",
+                         "tags":  [
+
+                                  ]
+                     },
+                     {
+                         "id":  7004330688595,
+                         "title":  "Jerzees 96CR Adult NuBlend Colorblock Raglan Pullover Hooded Sweatshirt",
+                         "handle":  "jerzees-96cr",
+                         "vendor":  "Jerzees",
+                         "product_type":  "Sweatshirts | Fleece",
+                         "tags":  [
+
+                                  ]
+                     },
+                     {
+                         "id":  7004330655827,
+                         "title":  "Jerzees 91MR Adult Snow Heather French Terry Crewneck Sweatshirt",
+                         "handle":  "jerzees-91mr",
+                         "vendor":  "Jerzees",
+                         "product_type":  "Sweatshirts | Fleece",
+                         "tags":  [
+
+                                  ]
+                     },
+                     {
+                         "id":  7004330623059,
+                         "title":  "Jerzees 90MR Adult Snow Heather Raglan Hooded Sweatshirt",
+                         "handle":  "jerzees-90mr",
+                         "vendor":  "Jerzees",
+                         "product_type":  "Sweatshirts | Fleece",
+                         "tags":  [
+
+                                  ]
+                     },
+                     {
+                         "id":  7004330590291,
+                         "title":  "Jerzees 88MR Adult Snow Heather T-Shirt",
+                         "handle":  "jerzees-88mr",
+                         "vendor":  "Jerzees",
+                         "product_type":  "T-Shirts",
+                         "tags":  [
+
+                                  ]
+                     },
+                     {
+                         "id":  7004330360915,
+                         "title":  "Jerzees 562B Youth NuBlend Fleece Crew",
+                         "handle":  "jerzees-562b",
+                         "vendor":  "Jerzees",
+                         "product_type":  "Sweatshirts | Fleece",
+                         "tags":  [
+
+                                  ]
+                     },
+                     {
+                         "id":  7004330295379,
+                         "title":  "Jerzees 560RR Unisex Premium Blend Ring-Spun 3/4 Sleeve Raglan T-Shirt",
+                         "handle":  "jerzees-560rr",
+                         "vendor":  "Jerzees",
+                         "product_type":  "T-Shirts",
+                         "tags":  [
+
+                                  ]
+                     },
+                     {
+                         "id":  7004330262611,
+                         "title":  "Jerzees 560MR Adult Premium Blend Ring-Spun T-Shirt",
+                         "handle":  "jerzees-560mr",
+                         "vendor":  "Jerzees",
+                         "product_type":  "T-Shirts",
+                         "tags":  [
+
+                                  ]
+                     },
+                     {
+                         "id":  7004330131539,
+                         "title":  "Jerzees 4999 Adult Super Sweats NuBlend Fleece Full-Zip Hooded Sweatshirt",
+                         "handle":  "jerzees-4999",
+                         "vendor":  "Jerzees",
+                         "product_type":  "Sweatshirts | Fleece",
+                         "tags":  [
+
+                                  ]
+                     },
+                     {
+                         "id":  7004330098771,
+                         "title":  "Jerzees 4997 Adult Super Sweats NuBlend Fleece Pullover Hooded Sweatshirt",
+                         "handle":  "jerzees-4997",
+                         "vendor":  "Jerzees",
+                         "product_type":  "Sweatshirts | Fleece",
+                         "tags":  [
+
+                                  ]
+                     },
+                     {
+                         "id":  7004330066003,
+                         "title":  "Jerzees 4850P Adult Super Sweats NuBlend Fleece Pocketed Sweatpants",
+                         "handle":  "jerzees-4850p",
+                         "vendor":  "Jerzees",
+                         "product_type":  "Pants",
+                         "tags":  [
+
+                                  ]
+                     },
+                     {
+                         "id":  7004330033235,
+                         "title":  "Jerzees 4662 Adult Super Sweats NuBlend Fleece Crew",
+                         "handle":  "jerzees-4662",
+                         "vendor":  "Jerzees",
+                         "product_type":  "Sweatshirts | Fleece",
+                         "tags":  [
+
+                                  ]
+                     },
+                     {
+                         "id":  7004329967699,
+                         "title":  "Jerzees 4528 Adult Super Sweats NuBlend Fleece Quarter-Zip Pullover",
+                         "handle":  "jerzees-4528",
+                         "vendor":  "Jerzees",
+                         "product_type":  "Sweatshirts | Fleece",
+                         "tags":  [
+
+                                  ]
+                     },
+                     {
+                         "id":  7004329869395,
+                         "title":  "Jerzees 443MR Adult Piqué Polo",
+                         "handle":  "jerzees-443mr",
+                         "vendor":  "Jerzees",
+                         "product_type":  "Polos",
+                         "tags":  [
+
+                                  ]
+                     },
+                     {
+                         "id":  7004329705555,
+                         "title":  "Jerzees 437 Adult SpotShield Jersey Polo",
+                         "handle":  "jerzees-437",
+                         "vendor":  "Jerzees",
+                         "product_type":  "Polos",
+                         "tags":  [
+
+                                  ]
+                     },
+                     {
+                         "id":  7004329574483,
+                         "title":  "Jerzees 29P Adult DRI-POWER ACTIVE Pocket T-Shirt",
+                         "handle":  "jerzees-29p",
+                         "vendor":  "Jerzees",
+                         "product_type":  "T-Shirts",
+                         "tags":  [
+
+                                  ]
+                     },
+                     {
+                         "id":  7004329443411,
+                         "title":  "Jerzees 29BL Youth DRI-POWER ACTIVE Long-Sleeve T-Shirt",
+                         "handle":  "jerzees-29bl",
+                         "vendor":  "Jerzees",
+                         "product_type":  "T-Shirts",
+                         "tags":  [
+
+                                  ]
+                     },
+                     {
+                         "id":  7004329345107,
+                         "title":  "Jerzees 21ML Adult DRI-POWER SPORT Long-Sleeve T-Shirt",
+                         "handle":  "jerzees-21ml",
+                         "vendor":  "Jerzees",
+                         "product_type":  "T-Shirts",
+                         "tags":  [
+
+                                  ]
+                     },
+                     {
+                         "id":  7004329312339,
+                         "title":  "Jerzees 21M Adult DRI-POWER SPORT Poly T-Shirt",
+                         "handle":  "jerzees-21m",
+                         "vendor":  "Jerzees",
+                         "product_type":  "T-Shirts",
+                         "tags":  [
+
+                                  ]
+                     },
+                     {
+                         "id":  7004329279571,
+                         "title":  "Jerzees 21B Youth DRI-POWER SPORT T-Shirt",
+                         "handle":  "jerzees-21b",
+                         "vendor":  "Jerzees",
+                         "product_type":  "T-Shirts",
+                         "tags":  [
+
+                                  ]
+                     },
+                     {
+                         "id":  7920833364051,
+                         "title":  "JERZEES 436MP Men\u0027s Dri-Power Polo with Pocket",
+                         "handle":  "jerzees-436mp",
+                         "vendor":  "Jerzees",
+                         "product_type":  "Polos",
+                         "tags":  [
+
+                                  ]
+                     },
+                     {
+                         "id":  7920834019411,
+                         "title":  "JERZEES 978MPR Unisex Nublend Fleece Shorts",
+                         "handle":  "jerzees-978mpr",
+                         "vendor":  "Jerzees",
+                         "product_type":  "Shorts",
+                         "tags":  [
+
+                                  ]
+                     },
+                     {
+                         "id":  7920833691731,
+                         "title":  "JERZEES 437R Men\u0027s Dri-Power Polo",
+                         "handle":  "jerzees-437r",
+                         "vendor":  "Jerzees",
+                         "product_type":  "Polos",
+                         "tags":  [
+
+                                  ]
+                     },
+                     {
+                         "id":  7920833921107,
+                         "title":  "JERZEES 437F Women\u0027s Dri-Power Polo",
+                         "handle":  "jerzees-437f",
+                         "vendor":  "Jerzees",
+                         "product_type":  "Polos",
+                         "tags":  [
+
+                                  ]
+                     },
+                     {
+                         "id":  7920833822803,
+                         "title":  "JERZEES 570MR Premium Cotton T-Shirt",
+                         "handle":  "jerzees-570mr",
+                         "vendor":  "Jerzees",
+                         "product_type":  "T-Shirts",
+                         "tags":  [
+
+                                  ]
+                     },
+                     {
+                         "id":  7920833986643,
+                         "title":  "JERZEES IC49MR Unisex Ultimate CVC Hooded Sweatshirt",
+                         "handle":  "jerzees-ic49mr",
+                         "vendor":  "Jerzees",
+                         "product_type":  "Sweatshirts | Fleece",
+                         "tags":  [
+
+                                  ]
+                     },
+                     {
+                         "id":  7920834216019,
+                         "title":  "JERZEES 97CR Unisex Nublend Varsity Colorblocked Raglan Hooded Sweatshirt",
+                         "handle":  "jerzees-97cr",
+                         "vendor":  "Jerzees",
+                         "product_type":  "Sweatshirts | Fleece",
+                         "tags":  [
+
+                                  ]
+                     },
+                     {
+                         "id":  7920833724499,
+                         "title":  "JERZEES IC48MR Unisex Ultimate CVC Crewneck Sweatshirt",
+                         "handle":  "jerzees-ic48mr",
+                         "vendor":  "Jerzees",
+                         "product_type":  "Sweatshirts | Fleece",
+                         "tags":  [
+
+                                  ]
+                     },
+                     {
+                         "id":  7920833265747,
+                         "title":  "JERZEES 437K Youth Dri-Power Polo",
+                         "handle":  "jerzees-437k",
+                         "vendor":  "Jerzees",
+                         "product_type":  "Polos",
+                         "tags":  [
+
+                                  ]
+                     },
+                     {
+                         "id":  7920834150483,
+                         "title":  "JERZEES H12MR Unisex Rugged Hooded Sweatshirt",
+                         "handle":  "jerzees-h12mr",
+                         "vendor":  "Jerzees",
+                         "product_type":  "Sweatshirts | Fleece",
+                         "tags":  [
+
+                                  ]
+                     },
+                     {
+                         "id":  7920834707539,
+                         "title":  "JERZEES C12MR Unisex Rugged Crewneck Sweatshirt",
+                         "handle":  "jerzees-c12mr",
+                         "vendor":  "Jerzees",
+                         "product_type":  "Sweatshirts | Fleece",
+                         "tags":  [
+
+                                  ]
+                     },
+                     {
+                         "id":  7920833953875,
+                         "title":  "JERZEES 700MR Unisex Eco Premium Blend Ring-Spun Hooded Sweatshirt",
+                         "handle":  "jerzees-700mr",
+                         "vendor":  "Jerzees",
+                         "product_type":  "Sweatshirts | Fleece",
+                         "tags":  [
+
+                                  ]
+                     },
+                     {
+                         "id":  7920833626195,
+                         "title":  "JERZEES 701MR Unisex Eco Premium Blend Ring-Spun Crewneck Sweatshirt",
+                         "handle":  "jerzees-701mr",
+                         "vendor":  "Jerzees",
+                         "product_type":  "Sweatshirts | Fleece",
+                         "tags":  [
+
+                                  ]
+                     },
+                     {
+                         "id":  7920834117715,
+                         "title":  "JERZEES 88WVR Women\u0027s Snow Heather Jersey V-Neck T-Shirt",
+                         "handle":  "jerzees-88wvr",
+                         "vendor":  "Jerzees",
+                         "product_type":  "T-Shirts",
+                         "tags":  [
+
+                                  ]
+                     }
+                 ]
+}
