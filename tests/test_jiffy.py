@@ -101,7 +101,7 @@ def test_jiffy_cvc_aliases():
     assert match_style("Gildan Youth Softstyle CVC T-Shirt G640BCVC") == "67000B"
     assert match_style("Gildan Women's Softstyle CVC T-Shirt G641LCVC") == "67000L"
     assert match_style("Gildan Unisex Softstyle CVC Long Sleeve T-Shirt G6444CVC") == "67400"
-    assert match_style("Gildan Women's Triblend T-Shirt 6750L") is None                # jaan bujh ke unmatched
+    assert match_style("Gildan Women's Triblend T-Shirt 6750L") == "6750L"             # S&S Excel import se alias aaya
 
 
 def test_missing_price_gets_null_reason_not_a_copied_price():

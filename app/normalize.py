@@ -13,6 +13,7 @@ SIZE_MAP = {
     "xl": "XL", "x-large": "XL", "2xl": "2XL", "xxl": "2XL", "3xl": "3XL", "xxxl": "3XL",
     "4xl": "4XL", "5xl": "5XL", "6xl": "6XL", "7xl": "7XL",   # 7XL: Blankstyle Shaka SHMHSS
     "x-small": "XS", "xsmall": "XS",
+    "xxs": "XXS", "2xs": "XXS",       # S&S XXS (Augusta, Shaka, Independent); hamari list mein 2XS nahi, isliye XXS, XS se pehle
     "2x": "2XL", "3x": "3XL", "4x": "4XL", "5x": "5XL",   # BELLA+CANVAS labels
     # youth
     "yxs": "YXS", "ys": "YS", "ym": "YM", "yl": "YL", "yxl": "YXL",
@@ -22,7 +23,7 @@ SIZE_MAP = {
     "2xt": "2XLT", "3xt": "3XLT",      # Blank Apparel ke tall labels
     "4xlt": "4XLT", "5xlt": "5XLT", "4xt": "4XLT", "5xt": "5XLT",   # Blankstyle SHMHSS '4XL TALL', '5XL TALL'
 }
-SIZE_ORDER = ["XS", "S", "M", "L", "XL", "2XL", "3XL", "4XL", "5XL", "6XL", "7XL",
+SIZE_ORDER = ["XXS", "XS", "S", "M", "L", "XL", "2XL", "3XL", "4XL", "5XL", "6XL", "7XL",
               "YXS", "YS", "YM", "YL", "YXL", "LT", "XLT", "2XLT", "3XLT", "4XLT", "5XLT"]
 TALL_SIZES = ("LT", "XLT", "2XLT", "3XLT", "4XLT", "5XLT")
 YOUTH_STYLES = {s for b in T["brands"] for s in b.get("youth_styles", [])}   # e.g. Comfort Colors 9018

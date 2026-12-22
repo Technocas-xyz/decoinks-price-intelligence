@@ -38,6 +38,11 @@ from app.pipeline import run_competitor
 
 app = FastAPI(title="Competitor Price Intelligence")
 NAMES = {c["id"]: c["name"] for c in config.competitors(enabled_only=False)}
+COST_IDS = {c["id"] for c in config.competitors(enabled_only=False) if c.get("data_from")}   # S&S (Our Cost): hamari kharid, competitor nahi
+SUPPLIER_IDS = {c["id"] for c in config.competitors(enabled_only=False) if c.get("supplier")}   # S&S List (COMP009) + Our Cost (COMP010)
+def comp_info(cid):
+    """Order page ke liye: id, name, cost (True = Our Cost COMP010), supplier (True = S&S List / Our Cost: cheapest / margin se bahar)."""
+    return {"id": cid, "name": NAMES.get(cid, cid), "cost": cid in COST_IDS, "supplier": cid in SUPPLIER_IDS}
 STATIC = config.ROOT / "static"
 
 # order_compare.html file:// se khulta hai (Origin "null") ya http://127.0.0.1:8000 se: dono allowed, baaki nahi
@@ -118,7 +123,7 @@ def dashboard():
 
 
 # Dashboard ke size tabs ka order: adult, phir tall, phir youth. Is list ke bahar ka size aakhir mein aata hai (drop nahi).
-SIZE_ORDER = ["XS", "S", "M", "L", "XL", "2XL", "3XL", "4XL", "5XL", "6XL", "7XL",
+SIZE_ORDER = ["XXS", "XS", "S", "M", "L", "XL", "2XL", "3XL", "4XL", "5XL", "6XL", "7XL",
               "LT", "XLT", "2XLT", "3XLT", "4XLT", "5XLT",
               "YXS", "YS", "YM", "YL", "YXL"]
 
@@ -330,7 +335,7 @@ def catalog():
     latest = latest_snapshots()
     with Session() as s:
         pairs = list(s.execute(select(P.competitor_id, P.brand).distinct().join(latest, in_latest(latest))))
-    return {"competitors": [{"id": c, "name": NAMES.get(c, c)} for c in sorted({c for c, _ in pairs})],
+    return {"competitors": [comp_info(c) for c in sorted({c for c, _ in pairs})],
             "brands": sorted({b for _, b in pairs})}
 
 
@@ -403,4 +408,4 @@ def order_compare(body: OrderCompareBody):
                 prices[cid] = None if hit is None else {
                     "unit_price": float(hit.price), "tier_qty": hit.quantity, "scraped_at": hit.scraped_at.isoformat()}
             lines.append({"prices": prices})
-    return {"competitors": [{"id": c, "name": NAMES.get(c, c)} for c in ids], "lines": lines}
+    return {"competitors": [comp_info(c) for c in ids], "lines": lines}

@@ -16,6 +16,9 @@ target:
     - {name: Next Level, aliases: ["next level", "next level apparel", "nextlevel", "next-level"], strip_prefix: [nl, n],
        youth_styles: ["3310", "3311", "3312", "6310", "3710", "3712", "1310"],
        include: [crew, v, dolman, raglan, scoop, princess]}
+    # S&S Excel import: ComfortWash by Hanes = Hanes ka alag brand (GDH styles). Hanes se PEHLE hona zaroori hai:
+    # match_brand pehla match uthata hai aur "hanes" is naam ke andar bhi hai. youth GDH175 (code mein Y nahi).
+    - {name: ComfortWash by Hanes, aliases: ["comfortwash by hanes", "comfort wash by hanes", "comfortwash"], youth_styles: ["GDH175"]}
     # trust_listing: Hanes listing pages sirf Hanes dikhate hain; Blankstyle "S04V Nano-T Women's V Neck T Shirts" mein
     # "Hanes" nahi, phir bhi style match ho (alias table phir bhi Hanes ki hi hai)
     - {name: Hanes, aliases: ["hanes"], strip_prefix: [h], youth_styles: ["5370", "5480", "54500"], trust_listing: true,
@@ -47,6 +50,14 @@ target:
     # LAT: chhota naam, isliye "aliases" nahi, sirf word_aliases (poora shabd): "LAT 6901", "/lat/", "lat-6901", "l-a-t-apparel".
     # "flat" / "platinum" / "latte" / "plate" ke andar nahi pakadta. youth_styles: Ninja / Jiffy / BA pe youth ke sizes plain XS-XL.
     - {name: LAT, word_aliases: [lat, l-a-t], youth_styles: ["2616", "6101", "6102", "6130", "6137", "6201"]}
+    # S&S Excel import (import_ss_excel.py): sirf S&S ke COMP009 / COMP010 rows. Competitor sites pe in brands ka brand_url
+    # abhi nahi. "allpro" sirf poora shabd ("all pro" -> "all products" mein aa jaata). Champion youth CH1081 / CH1751,
+    # Augusta youth 2901 / 711 / 791: code mein Y/B nahi, isliye youth_styles. Richardson: S&S pe t-shirt style nahi, brand sirf listed.
+    - {name: AllPro, word_aliases: [allpro, all-pro]}
+    - {name: Augusta Sportswear, aliases: ["augusta sportswear"], youth_styles: ["2901", "711", "791"]}
+    - {name: Champion, aliases: ["champion"], youth_styles: ["CH1081", "CH1751"]}
+    - {name: Independent Trading Co., aliases: ["independent trading"]}
+    - {name: Richardson, aliases: ["richardson"]}
   # "all" = har brand ke saare t-shirt styles, ya list: ["5000", "3001", ...]
   # Site-naam -> style_no mapping: config/style_aliases.yaml (brand-wise; youth / ladies / tall / CVC alag style_no)
   styles: all
@@ -186,6 +197,7 @@ competitors:
     base_url: "https://api.ssactivewear.com/v2/"
     enabled: true
     cost_competitor_id: COMP010
+    supplier: true          # order page: hamara supplier, competitor nahi (cheapest / margin mein nahi)
     product_slugs: {Gildan: gildan, JERZEES: jerzees}
     brand_urls:
       Gildan: "Gildan"
@@ -201,7 +213,7 @@ competitors:
       Tultex: "Tultex"
       Fruit of the Loom: "Fruit of the Loom"
       LAT: "LAT"
-  - {id: COMP010, key: sscost, name: "S&S (Our Cost)", adapter: ssapi, base_url: "https://api.ssactivewear.com/v2/", enabled: true, data_from: COMP009}
+  - {id: COMP010, key: sscost, name: "S&S (Our Cost)", adapter: ssapi, base_url: "https://api.ssactivewear.com/v2/", enabled: true, data_from: COMP009, supplier: true}
   # AllDayShirts: AWS WAF CAPTCHA. Apparel N Bags: sale price login/cart ke baad. ShirtMax: Cloudflare challenge.
   - {id: COMP006, key: alldayshirts, name: AllDayShirts,   adapter: sitemap, base_url: "https://www.alldayshirts.com", enabled: false}
   - {id: COMP007, key: apparelnbags, name: Apparel N Bags, adapter: sitemap, base_url: "https://www.apparelnbags.com", enabled: false}

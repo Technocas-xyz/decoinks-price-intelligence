@@ -84,7 +84,8 @@ def test_both_competitors_and_env_placeholders():
     assert (b["id"], b["name"]) == ("COMP010", "S&S (Our Cost)")
     assert a["cost_competitor_id"] == "COMP010" and b["data_from"] == "COMP009"
     assert {"COMP009", "COMP010"} <= {c["id"] for c in config.competitors()}                      # dashboard / catalog / order page
-    assert set(a["brand_urls"]) == set(config.brand_names())                                       # saare brands
+    assert set(a["brand_urls"]) <= set(config.brand_names())                                       # Excel-only brands (AllPro ...) API run mein nahi
+    assert len(a["brand_urls"]) == 13
     example = (config.ROOT / ".env.example").read_text(encoding="utf-8-sig")
     assert "SS_ACCOUNT=your-" in example and "SS_API_KEY=your-" in example                         # sirf placeholder
 

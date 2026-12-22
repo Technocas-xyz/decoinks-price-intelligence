@@ -31,7 +31,7 @@ def env_example():
 # ---------- ignore files ----------
 def test_gitignore_has_required_entries():
     got = set(lines(".gitignore"))
-    for entry in (".env", "venv/", "pip.db", "*.db", "*.bak", "*.xlsx", ".scratch/", "__pycache__/", ".pytest_cache/", "*.dump"):
+    for entry in (".env", "venv/", "pip.db", "*.db", "*.bak", "*.xlsx", "data/", ".scratch/", "__pycache__/", ".pytest_cache/", "*.dump"):
         assert entry in got, entry
     assert not any(l.startswith(".env.") or l == ".env*" for l in got)                # .env.example commit hota hai
 

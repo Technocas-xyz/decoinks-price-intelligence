@@ -22,7 +22,7 @@ from app import config
 from app.db import engine
 
 NAMES = {c["id"]: c["name"] for c in config.competitors(enabled_only=False)}
-SIZE_ORDER = ["YXS", "YS", "YM", "YL", "YXL", "XS", "S", "M", "L", "XL", "2XL", "3XL",
+SIZE_ORDER = ["YXS", "YS", "YM", "YL", "YXL", "XXS", "XS", "S", "M", "L", "XL", "2XL", "3XL",
               "4XL", "5XL", "6XL", "7XL", "LT", "XLT", "2XLT", "3XLT", "4XLT", "5XLT"]
 HEADER_FILL = PatternFill("solid", fgColor="14243A")
 LOW_FILL = PatternFill("solid", fgColor="E8F7EE")

@@ -5,6 +5,7 @@
 # Naya naam mile to yahan add karo; jo match na ho wo run ke "unmatched" list mein aata hai.
 
 Gildan:
+  "6750l": "6750L"           # S&S Excel: women's triblend
   # --- Heavy Cotton 5000 / G500 ---
   "5000": "5000"
   g500: "5000"
@@ -144,6 +145,8 @@ Gildan:
   g980: "980"
 
 BELLA+CANVAS:
+  "6005": "6005"           # S&S Excel: women's v-neck
+  "2000": "2000"           # S&S Excel: women's raglan 3/4 tee
   # Sites pe naam: 3001 / 3001C / BC3001 (C = "color" version, wahi product) -> 3001. B-prefix (B6400) = Bella ka prefix -> 6400.
   # CVC, triblend, youth (Y), women's, heavyweight, garment-dyed (GD), USA-made (U), EcoMax ALAG style_no.
   # Toddler (T) / infant (B suffix, e.g. 3001B) jaan bujh ke yahan NAHI (scope se bahar).
@@ -326,6 +329,9 @@ Comfort Colors:
   "3199": "3199"            # ladies v-neck (ShirtSpace "C3199 ... ldy ... v-nck")
 
 Next Level:
+  "1500": "1500"           # S&S Excel: women's go-to tee
+  "3906": "3906"           # S&S Excel: baby rib ringer
+  "3909": "3909"           # S&S Excel: baby rib tee
   # Live listings (Ninja, Blank Apparel, ShirtSpace, Jiffy, Blankstyle) se banayi list. Canonical = bina prefix/suffix number.
   # 'N' / 'NL' prefix (N6210, NL7610) settings strip_prefix hatata hai; 'NL' / 'J1' suffix (6211NL, 7610J1) yahan map.
   # ShirtSpace "Aliases" se confirm: N6210 ~ 6210 / NL6210, 6211NL ~ NL6211 / 6211, NL7610 ~ 7610, 3600 ~ NL3600.
@@ -400,6 +406,7 @@ Next Level:
   "9002nl": "9002"
 
 Hanes:
+  bt200: "BT200"           # S&S Excel: beefy-t vintage wash long sleeve
   # Live listings se banayi list. 'H' prefix (H5590, H5180R) settings strip_prefix hatata hai.
   # ShirtSpace "Aliases" se confirm: 5250T ~ 5250 (yahan T = tagless, TALL NAHI), H5590 ~ 5590, 5190P ~ 5190,
   # 54500 ~ 5450, H5180R ~ 5180R, 4820 ~ HN4820 / 482000.
@@ -548,6 +555,12 @@ Port & Company:
   usa100p: "USA100P"
 
 Shaka Wear:
+  shmhsst: "SHMHSST"        # S&S Excel: tall
+  shmhlst: "SHMHLST"
+  shmol: "SHMOL"
+  shragcm: "SHRAGCM"
+  shrgd: "SHRGD"
+  shrgl: "SHRGL"
   # Phase 9. Live listings: Blank Apparel (URL slug), ShirtSpace (URL slug), Blankstyle (title + sku). Ninja / Jiffy pe brand nahi.
   # Code teeno sites pe SAME (shmhss, shgd, shgdd, shass, shmhls, mol): koi strip rule nahi. Canonical = site code.
   # Youth SHSSY / SHRAGY (settings youth_styles). MCS / SHGDC (crop), GMT (muscle), SHTANK yahan NAHI.
@@ -590,6 +603,10 @@ Smart Blanks:
   sb5300: "SB5300"          # classic
 
 Lane Seven:
+  ls15000cvc: "LS15000CVC"   # S&S Excel
+  ls17005: "LS17005"
+  ls81001: "LS81001"
+  ls82001: "LS82001"
   # Phase 9. Blank Apparel / ShirtSpace (URL slug) / Blankstyle (sku): code teeno pe SAME. 'LS' code ka hissa, strip NAHI.
   # LS86000GD (women's cropped) yahan NAHI.
   ls15000: "LS15000"        # deluxe
@@ -600,6 +617,11 @@ Lane Seven:
   lst002: "LST002"          # vintage
 
 Tultex:
+  202cvc: "202CVC"           # S&S Excel
+  tx100: "TX100"
+  tx100l: "TX100L"
+  tx170: "TX170"
+  tx180: "TX180"
   # Phase 9. Canonical = Ninja / Blank Apparel number. Baaki roop settings rule se: strip_prefix t / 0, strip_suffix tc
   # (ShirtSpace T202, Aliases: 202; ShirtSpace / Jiffy / Blankstyle 0245TC, ShirtSpace Aliases: 245; Blankstyle 0213, 1900TC).
   # 602J1 (Jiffy) = 602: Jiffy page title "Combed Cotton T Shirt 602 J1", fabric same (4.2 oz 100% combed ring-spun USA
@@ -701,3 +723,51 @@ LAT:
   "6930": "6930"            # baseball fine jersey
   "6934": "6934"            # unisex gameday mashup long sleeve
   "6937": "6937"            # football fine jersey
+
+# ---- S&S Excel import: naye brands. Canonical = S&S ka style code (sirf S&S pe milte hain). Tank / hooded / crop yahan NAHI.
+AllPro:
+  "48000": "48000"          # men's pro-lock performance tee
+  48000l: "48000L"
+  48000y: "48000Y"          # youth (code mein Y)
+  "48400": "48400"          # long sleeve
+  48400t: "48400T"          # tall
+  48400y: "48400Y"
+Augusta Sportswear:
+  # 2602 / 2603 (sleeveless), jerseys (title mein tee nahi) yahan NAHI. Youth 2901 / 711 / 791: settings youth_styles.
+  "1790": "1790"
+  "2600": "2600"
+  "2900": "2900"
+  "2901": "2901"
+  "3065": "3065"
+  "3067": "3067"
+  "4420": "4420"
+  "6879": "6879"
+  "710": "710"
+  "711": "711"
+  "788": "788"
+  "790": "790"
+  "791": "791"
+Champion:
+  # CH1081 / CH1751 youth: settings youth_styles. T453W (crop), SM1000 / SML260 (mesh jersey) yahan NAHI.
+  cc8c: "CC8C"
+  cd100d: "CD100D"
+  ch1000: "CH1000"
+  ch1081: "CH1081"
+  ch1751: "CH1751"
+  chp130: "CHP130"
+  chp160: "CHP160"
+  t105: "T105"
+  t137: "T137"
+  t425: "T425"
+ComfortWash by Hanes:
+  # GDH11B yahan NAHI: code "...11B" norm_size ke youth rule (digits + B) se youth ban jaata, par ye unisex hai. GDH300 (tank) NAHI.
+  gdh100: "GDH100"
+  gdh150: "GDH150"
+  gdh175: "GDH175"          # youth (settings youth_styles)
+  gdh200: "GDH200"
+  gdh250: "GDH250"
+Independent Trading Co.:
+  ind50tee: "IND50TEE"
+  prm180lst: "PRM180LST"
+  prm180pt: "PRM180PT"
+Richardson: {}              # S&S pe t-shirt style nahi (sirf headwear)

@@ -14,6 +14,7 @@ pip.db
 *.bak
 *.dump
 *.xlsx
+data/
 
 # scratch
 .scratch/

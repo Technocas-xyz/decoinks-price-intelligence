@@ -47,7 +47,7 @@ def test_pocket_youth_women_lightweight_separate():
 def test_youth_sizes():
     assert norm_size("M", "9018") == "YM" and norm_size("XS", "9018") == "YXS"     # settings youth_styles
     assert norm_size("L", "1745Y") == "YL"
-    assert norm_size("M", "1717") == "M" and norm_size("XXS", "9018") is None       # XXS scope se bahar
+    assert norm_size("M", "1717") == "M" and norm_size("XXS", "9018") == "XXS"     # XXS ab valid size (S&S import); youth rule sirf XS-XL pe
 
 
 def test_colors_garment_dyed():

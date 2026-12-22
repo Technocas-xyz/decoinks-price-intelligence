@@ -64,8 +64,8 @@ def compare(client, items, competitors=(C1, C2), **kw):
 # ---------- catalog ----------
 def test_catalog_competitors_and_brands(client):
     d = client.get("/api/catalog").json()
-    assert d == {"competitors": [{"id": C1, "name": "Ninja Blanks"}, {"id": C2, "name": "Blank Apparel"},
-                                 {"id": C3, "name": "ShirtSpace"}],            # COMP004 / COMP005 ka data nahi
+    assert d == {"competitors": [{"id": C1, "name": "Ninja Blanks", "cost": False, "supplier": False}, {"id": C2, "name": "Blank Apparel", "cost": False, "supplier": False},
+                                 {"id": C3, "name": "ShirtSpace", "cost": False, "supplier": False}],            # COMP004 / COMP005 ka data nahi
                  "brands": ["Gildan", "Tultex"]}
 
 
@@ -127,8 +127,8 @@ def test_style_match_is_case_insensitive(client):
 
 def test_response_shape_and_competitor_order(client):
     d = compare(client, [("202", "White", "M", 1), ("1900", "White", "M", 1)], competitors=("COMP002", "COMP001", "COMP999", "COMP002")).json()
-    assert d["competitors"] == [{"id": "COMP002", "name": "Blank Apparel"}, {"id": "COMP001", "name": "Ninja Blanks"},
-                                {"id": "COMP999", "name": "COMP999"}]                           # duplicate hata, order wahi
+    assert d["competitors"] == [{"id": "COMP002", "name": "Blank Apparel", "cost": False, "supplier": False}, {"id": "COMP001", "name": "Ninja Blanks", "cost": False, "supplier": False},
+                                {"id": "COMP999", "name": "COMP999", "cost": False, "supplier": False}]                           # duplicate hata, order wahi
     assert [list(ln["prices"]) for ln in d["lines"]] == [["COMP002", "COMP001", "COMP999"]] * 2
     assert d["lines"][0]["prices"]["COMP999"] is None and d["lines"][1]["prices"]["COMP002"] is None
     assert set(d) == {"competitors", "lines"} and set(d["lines"][0]) == {"prices"}
@@ -177,3 +177,29 @@ def test_real_order_page_uses_these_endpoints():
     html = (api.STATIC / "order_compare.html").read_text(encoding="utf-8-sig")
     for path in ("/api/catalog", "/api/catalog/styles", "/api/catalog/variants", "/api/order-compare"):
         assert path in html, path
+
+# ---------- S&S (Our Cost) ----------
+def test_ss_list_and_our_cost_are_suppliers(client):
+    """COMP009 (S&S List) + COMP010 (Our Cost) = supplier: page unhe cheapest / margin se bahar rakhta hai. 5 sites competitor."""
+    d = compare(client, [("202", "White", "M", 1)], competitors=("COMP001", "COMP002", "COMP003", "COMP004", "COMP005", "COMP009", "COMP010")).json()
+    flags = {c["id"]: (c["supplier"], c["cost"]) for c in d["competitors"]}
+    assert flags == {"COMP001": (False, False), "COMP002": (False, False), "COMP003": (False, False), "COMP004": (False, False),
+                     "COMP005": (False, False), "COMP009": (True, False), "COMP010": (True, True)}
+    assert next(c for c in d["competitors"] if c["id"] == "COMP009")["name"] == "S&S Activewear"
+
+
+def test_order_page_keeps_suppliers_out_of_cheapest_and_margin(client):
+    """Page JS: cheapest / margin sirf supplier:false se; supplier columns Unit + Margin (Amount nahi); label S&S List."""
+    html = (api.STATIC / "order_compare.html").read_text(encoding="utf-8-sig")
+    assert "const isRival = c => !c.supplier;" in html
+    assert html.count("rivals.map(c => ln.prices[c.id]?.unit_price)") >= 2          # per-line cheapest (table + Excel) sirf rivals se
+    assert "fullIds = rivals.filter(" in html                                         # total cheapest sirf rivals se
+    assert '"Our Cost" : "S&S List"' in html
+    assert '<th class="sub-h first-of-seller ours">Unit</th><th class="sub-h ours">Margin</th>' in html   # supplier: Amount nahi
+    assert '<td class="na ours">—</td>' in html                                       # competitor price nahi -> margin "—"
+
+def test_our_cost_competitor_is_flagged(client):
+    """COMP010 (data_from) = hamari kharid: cost True, baaki False. Page isse alag 'Our Cost' column banata hai."""
+    d = compare(client, [("202", "White", "M", 1)], competitors=(C1, "COMP010")).json()
+    assert d["competitors"] == [{"id": C1, "name": "Ninja Blanks", "cost": False, "supplier": False}, {"id": "COMP010", "name": "S&S (Our Cost)", "cost": True, "supplier": True}]
+    assert d["lines"][0]["prices"]["COMP010"] is None                                  # is fixture mein COMP010 ka data nahi

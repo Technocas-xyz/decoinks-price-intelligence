@@ -14,7 +14,8 @@ def test_style_match_basic():
     assert match_style("Gildan G500 Heavy Cotton T-Shirt") == "5000"
     assert match_style("gildan-5000-heavy-cotton-t-shirt") == "5000"
     assert match_style("Bella Canvas 3001", "Gildan") is None  # Gildan run mein Bella product nahi
-    assert match_style("Champion T425 Tee") is None            # brand config mein hi nahi (Hanes Phase 8 mein aaya)
+    assert match_style("Acme Z999 Tee", "Gildan") is None      # style Gildan ki table mein nahi
+    assert match_style("Champion T425 Tee") == "T425"          # Champion ab config brand hai (S&S Excel import)
 
 
 def test_color_and_size():
