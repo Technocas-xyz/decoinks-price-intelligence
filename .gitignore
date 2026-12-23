@@ -15,6 +15,12 @@ pip.db
 *.dump
 *.xlsx
 data/
+debug/
 
 # scratch
 .scratch/
+
+phase11_*
+*.log
+debug_*.py
+relabel_*.sql

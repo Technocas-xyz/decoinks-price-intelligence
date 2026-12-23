@@ -439,7 +439,7 @@ Hanes:
   w110: "W110"              # workwear pocket
   w120: "W120"              # workwear long sleeve pocket
   bt100: "BT100"            # beefy-t vintage wash
-  gdh250: "GDH250"          # garment-dyed long sleeve pocket
+  # GDH styles (ComfortWash by Hanes) ab ComfortWash table mein; Hanes listing mein milen to brand ComfortWash banta hai
   # --- youth ---
   "5370": "5370"
   "5480": "5480"
@@ -749,6 +749,12 @@ Augusta Sportswear:
   "791": "791"
 Champion:
   # CH1081 / CH1751 youth: settings youth_styles. T453W (crop), SM1000 / SML260 (mesh jersey) yahan NAHI.
+  # ShirtSpace "CPCH" prefix: Aliases field CPCH1000 -> CH1000, CPCH1081 -> CH1081; CPCH1751 same pattern + same S&S title
+  cpch1000: "CH1000"
+  cpch1081: "CH1081"
+  cpch1751: "CH1751"
+  t1397: "T137"             # ShirtSpace T1397 Aliases "T137"; Blankstyle title T137 + sku T1397; Jiffy T1397; BA t137
+  t525c: "T425"             # ShirtSpace T425 Aliases "T525C"; Blankstyle "T425 ... T525C"; Jiffy sku T525C
   cc8c: "CC8C"
   cd100d: "CD100D"
   ch1000: "CH1000"

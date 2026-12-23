@@ -20,7 +20,7 @@ from openpyxl import load_workbook
 from sqlalchemy import func, select
 
 from app.db import CompetitorPriceHistory as P, Session, describe_db, engine, init_db
-from app.normalize import excluded_style, is_tshirt, match_brand, match_color, match_style
+from app.normalize import COMFORTWASH, excluded_style, is_comfortwash_style, is_tshirt, match_brand, match_color, match_style
 from app.config import SETTINGS
 from app.pipeline import rows_for_listing
 from app.scrapers.base import ScrapedListing, ScrapedVariant
@@ -73,13 +73,14 @@ def categories(wb):
 
 def style_info(brand_raw, style_raw, name, cats):
     """Ek (brand, style) ka faisla: (hamara brand | None, t-shirt hai?, hamara style_no | None)."""
-    brand = match_brand(brand_raw)
+    brand = COMFORTWASH if is_comfortwash_style(style_raw) else match_brand(brand_raw)    # GDH styles hamesha ComfortWash by Hanes
     if not brand:
         return None, False, None
-    extra = next((b.get("include", []) for b in SETTINGS["target"]["brands"] if b["name"] == brand), [])
+    bcfg = next((b for b in SETTINGS["target"]["brands"] if b["name"] == brand), {})
+    extra, extra_exclude = bcfg.get("include", []), bcfg.get("exclude", [])
     style = match_style(style_raw, brand, need_alias=False)      # style code alone: brand alias text mein nahi chahiye
     tee = (cats.get((brand_raw, style_raw), "").startswith("T-Shirts")      # Styles sheet Category
-           and is_tshirt(name, "", extra)                                   # + hamare title rules (tank / hooded / crop out)
+           and is_tshirt(name, "", extra, extra_exclude)                                 # + hamare title rules (tank / hooded / crop out)
            and not (style and excluded_style(style, brand)))
     return brand, tee, style
 

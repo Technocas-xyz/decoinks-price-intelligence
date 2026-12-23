@@ -14,7 +14,7 @@ from urllib.parse import urljoin, urlparse
 import httpx
 
 from app.config import PROXY_URL, SETTINGS
-from app.normalize import (NEAR_COLORS, excluded_in_text, excluded_style, expand_sizes, is_tshirt, match_brand,
+from app.normalize import (COMFORTWASH, NEAR_COLORS, excluded_in_text, excluded_style, expand_sizes, is_tshirt, match_brand,
                            match_style)
 
 H = SETTINGS["http"]
@@ -52,6 +52,7 @@ class ScrapedListing:
     method: str = "http"
     style: str | None = None   # canonical style, e.g. "5000"
     competitor_id: str | None = None   # None = run ka competitor; S&S "Our Cost" listing pe COMP010 (ssapi adapter)
+    brand: str | None = None           # None = run ka brand; Hanes run mein GDH style = "ComfortWash by Hanes" (pipeline set karta hai)
 
 
 class PoliteClient:
@@ -163,14 +164,14 @@ def urls_for(cfg, discover):
 
 # ---------- Phase 4: Gildan t-shirts discovery + run stats ----------
 RUN = {"found": 0, "skipped": [], "unmatched": [], "issues": [], "brand": None, "blocked": False,
-       "login_required": 0, "login_tiers_hidden": 0,                         # ek (site, brand) run
+       "login_required": 0, "login_tiers_hidden": 0, "bulk_needs_cart": 0,   # ek (site, brand) run
        "from_listing": False}   # True = products isi brand ke brand_url listing se aaye (product_urls se nahi)
 
 
 def reset_run(brand=None):
     """Naye run se pehle stats khali karo; brand = is run ka brand (classify isi brand ki style table use karta hai)."""
     RUN.update(found=0, skipped=[], unmatched=[], issues=[], brand=brand, blocked=False, login_required=0,
-               login_tiers_hidden=0, from_listing=False)
+               login_tiers_hidden=0, bulk_needs_cart=0, from_listing=False)
     NEAR_COLORS.clear()
 
 
@@ -183,6 +184,12 @@ def note_login_required(url):
     """Product ka price login ke peeche hai: issue + summary count. Login kabhi try nahi hota."""
     RUN["login_required"] += 1
     note_issue(f"{url}: login required for pricing")
+
+
+def note_bulk_needs_cart(url):
+    """Product ke bulk tiers sirf add-to-cart ke baad bharte hain (cart hum kabhi nahi karte): summary count + ek issue line."""
+    RUN["bulk_needs_cart"] += 1
+    note_issue(f"{url}: bulk tiers only after add-to-cart; saved qty-1 only")
 
 
 def note_login_tiers(n):
@@ -211,15 +218,17 @@ def classify(title, url, category="", sku=""):
     table mein hona chahiye. Text mein DUSRE brand ka naam ho to bharosa nahi: apna alias na mile to unmatched.
     """
     path = urlparse(url).path
-    extra = next((b.get("include", []) for b in SETTINGS["target"]["brands"] if b["name"] == RUN["brand"]), [])
-    if not is_tshirt(title, f"{category} {path}", extra):
+    bcfg = next((b for b in SETTINGS["target"]["brands"] if b["name"] == RUN["brand"]), {})
+    extra, extra_exclude = bcfg.get("include", []), bcfg.get("exclude", [])
+    if not is_tshirt(title, f"{category} {path}", extra, extra_exclude):
         RUN["skipped"].append(title or path)
         return None
     RUN["found"] += 1
     text = f"{title} {path} {sku}"
-    bcfg = next((b for b in SETTINGS["target"]["brands"] if b["name"] == RUN["brand"]), {})
     trusted = bcfg.get("trust_listing") or (RUN["from_listing"] and match_brand(text) is None)
     style = match_style(text, RUN["brand"], need_alias=not trusted)   # brand None = text se pehchano
+    if not style and RUN["brand"] == "Hanes":              # Hanes listing mein GDH = ComfortWash by Hanes (pipeline brand badalta hai)
+        style = match_style(text, COMFORTWASH, need_alias=False)
     if not style:
         code = excluded_in_text(text, RUN["brand"] or match_brand(text))
         if code:                                                   # exclude_styles ka code: skip, unmatched NAHI

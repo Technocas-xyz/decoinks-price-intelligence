@@ -484,3 +484,76 @@ Fruit of the Loom: koi rule nahi. Sirf 2 codes jo asli URL / title mein dikhe: *
 ### Colours
 - **Sach ka Black / White**: "Black", "White" (Ninja pe "BLACK" / "WHITE"). Fruit of the Loom 4930: "Black", "White". Naya alias koi nahi joda.
 - **near_colors (match NAHI)**: "Washed Black", "Washed Jet Black", "Washed White" (vintage wash 3502 / 6902), "Blended Black", "Blended White" (6901 pe Black ke saath alag colour), "Black Leopard", "Black Reptile", "White Reptile", "Bamboo / Bermuda / Cardinal / Ice / Sangria / Surf / Wisteria Blackout", two-tone "BLACK/ WHITE", "VN HTHR/ BLD WHT" jaise team colours, Fruit of the Loom "Black Heather".
+
+## Phase 11 — Champion, AllPro, Augusta Sportswear, ComfortWash by Hanes, Independent Trading Co.
+Scope Phase 9/10 jaisa: sirf t-shirts, sirf White/Black, purane brands dobara nahi. Pages live dekhe (ek-ek request, 4-7 s delay, robots.txt ke allowed paths; koi login nahi, koi login-hidden tier nahi mila). **Pipeline runs aur `pytest` abhi baaki** (venv Python deny): rows / unmatched run ke baad `summary: brand=...` se bharne hain.
+Research note: Blank Apparel (406) aur Jiffy (403) ne meri pehli requests pe mana kiya, kyunki mere client ne `Accept` header nahi bheja tha. Scraper ke httpx jaisa `Accept: */*` lagane ke baad dono 200 dene lage; uske baad koi 403/406/429 nahi aaya. Jiffy `?page=2` pe 202 + khaali body mila (ek baar, dobara nahi try kiya).
+### brand_urls (har site ke apne brand / All Brands page se, koi URL guess nahi)
+| brand | Ninja | Blank Apparel | ShirtSpace | Jiffy | Blankstyle |
+|---|---|---|---|---|---|
+| Champion | `/collections/champion` (**0 products**, collection hai par khaali) | `/t-shirts/champion` (13) | `/champion/t-shirts` (11) | `/brands/champion/all-products` (22, t-shirts link nahi) | `/champion-clothing-t-shirts` (9) |
+| AllPro | `/collections/allpro` (19) | `/t-shirts/allpro` (6) | `/allpro/t-shirts` (7) | `/brands/allpro/all-products` (30, t-shirts link nahi) | `/allpro-t-shirts` (8) |
+| Augusta Sportswear | `/collections/augusta-sportswear` (27) | `/t-shirts/augusta-sportswear` (13, 7 jerseys) | `/augusta-sportswear/t-shirts` (6) | `/brands/augusta-sportswear/t-shirts` (11) | `/augusta-sportswear-t-shirts` (12) |
+| ComfortWash by Hanes | `/collections/comfortwash-by-hanes` (11) | `/t-shirts/comfortwash-by-hanes` (6) | `/comfortwash-by-hanes/t-shirts` (6) | **not listed** | `/comfort-wash-t-shirts` (5) |
+| Independent Trading Co. | `/collections/independent-trading-co` (65, 1 t-shirt) | `/t-shirts/independent-trading` (4) | `/independent-trading-co/t-shirts` (1) | `/brands/independent-trading/all-products` (page 1 of 2) | `/independent-trading-co` (brand page, 3 pages) |
+Kahan se mila: Ninja `/collections/blank-apparel-brands` ke links; Blank Apparel `sitemap/brands.xml`; ShirtSpace `/brands` -> brand page -> "<Brand> T-Shirts" link; Jiffy `/blank-apparel` (All Brands) -> brand page links; Blankstyle `/shop-brand` -> brand page links.
+25 mein se **1 combo not listed**: ComfortWash x Jiffy (All Brands pe nahi; `jiffy.com/brands/hanes/t-shirts` pe koi GDH nahi mila). Champion x Ninja ka link hai par collection khaali (0 products, `not_found` status; stock aaye to apne aap uthega, FOTL jaisa).
+Jiffy AllPro / Champion / Independent: brand page pe sirf `all-products` link hai (t-shirts category link nahi), isliye wahi brand page; hoodies / jackets / pants title se skip (kuch fetch nahi hota). Blankstyle Independent: brand page pe t-shirts link nahi, brand page hi (3 pages, ~65 hoodies / jackets title se skip). Jiffy Independent ka page 2 nahi dekha (202 khaali): IND50TEE wahan **unverified**.
+### S&S style list (target) aur har site pe kya mila
+Target = S&S Excel mein Active + sach ka Black/White + t-shirt wale styles (DB mein COMP009 / COMP010 ke saath): AllPro 48000, 48000L, 48000Y, 48400, 48400T, 48400Y; Augusta 1790, 2600, 3065, 788, 790, 791; Champion CC8C, CH1000, CH1081, CH1751, CHP130, CHP160, T105, T425; ComfortWash GDH100, GDH150, GDH175, GDH200, GDH250; Independent IND50TEE, PRM180LST, PRM180PT.
+| brand | Ninja | Blank Apparel | ShirtSpace | Jiffy | Blankstyle |
+|---|---|---|---|---|---|
+| AllPro (6) | 5, kam: 48400T | 6 | 6 | 5, kam: 48400T | 6 |
+| Augusta (6) | 4 (790, 788, 1790, 791), kam: 3065, 2600 | 5, kam: 2600 | 3 (1790, 3065, 791), kam: 788, 790, 2600 | 4 (1790, 788, 790, 791), kam: 3065, 2600 | 4 (1790, 791, 790, 3065), kam: 788, 2600 |
+| Champion (8) | 0 (collection khaali) | 8 | 8 | 6, kam: CHP130, CHP160 | 6, kam: CC8C, CH1751 |
+| ComfortWash (5) | 5 | 5 | 5 | not listed | 4, kam: GDH200 |
+| Independent (3) | 1 (PRM180PT), kam: IND50TEE, PRM180LST | 2 (PRM180LST, PRM180PT), kam: IND50TEE | 1 (PRM180PT), kam: IND50TEE, PRM180LST | 2 (PRM180LST, PRM180PT), IND50TEE unverified | 3 |
+Augusta 2600 (Hyperform compression raglan) kisi site pe nahi mila. Blankstyle Augusta 788 brand page `/augusta-sportswear` pe hai par "T-Shirts" category listing mein nahi (listing hi chuni gayi).
+Sirf-site styles (S&S B/W list mein nahi, isliye comparison nahi): Augusta 710 / 3067 (S&S pe active par B/W nahi), 789, 1788, 2790 (unmatched), Champion CD100D (dip dye), ComfortWash GDH11B (unmatched, neeche).
+### Style spellings (alias) — ek example har site se
+| spelling | style_no (S&S) | Ninja | Blank Apparel | ShirtSpace | Jiffy | Blankstyle | proof |
+|---|---|---|---|---|---|---|---|
+| `cpch1000` | CH1000 | "Champion CH1000 ..." | `.../champion/ch1000-unisex-jersey-t-shirt` | `champion-cpch1000-unisex-jersey-t-shirt` | "Unisex Jersey Short Sleeve Tee CH1000" | "Champion Clothing CH1000 Unisex Jersey T-Shirt" | ShirtSpace Aliases "CH1000" |
+| `cpch1081` | CH1081 | - | `.../ch1081-youth-jersey-t-shirt` | `champion-cpch1081-youth-jersey-short-sleeve-tee` | "Youth Jersey Short Sleeve Tee CH1081" | "Champion Clothing CH1081 ..." | ShirtSpace Aliases "CH1081" |
+| `cpch1751` | CH1751 | - | `.../ch1751-youth-long-sleeve-t-shirt` | `champion-cpch1751-youth-long-sleeve-t-shirt` | "Youth Long Sleeve Tee CH1751" | - | ShirtSpace Aliases khaali; "cpch" pattern (1000 / 1081 jaisa) + S&S title "Youth Long Sleeve T-Shirt" |
+| `t1397` | T137 | - | `.../t137-three-quarter-raglan-sleeve-baseball-t-shirt` | `champion-t1397-unisex-raglan-sleeve-baseball-t-shirt` | "Unisex Raglan T-Shirt T1397" | title "Champion T137 Raglan Baseball Tee", sku T1397 | ShirtSpace Aliases "T137"; Blankstyle title + sku ek hi page pe |
+| `t525c` | T425 | - | `.../t425-6oz-t-shirt` | `champion-t425-unisex-classic-t-shirt` | "Unisex Short-Sleeve T-Shirt T525C" | "T425 Champion Adult Short-Sleeve T-Shirt T525C" | ShirtSpace Aliases "T525C"; Blankstyle title + sku |
+| `ag3065`, `3065ag` | 3065 | - | `.../3065-triblend-short-sleeve-t-shirt` | `augusta-sportswear-3065-tri-blend-tee` | - | "Augusta Sportswear 3065 Triblend ..." | ShirtSpace Aliases "AG3065, 3065AG" (settings strip_prefix / strip_suffix `ag`) |
+Alias ke bina (har site pe same spelling): AllPro 48000 / 48000L / 48000Y / 48400 / 48400T / 48400Y; Augusta 790, 791, 1790, 788, 710; Champion CC8C, CHP130, CHP160, T105, CD100D; ComfortWash GDH100 / 150 / 175 / 200 / 250; Independent PRM180PT, PRM180LST, IND50TEE. Koi prefix / suffix rule nahi (sirf Augusta `ag`).
+### Brand aliases (settings `target.brands`)
+| brand | aliases (kahin bhi) | word_aliases (sirf poora shabd) | site pe kaise likha |
+|---|---|---|---|
+| ComfortWash by Hanes | `comfortwash` | `comfort wash`, `comfort-wash` | Ninja / BA / ShirtSpace "ComfortWash by Hanes GDH100"; Blankstyle "Comfort Wash GDH100" |
+| AllPro | - | `allpro`, `all-pro` | Ninja "AllPro 48000"; Blankstyle "Allpro 48000Y"; Jiffy / BA sirf URL (`allpro-48000.html`, `/allpro/`) |
+| Augusta Sportswear | `augusta sportswear`, `augusta-sportswear`, `augustasportswear` | `augusta` | Ninja "Augusta Sportswear 790"; Blankstyle "Augusta 790 Mens ..."; Jiffy URL `augusta-790.html` |
+| Champion | `champion` | - | "Champion CH1000"; Blankstyle "Champion Clothing CH1000"; Jiffy URL `champion-CH1000.html` |
+| Independent Trading Co. | `independent trading`, `independent-trading`, `independenttrading` | - | Ninja "Independent Trading Co. PRM180PT"; Jiffy URL `independenttrading-PRM180PT.html` |
+`comfort wash` / `augusta` / `allpro` sirf poora shabd: "Comfort Washed", "Augustan", "Allprofit", "All Products" nahi pakadte. ComfortWash settings mein Hanes se PEHLE hai (match_brand pehla match uthata hai). Purane saare saved listings pe naye brands match nahi hote (`test_no_old_brand_fixture_matches_new_brands`).
+### ComfortWash vs Hanes (GDH hamesha ComfortWash)
+- Competitor sites aksar GDH ko Hanes ke neeche dikhati hain (Blankstyle Hanes listing mein GDH250). Ab: Hanes run mein GDH style mile to style ComfortWash ki table se aata hai (`gdh250` Hanes table se hata di) aur DB brand `ComfortWash by Hanes` banta hai (`pipeline.run_brand` -> `item.brand`; code `normalize.brand_for_style`).
+- S&S import: style code `GDH...` ho to brand hamesha `ComfortWash by Hanes` (S&S file mein Hanes ke neeche aaye tab bhi).
+- DB mein pehle se Hanes ke naam se saved GDH rows: `relabel_gdh_to_comfortwash.sql` (pehle count queries, collision check, phir transaction mein UPDATE). Maine kuch chalaya nahi.
+### Styles
+- **Skip (settings brand `exclude`, title words)**: Augusta `jersey`, `baseball`, `football`, `pullover`, `zip` (7 jerseys BA pe, Ninja / Jiffy / Blankstyle jerseys, 2785 quarter-zip); Independent `terry`, `crew`, `flannel`, `pullover`, `zip` (SS1000C terry crew, EXP50F flannel); Champion `mesh`, `practice` (SM1000, SML260). Ye words sirf us brand ke liye: Champion "Jersey T-Shirt" (CH1000) normal t-shirt hai.
+- Pehle se global exclude: hoodie / hooded (AllPro 48510, 48510Y, ComfortWash GDH280, Independent SS150J), tank (GDH300), crop (Champion T453W), sweatshirt / fleece / jacket / polo / shorts.
+- **Youth** (sizes plain XS-XL -> YXS-YXL): AllPro 48000Y, 48400Y (code mein Y); Champion CH1081, CH1751; ComfortWash GDH175; Augusta 791 (+ 711, 2901) `youth_styles`. Tall: AllPro 48400T.
+- **XXS**: valid size (S&S Augusta / Shaka / Independent).
+- ComfortWash GDH11B (botanical dyed, unisex) table mein NAHI: code "11B" `norm_size` ke youth rule (digits + B) se youth ban jaata. Teen sites pe mila (BA, ShirtSpace, Blankstyle): unmatched list mein aayega.
+### Colours
+- **Sach ka Black / White**: sab 5 brands: "Black", "White" (S&S Excel + live pages). Naya alias koi nahi joda.
+- **near_colors (match NAHI)**: Augusta "Black Heather", "Black/ Gold", "Black/ Grey Heather", "Athletic Heather/ Black", "Grey Heather/ Black", "Carbon Heather/ White", "Grey Heather/ White", "White/ Black", "White/ Navy" jaise team colours; Champion "Black Ombre", "White/ Black" ...; Independent "Pigment Black" (PRM180PT), "Black Camo".
+
+## ShirtSpace khaali price table: Playwright fallback
+Kuch ShirtSpace colour pages (Tultex T202 White, saare LAT, Augusta 1790 / 791) pe Bulk Pricing table server se khaali aati hai, prices browser JS bharta hai. Pehle: issue log, rows nahi. Ab (settings COMP003 `render_empty_tables: true`): sirf **us ek khaali colour page** ke liye Playwright (`BROWSER_CHANNEL` env), table bharne tak max 15 s ruko (`render_wait_seconds`), phir rendered HTML usi `parse_price_table` se parse. Normal pages pe browser nahi khulta.
+- Politeness: ek page ek waqt, crawl delay (client.delay), robots.txt (`client.allowed`), 403 / 406 / 429 pe turant `Blocked` (site STOP, run rollback), login / click / add-to-cart nahi, images / fonts nahi load hote.
+- Cap `render_cap: 50` pages **per run** (har brand ka alag run). Run ke issues mein ek line: `ShirtSpace Playwright fallback: N pages render kiye (cap 50), X mein table bhari, Y ab bhi khaali`.
+- Playwright na ho / browser start na ho / timeout: purana behaviour (har khaali colour ke liye "khaali hai" issue, rows nahi) + ek issue line wajah ke saath.
+- LAT ke ~29 products x 2 colours = ~58 khaali pages: cap 50 se kuch bachenge (summary mein "ab bhi khaali"). `render_cap` badha ke dobara chalao, ya wahi command phir chalao.
+- Test fixture `shirtspace_t202_white_rendered.html` asli khaali White page + asli tbody se jodi gayi (browser tests mein nahi chalta, is session mein bhi nahi chala).
+
+### Update: ShirtSpace bulk table = cart ke baad (Playwright fallback BAND)
+`debug_shirtspace_render.py` se saaf hua: LAT / Augusta 1790 / 791 / Tultex T202 White pe Bulk Pricing table sirf quantity submit (add-to-cart) ke baad bharti hai; Playwright ne 10 pages render kiye, 0 tables bhari. Cart hum kabhi nahi karte, isliye in pages ke bulk tiers **out of scope**.
+- `render_empty_tables: false` (Renderer code maujood, band).
+- Khaali table + size boxes mile to: har size box ke upar ka public qty-1 price (`size__price`, server HTML mein) save, **tier rows nahi**. Server HTML mein pehle skeleton boxes aate hain jinke price span khaali hote hain: khaali / "$" ke bina size SKIP; "whites start at" / "Retails for" kabhi nahi. Test fixture: LAT 6901 Black (`shirtspace_lat6901_black_rendered.html` = debug/ss.html ka hissa, `..._raw.html` = server HTML ka hissa).
+- Summary head mein `bulk_needs_cart=N` (login_tiers_hidden jaisa; product ginti mein ek baar) + har product ke liye ek issue line: `<url>: bulk tiers only after add-to-cart; saved qty-1 only`.
+- Khaali table aur size prices bhi nahi: purana "khaali hai" issue, rows nahi.

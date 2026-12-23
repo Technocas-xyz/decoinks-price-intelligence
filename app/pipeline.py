@@ -17,7 +17,7 @@ from decimal import Decimal, InvalidOperation
 
 from app import config
 from app.db import CompetitorPriceHistory, ScrapeRun, Session, describe_db, init_db, now
-from app.normalize import NEAR_COLORS, match_color, norm_size
+from app.normalize import NEAR_COLORS, brand_for_style, match_color, norm_size
 from app.scrapers import blankapparel, blankstyle, jiffy, shirtspace, shopify, sitemap, ssapi
 from app.scrapers.base import RUN, Blocked, reset_run
 
@@ -61,7 +61,7 @@ def tier_quantity(tier, price):
 def rows_for_listing(cfg, item, snapshot_at):
     """Ek product page -> list of row dicts. Galat data yahin filter hota hai."""
     rows, notes, not_cheaper, out_of_stock = [], [], 0, 0
-    brand = cfg.get("brand") or config.brand_names()[0]     # run ka brand (DB brand column)
+    brand = getattr(item, "brand", None) or cfg.get("brand") or config.brand_names()[0]   # DB brand column (item.brand: Hanes run ke GDH = ComfortWash)
     for v in item.variants:
         color, size = match_color(v.color_raw), norm_size(v.size_raw, item.style)
         if not color:
@@ -106,7 +106,8 @@ def summary_lines(scraped, rows):
     """Run stats (t-shirts found / scraped / skipped / unmatched / issues) -> errors list ki lines."""
     head = (f"summary: brand={RUN['brand']} tshirts_found={RUN['found']} scraped={scraped} rows={rows} "
             f"skipped_non_tshirt={len(RUN['skipped'])} unmatched={len(RUN['unmatched'])} "
-            f"login_required={RUN['login_required']} login_tiers_hidden={RUN['login_tiers_hidden']}")
+            f"login_required={RUN['login_required']} login_tiers_hidden={RUN['login_tiers_hidden']} "
+            f"bulk_needs_cart={RUN['bulk_needs_cart']}")
     near = [f"near_colors (Black/White NAHI maane): {', '.join(sorted(NEAR_COLORS))}"] if NEAR_COLORS else []
     return ([head] + near + [f"unmatched: {u}" for u in RUN["unmatched"]]
             + [f"issue: {i}" for i in RUN["issues"]]
@@ -165,6 +166,7 @@ def run_brand(cfg, limit=None):
                 if not item.style:
                     continue
                 own = getattr(item, "competitor_id", None) in (None, cfg["id"])   # S&S: COMP010 listing alag competitor ki
+                item.brand = brand_for_style(cfg["brand"], item.style) or getattr(item, "brand", None)   # GDH -> ComfortWash by Hanes
                 found += own                # sirf run ke apne competitor ki listings ginte hain (--limit ke liye)
                 rows, notes = rows_for_listing(cfg, item, snapshot_at)
                 errors += [f"{item.url or item.title}: {n}" for n in notes]

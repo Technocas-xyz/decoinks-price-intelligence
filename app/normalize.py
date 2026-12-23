@@ -148,7 +148,14 @@ def _has_word(text, word):
 SHIRT_PHRASES = re.compile(r"\b(?:short|long) sleeve shirts?\b|\bpocket shirts?\b|\bshirts? with (?:a )?pocket\b")
 
 
-def is_tshirt(title, category="", extra=()):
+COMFORTWASH = "ComfortWash by Hanes"
+def is_comfortwash_style(style):
+    """GDH123 jaisa style code = ComfortWash by Hanes (competitor sites aksar ise Hanes ke neeche dikhati hain)."""
+    return bool(re.match(r"gdh\d", (style or "").strip(), re.I))
+def brand_for_style(run_brand, style):
+    """Hanes / ComfortWash run mein GDH style ho to brand ComfortWash by Hanes (DB brand column); warna None = run ka brand."""
+    return COMFORTWASH if run_brand in ("Hanes", COMFORTWASH) and is_comfortwash_style(style) else None
+def is_tshirt(title, category="", extra=(), exclude=()):
     """
     T-shirt hai? Priority: (1) title mein exclude word (hoodie, polo, tank ...) -> False,
     (2) title mein include word (t-shirt, tee) -> True, tags/product_type ke exclude words ignore
@@ -168,6 +175,8 @@ def is_tshirt(title, category="", extra=()):
 
     t, c = clean(title), clean(category)
     if hit(t, T["category_exclude"]):                      # title ka exclude sabse upar (sweatshirt, polo, button, woven ...)
+        return False
+    if exclude and hit(t, exclude):                        # sirf us brand ke words (Augusta jersey, Independent zip ...)
         return False
     if hit(t, T["category_include"]):                      # title mein T-Shirt/Tee: tags ke exclude words ignore
         return True

@@ -1,0 +1,298 @@
+{
+    "products":  [
+                     {
+                         "title":  "AllPro 41870 Pro-Lock Performance Quarter-Zip Pullover",
+                         "handle":  "allpro-41870",
+                         "vendor":  "AllPro",
+                         "product_type":  "Sweatshirts | Fleece",
+                         "tags":  [
+                                      "Blank Apparel",
+                                      "Fabric_Polyester",
+                                      "Fabric_Polyester - 100%",
+                                      "Fit_Mens \u0026 Unisex",
+                                      "Fit_Side Seams",
+                                      "Master",
+                                      "Sleeve Length_Long Sleeves",
+                                      "ss-exclusive"
+                                  ]
+                     },
+                     {
+                         "title":  "AllPro 48000 Pro-Lock Performance T-Shirt",
+                         "handle":  "allpro-48000",
+                         "vendor":  "AllPro",
+                         "product_type":  "T-Shirts",
+                         "tags":  [
+                                      "Blank Apparel",
+                                      "Fabric_Polyester",
+                                      "Fabric_Polyester - 100%",
+                                      "Fit_Mens \u0026 Unisex",
+                                      "Fit_Side Seams",
+                                      "Sleeve Length_Short Sleeves",
+                                      "ss-exclusive",
+                                      "Tag_Tear Away"
+                                  ]
+                     },
+                     {
+                         "title":  "AllPro 48400 Pro-Lock Performance Long Sleeve T-Shirt",
+                         "handle":  "allpro-48400",
+                         "vendor":  "AllPro",
+                         "product_type":  "T-Shirts",
+                         "tags":  [
+                                      "Blank Apparel",
+                                      "Fabric_Polyester",
+                                      "Fabric_Polyester - 100%",
+                                      "Fit_Mens \u0026 Unisex",
+                                      "Fit_Side Seams",
+                                      "Sleeve Length_Long Sleeves",
+                                      "ss-exclusive",
+                                      "Tag_Tear Away"
+                                  ]
+                     },
+                     {
+                         "title":  "AllPro 41870L Pro-Lock Women\u0027s Performance Quarter-Zip Pullover",
+                         "handle":  "allpro-41870l",
+                         "vendor":  "AllPro",
+                         "product_type":  "Sweatshirts | Fleece",
+                         "tags":  [
+                                      "Blank Apparel",
+                                      "Fabric_Polyester",
+                                      "Fabric_Polyester - 100%",
+                                      "Fit_Side Seams",
+                                      "Fit_Womens",
+                                      "Master",
+                                      "Sleeve Length_Long Sleeves",
+                                      "ss-exclusive"
+                                  ]
+                     },
+                     {
+                         "title":  "AllPro 62800 Pique Polo",
+                         "handle":  "allpro-62800",
+                         "vendor":  "AllPro",
+                         "product_type":  "Polos",
+                         "tags":  [
+                                      "Blank Apparel",
+                                      "Fabric_Cotton",
+                                      "Fabric_Polyester",
+                                      "Fit_Mens \u0026 Unisex",
+                                      "Fit_Side Seams",
+                                      "Sleeve Length_Short Sleeves",
+                                      "ss-exclusive",
+                                      "Style_Polos"
+                                  ]
+                     },
+                     {
+                         "title":  "AllPro 41800 Pro-Lock Performance Polo",
+                         "handle":  "allpro-41800",
+                         "vendor":  "AllPro",
+                         "product_type":  "Polos",
+                         "tags":  [
+                                      "Blank Apparel",
+                                      "Fabric_Polyester",
+                                      "Fabric_Polyester - 100%",
+                                      "Fit_Mens \u0026 Unisex",
+                                      "Fit_Side Seams",
+                                      "Sleeve Length_Short Sleeves",
+                                      "ss-exclusive",
+                                      "Style_Polos"
+                                  ]
+                     },
+                     {
+                         "title":  "AllPro 48000L Pro-Lock Women\u0027s Performance T-Shirt",
+                         "handle":  "allpro-48000l",
+                         "vendor":  "AllPro",
+                         "product_type":  "T-Shirts",
+                         "tags":  [
+                                      "Blank Apparel",
+                                      "Fabric_Polyester",
+                                      "Fabric_Polyester - 100%",
+                                      "Fit_Side Seams",
+                                      "Fit_Womens",
+                                      "Sleeve Length_Short Sleeves",
+                                      "ss-exclusive",
+                                      "Tag_Tear Away"
+                                  ]
+                     },
+                     {
+                         "title":  "AllPro 4HM700 Performance MÃ©lange Quarter-Zip Pullover",
+                         "handle":  "allpro-4hm700",
+                         "vendor":  "AllPro",
+                         "product_type":  "Sweatshirts | Fleece",
+                         "tags":  [
+                                      "Blank Apparel",
+                                      "Fabric_Polyester",
+                                      "Fabric_Polyester - 100%",
+                                      "Fit_Mens \u0026 Unisex",
+                                      "Fit_Side Seams",
+                                      "Master",
+                                      "Sleeve Length_Long Sleeves",
+                                      "ss-exclusive"
+                                  ]
+                     },
+                     {
+                         "title":  "AllPro 48400Y Pro-Lock Youth Performance Long Sleeve T-Shirt",
+                         "handle":  "allpro-48400y",
+                         "vendor":  "AllPro",
+                         "product_type":  "T-Shirts",
+                         "tags":  [
+                                      "Blank Apparel",
+                                      "Fabric_Polyester",
+                                      "Fabric_Polyester - 100%",
+                                      "Fit_Side Seams",
+                                      "Size_Youth",
+                                      "Sleeve Length_Long Sleeves",
+                                      "ss-exclusive",
+                                      "Tag_Tear Away"
+                                  ]
+                     },
+                     {
+                         "title":  "AllPro 41800L Pro-Lock Women\u0027s Performance Polo",
+                         "handle":  "allpro-41800l",
+                         "vendor":  "AllPro",
+                         "product_type":  "Polos",
+                         "tags":  [
+                                      "Blank Apparel",
+                                      "Collar_V-Neck",
+                                      "Fabric_Polyester",
+                                      "Fabric_Polyester - 100%",
+                                      "Fit_Side Seams",
+                                      "Fit_Womens",
+                                      "Sleeve Length_Short Sleeves",
+                                      "ss-exclusive"
+                                  ]
+                     },
+                     {
+                         "title":  "AllPro 62800L Women\u0027s Pique Polo",
+                         "handle":  "allpro-62800l",
+                         "vendor":  "AllPro",
+                         "product_type":  "Polos",
+                         "tags":  [
+                                      "Blank Apparel",
+                                      "Fabric_Cotton",
+                                      "Fabric_Polyester",
+                                      "Fit_Side Seams",
+                                      "Fit_Womens",
+                                      "Sleeve Length_Short Sleeves",
+                                      "ss-exclusive",
+                                      "Style_Polos"
+                                  ]
+                     },
+                     {
+                         "title":  "AllPro 48000Y Pro-Lock Youth Performance T-Shirt",
+                         "handle":  "allpro-48000y",
+                         "vendor":  "AllPro",
+                         "product_type":  "T-Shirts",
+                         "tags":  [
+                                      "Blank Apparel",
+                                      "Fabric_Polyester",
+                                      "Fabric_Polyester - 100%",
+                                      "Fit_Side Seams",
+                                      "Size_Youth",
+                                      "Sleeve Length_Short Sleeves",
+                                      "ss-exclusive",
+                                      "Weight_4-4.9 oz"
+                                  ]
+                     },
+                     {
+                         "title":  "AllPro 41870Y Pro-Lock Youth Performance Quarter-Zip Pullover",
+                         "handle":  "allpro-41870y",
+                         "vendor":  "AllPro",
+                         "product_type":  "Sweatshirts | Fleece",
+                         "tags":  [
+                                      "Blank Apparel",
+                                      "Fabric_Polyester",
+                                      "Fabric_Polyester - 100%",
+                                      "Fit_Side Seams",
+                                      "Master",
+                                      "Size_Youth",
+                                      "Sleeve Length_Long Sleeves",
+                                      "ss-exclusive"
+                                  ]
+                     },
+                     {
+                         "title":  "AllPro 4HM00 Performance MÃ©lange Polo",
+                         "handle":  "allpro-4hm00",
+                         "vendor":  "AllPro",
+                         "product_type":  "Polos",
+                         "tags":  [
+                                      "Blank Apparel",
+                                      "Fabric_Polyester",
+                                      "Fabric_Polyester - 100%",
+                                      "Fit_Mens \u0026 Unisex",
+                                      "Fit_Side Seams",
+                                      "Sleeve Length_Short Sleeves",
+                                      "ss-exclusive",
+                                      "Style_Polos"
+                                  ]
+                     },
+                     {
+                         "title":  "AllPro 4HM00L Women\u0027s Performance MÃ©lange Polo",
+                         "handle":  "allpro-4hm00l",
+                         "vendor":  "AllPro",
+                         "product_type":  "Polos",
+                         "tags":  [
+                                      "Blank Apparel",
+                                      "Collar_V-Neck",
+                                      "Fabric_Polyester",
+                                      "Fabric_Polyester - 100%",
+                                      "Fit_Side Seams",
+                                      "Fit_Womens",
+                                      "ss-exclusive",
+                                      "Style_Polos"
+                                  ]
+                     },
+                     {
+                         "title":  "AllPro 62800Y Youth Pique Polo",
+                         "handle":  "allpro-62800y",
+                         "vendor":  "AllPro",
+                         "product_type":  "Polos",
+                         "tags":  [
+                                      "Blank Apparel",
+                                      "Fabric_Cotton",
+                                      "Fabric_Polyester",
+                                      "Fit_Side Seams",
+                                      "Size_Youth",
+                                      "Sleeve Length_Short Sleeves",
+                                      "ss-exclusive",
+                                      "Style_Polos"
+                                  ]
+                     },
+                     {
+                         "title":  "AllPro 41800Y Pro-Lock Youth Performance Polo",
+                         "handle":  "allpro-41800y",
+                         "vendor":  "AllPro",
+                         "product_type":  "Polos",
+                         "tags":  [
+                                      "Blank Apparel",
+                                      "Fabric_Polyester",
+                                      "Fabric_Polyester - 100%",
+                                      "Fit_Side Seams",
+                                      "Size_Youth",
+                                      "Sleeve Length_Short Sleeves",
+                                      "ss-exclusive",
+                                      "Style_Polos"
+                                  ]
+                     },
+                     {
+                         "title":  "AllPro 41SP0 Men\u0027s Pro-Flex Sorona Polo",
+                         "handle":  "allpro-41sp0",
+                         "vendor":  "AllPro",
+                         "product_type":  "Polos",
+                         "tags":  [
+                                      "Blank Apparel",
+                                      "Master",
+                                      "YGroup_41sp0"
+                                  ]
+                     },
+                     {
+                         "title":  "AllPro 41800T Men\u0027s Tall Pro-Lock Performance Polo",
+                         "handle":  "allpro-41800t",
+                         "vendor":  "AllPro",
+                         "product_type":  "Polos",
+                         "tags":  [
+                                      "Blank Apparel",
+                                      "Master",
+                                      "YGroup_41800t"
+                                  ]
+                     }
+                 ]
+}

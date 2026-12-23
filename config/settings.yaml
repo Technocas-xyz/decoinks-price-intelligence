@@ -18,7 +18,7 @@ target:
        include: [crew, v, dolman, raglan, scoop, princess]}
     # S&S Excel import: ComfortWash by Hanes = Hanes ka alag brand (GDH styles). Hanes se PEHLE hona zaroori hai:
     # match_brand pehla match uthata hai aur "hanes" is naam ke andar bhi hai. youth GDH175 (code mein Y nahi).
-    - {name: ComfortWash by Hanes, aliases: ["comfortwash by hanes", "comfort wash by hanes", "comfortwash"], youth_styles: ["GDH175"]}
+    - {name: ComfortWash by Hanes, aliases: ["comfortwash"], word_aliases: ["comfort wash", "comfort-wash"], youth_styles: ["GDH175"]}
     # trust_listing: Hanes listing pages sirf Hanes dikhate hain; Blankstyle "S04V Nano-T Women's V Neck T Shirts" mein
     # "Hanes" nahi, phir bhi style match ho (alias table phir bhi Hanes ki hi hai)
     - {name: Hanes, aliases: ["hanes"], strip_prefix: [h], youth_styles: ["5370", "5480", "54500"], trust_listing: true,
@@ -50,13 +50,16 @@ target:
     # LAT: chhota naam, isliye "aliases" nahi, sirf word_aliases (poora shabd): "LAT 6901", "/lat/", "lat-6901", "l-a-t-apparel".
     # "flat" / "platinum" / "latte" / "plate" ke andar nahi pakadta. youth_styles: Ninja / Jiffy / BA pe youth ke sizes plain XS-XL.
     - {name: LAT, word_aliases: [lat, l-a-t], youth_styles: ["2616", "6101", "6102", "6130", "6137", "6201"]}
-    # S&S Excel import (import_ss_excel.py): sirf S&S ke COMP009 / COMP010 rows. Competitor sites pe in brands ka brand_url
-    # abhi nahi. "allpro" sirf poora shabd ("all pro" -> "all products" mein aa jaata). Champion youth CH1081 / CH1751,
+    # S&S Excel import (COMP009 / COMP010) + Phase 11 (5 competitor sites; brand_urls neeche). exclude = brand ke extra title words:
+    # Augusta jersey / pullover / zip, Independent hoodie / crew / zip, Champion practice mesh: sirf asli t-shirts. "allpro" sirf poora shabd ("all pro" -> "all products" mein aa jaata). Champion youth CH1081 / CH1751,
     # Augusta youth 2901 / 711 / 791: code mein Y/B nahi, isliye youth_styles. Richardson: S&S pe t-shirt style nahi, brand sirf listed.
     - {name: AllPro, word_aliases: [allpro, all-pro]}
-    - {name: Augusta Sportswear, aliases: ["augusta sportswear"], youth_styles: ["2901", "711", "791"]}
-    - {name: Champion, aliases: ["champion"], youth_styles: ["CH1081", "CH1751"]}
-    - {name: Independent Trading Co., aliases: ["independent trading"]}
+    - {name: Augusta Sportswear, aliases: ["augusta sportswear", "augusta-sportswear", "augustasportswear"], word_aliases: [augusta],
+       strip_prefix: [ag], strip_suffix: [ag], youth_styles: ["2901", "711", "791"],
+       exclude: [jersey, baseball, football, pullover, zip]}
+    - {name: Champion, aliases: ["champion"], youth_styles: ["CH1081", "CH1751"], exclude: [mesh, practice]}
+    - {name: Independent Trading Co., aliases: ["independent trading", "independent-trading", "independenttrading"],
+       exclude: [terry, crew, flannel, pullover, zip]}
     - {name: Richardson, aliases: ["richardson"]}
   # "all" = har brand ke saare t-shirt styles, ya list: ["5000", "3001", ...]
   # Site-naam -> style_no mapping: config/style_aliases.yaml (brand-wise; youth / ladies / tall / CVC alag style_no)
@@ -108,6 +111,12 @@ competitors:
       Port & Company: "https://ninjatransfers.com/collections/port-co"
       Tultex: "https://ninjatransfers.com/collections/tultex"            # Shaka / Smart Blanks / Lane Seven: brands page pe nahi
       LAT: "https://ninjatransfers.com/collections/lat-shirts"          # T-shirt collection (17). Fruit of the Loom: 525 collections mein nahi
+      # Phase 11 (brand page /collections/blank-apparel-brands ke links): brand collection, title / type se t-shirt filter. Champion: collection hai par 0 products
+      Champion: "https://ninjatransfers.com/collections/champion"
+      AllPro: "https://ninjatransfers.com/collections/allpro"
+      Augusta Sportswear: "https://ninjatransfers.com/collections/augusta-sportswear"
+      ComfortWash by Hanes: "https://ninjatransfers.com/collections/comfortwash-by-hanes"
+      Independent Trading Co.: "https://ninjatransfers.com/collections/independent-trading-co"
   - id: COMP002
     key: blankapparel
     name: Blank Apparel
@@ -126,12 +135,24 @@ competitors:
       Lane Seven: "https://www.blankapparel.com/t-shirts/lane-seven"
       Tultex: "https://www.blankapparel.com/t-shirts/tultex"      # Smart Blanks: /t-shirts brand list mein nahi
       LAT: "https://www.blankapparel.com/t-shirts/l-a-t-apparel"        # Fruit of the Loom: 1278 brand URLs mein nahi
+      # Phase 11 (sitemap/brands.xml: /t-shirts/<brand>)
+      Champion: "https://www.blankapparel.com/t-shirts/champion"
+      AllPro: "https://www.blankapparel.com/t-shirts/allpro"
+      Augusta Sportswear: "https://www.blankapparel.com/t-shirts/augusta-sportswear"
+      ComfortWash by Hanes: "https://www.blankapparel.com/t-shirts/comfortwash-by-hanes"
+      Independent Trading Co.: "https://www.blankapparel.com/t-shirts/independent-trading"
   - id: COMP003
     key: shirtspace
     name: ShirtSpace
     adapter: shirtspace
     base_url: "https://www.shirtspace.com"
     enabled: true
+    # Khaali Bulk Pricing table (Tultex T202 White, LAT, Augusta 1790 / 791): table sirf add-to-cart ke baad bharti hai, cart hum kabhi nahi
+    # karte, isliye in pages pe sirf qty-1 price (size box ke upar) save hota hai, tiers nahi (summary bulk_needs_cart). Playwright fallback
+    # (Renderer, BROWSER_CHANNEL env) code mein hai par BAND: usne 10 pages render kiye, 0 tables bhari (debug_shirtspace_render.py).
+    render_empty_tables: false
+    render_cap: 50
+    render_wait_seconds: 15
     brand_urls:
       Gildan: "https://www.shirtspace.com/gildan/t-shirts"
       BELLA+CANVAS: "https://www.shirtspace.com/bella-canvas/t-shirts"
@@ -145,6 +166,12 @@ competitors:
       Tultex: "https://www.shirtspace.com/tultex/t-shirts"      # Smart Blanks: /brands pe nahi
       Fruit of the Loom: "https://www.shirtspace.com/fruit-of-the-loom/t-shirts"   # brand page hai, 0 products (noindex)
       LAT: "https://www.shirtspace.com/lat/t-shirts"                        # 2 pages (20 + 9)
+      # Phase 11 (/brands -> brand page -> "<Brand> T-Shirts" link)
+      Champion: "https://www.shirtspace.com/champion/t-shirts"
+      AllPro: "https://www.shirtspace.com/allpro/t-shirts"
+      Augusta Sportswear: "https://www.shirtspace.com/augusta-sportswear/t-shirts"
+      ComfortWash by Hanes: "https://www.shirtspace.com/comfortwash-by-hanes/t-shirts"
+      Independent Trading Co.: "https://www.shirtspace.com/independent-trading-co/t-shirts"
   # Jiffy: product pages (*.html) robots mein allowed; /api, /cart, /checkout, filter params (?size= ...) NAHI. Proxy nahi.
   - id: COMP004
     key: jiffy
@@ -164,6 +191,12 @@ competitors:
       Tultex: "https://www.jiffy.com/brands/tultex/all-products"     # Shaka / Smart Blanks / Lane Seven: /blank-apparel (All Brands) pe nahi
       Fruit of the Loom: "https://www.jiffy.com/brands/fruit-of-the-loom/t-shirts"   # brand page hai, 0 products
       LAT: "https://www.jiffy.com/brands/lat/t-shirts"                       # 30 products, 1 page
+      # Phase 11 (All Brands -> brand page): AllPro / Champion / Independent pe sirf all-products link hai (title se t-shirt filter).
+      # ComfortWash: All Brands pe nahi (GDH styles Hanes ke neeche, wahan se ComfortWash brand ban jaate hain)
+      Champion: "https://www.jiffy.com/brands/champion/all-products"
+      AllPro: "https://www.jiffy.com/brands/allpro/all-products"
+      Augusta Sportswear: "https://www.jiffy.com/brands/augusta-sportswear/t-shirts"
+      Independent Trading Co.: "https://www.jiffy.com/brands/independent-trading/all-products"
   - id: COMP005
     key: blankstyle
     name: Blankstyle
@@ -184,6 +217,12 @@ competitors:
       Lane Seven: "https://www.blankstyle.com/lane-seven-apparel-t-shirts"
       Tultex: "https://www.blankstyle.com/tultex-t-shirts"
       Fruit of the Loom: "https://www.blankstyle.com/fruit-of-the-loom-t-shirts"   # 1 product (4930). LAT: Blankstyle pe nahi
+      # Phase 11 (/shop-brand -> brand page link). Independent: brand page pe t-shirts link nahi, brand page hi (3 pages, hoodies title se skip)
+      Champion: "https://www.blankstyle.com/champion-clothing-t-shirts"
+      AllPro: "https://www.blankstyle.com/allpro-t-shirts"
+      Augusta Sportswear: "https://www.blankstyle.com/augusta-sportswear-t-shirts"
+      ComfortWash by Hanes: "https://www.blankstyle.com/comfort-wash-t-shirts"
+      Independent Trading Co.: "https://www.blankstyle.com/independent-trading-co"
   # S&S Activewear: OFFICIAL REST API (adapter ssapi), scraping nahi. Credentials .env: SS_ACCOUNT, SS_API_KEY.
   # brand_urls ki values URL nahi, S&S /styles search term hain (match_brand se brand pakda jaata hai, isliye spelling
   # tolerant). Sirf Gildan / "Bella + Canvas" docs ke example mein dikhe; baaki brands S&S pe hain ya nahi, pehle run mein

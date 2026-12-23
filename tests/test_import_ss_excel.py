@@ -184,10 +184,10 @@ def test_cli_prints_summary(db, xlsx, capsys):
 NEW_BRANDS = ["AllPro", "Augusta Sportswear", "Champion", "ComfortWash by Hanes", "Independent Trading Co.", "Richardson"]
 
 
-def test_new_brands_in_settings_without_competitor_urls():
+def test_new_brands_in_settings_and_not_in_s_and_s_api_run():
     assert set(NEW_BRANDS) <= set(config.brand_names())
-    for c in config.competitors(enabled_only=False):
-        assert not set(NEW_BRANDS) & set(c.get("brand_urls") or {}), c["id"]          # competitor sites ke URLs abhi nahi
+    for key in ("ssapi", "sscost"):                                                    # S&S API run mein nahi (Excel se aate hain)
+        assert not set(NEW_BRANDS) & set(config.competitor(key).get("brand_urls") or {}), key
 
 
 def test_brand_aliases_for_new_and_existing_brands():

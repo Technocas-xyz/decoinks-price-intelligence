@@ -1,0 +1,332 @@
+{
+    "products":  [
+                     {
+                         "title":  "Augusta Sportswear AG4420 Adult 3/4-Sleeve Baseball Jersey",
+                         "handle":  "augusta-sportswear-ag4420",
+                         "vendor":  "Augusta Sportswear",
+                         "product_type":  "T-Shirts",
+                         "tags":  [
+                                      "Blank Apparel",
+                                      "Colors_Gray",
+                                      "Colors_White",
+                                      "Fabric_50/50 Cotton-Poly",
+                                      "Gender-Age_Unisex",
+                                      "Master",
+                                      "Neckline_Crew",
+                                      "raglan"
+                                  ]
+                     },
+                     {
+                         "title":  "Augusta Sportswear 790 Adult NexGen Wicking T-Shirt",
+                         "handle":  "augusta-sportswear-790",
+                         "vendor":  "Augusta Sportswear",
+                         "product_type":  "T-Shirts",
+                         "tags":  [
+                                      "Blank Apparel",
+                                      "Colors_Black",
+                                      "Colors_Blue",
+                                      "Colors_Green",
+                                      "Colors_Orange",
+                                      "Colors_White",
+                                      "Colors_Yellow",
+                                      "Fabric_100% Polyester"
+                                  ]
+                     },
+                     {
+                         "title":  "Augusta Sportswear 788 Adult Wicking Long-Sleeve T-Shirt",
+                         "handle":  "augusta-sportswear-788",
+                         "vendor":  "Augusta Sportswear",
+                         "product_type":  "T-Shirts",
+                         "tags":  [
+                                      "Blank Apparel",
+                                      "Colors_Black",
+                                      "Colors_Blue",
+                                      "Colors_Green",
+                                      "Colors_Orange",
+                                      "Colors_White",
+                                      "Colors_Yellow",
+                                      "Fabric_100% Polyester"
+                                  ]
+                     },
+                     {
+                         "title":  "Augusta Sportswear 360 Adult Sleeve Stripe Jersey",
+                         "handle":  "augusta-sportswear-360",
+                         "vendor":  "Augusta Sportswear",
+                         "product_type":  "T-Shirts",
+                         "tags":  [
+                                      "Blank Apparel",
+                                      "Colors_Black",
+                                      "Colors_Blue",
+                                      "Colors_Green",
+                                      "Colors_Purple",
+                                      "Colors_Red",
+                                      "Fabric_50/50 Cotton-Poly",
+                                      "Features_Multicolored"
+                                  ]
+                     },
+                     {
+                         "title":  "Augusta Sportswear 2785 Adult Attain Quarter-Zip Pullover",
+                         "handle":  "augusta-sportswear-2785",
+                         "vendor":  "Augusta Sportswear",
+                         "product_type":  "T-Shirts",
+                         "tags":  [
+                                      "Blank Apparel",
+                                      "Colors_Black",
+                                      "Colors_Blue",
+                                      "Colors_Gray",
+                                      "Colors_Red",
+                                      "Colors_White",
+                                      "Cuffs_Open",
+                                      "Fabric_100% Polyester"
+                                  ]
+                     },
+                     {
+                         "title":  "Augusta Sportswear 1790 Ladies\u0027 NexGen Wicking T-Shirt",
+                         "handle":  "augusta-sportswear-1790",
+                         "vendor":  "Augusta Sportswear",
+                         "product_type":  "T-Shirts",
+                         "tags":  [
+                                      "Blank Apparel",
+                                      "Colors_Black",
+                                      "Colors_Blue",
+                                      "Colors_Gray",
+                                      "Colors_Pink",
+                                      "Colors_White",
+                                      "Cuffs_Open",
+                                      "Fabric_100% Polyester"
+                                  ]
+                     },
+                     {
+                         "title":  "Augusta Sportswear 791 Youth Nexgen Performance T-Shirt",
+                         "handle":  "augusta-sportswear-791",
+                         "vendor":  "Augusta Sportswear",
+                         "product_type":  "T-Shirts",
+                         "tags":  [
+                                      "Blank Apparel",
+                                      "Master",
+                                      "YGroup_791"
+                                  ]
+                     },
+                     {
+                         "title":  "Augusta Sportswear 3610 Unisex Satin Baseball Jacket Striped Trim",
+                         "handle":  "augusta-sportswear-3610",
+                         "vendor":  "Augusta Sportswear",
+                         "product_type":  "Outerwear",
+                         "tags":  [
+                                      "Blank Apparel",
+                                      "Master",
+                                      "YGroup_3610"
+                                  ]
+                     },
+                     {
+                         "title":  "Augusta Sportswear 3130 Unisex Packable Half-Zip Hooded Pullover Jacket",
+                         "handle":  "augusta-sportswear-3130",
+                         "vendor":  "Augusta Sportswear",
+                         "product_type":  "Outerwear",
+                         "tags":  [
+                                      "Blank Apparel",
+                                      "Master",
+                                      "Style_Quarter-Zips",
+                                      "YGroup_3130"
+                                  ]
+                     },
+                     {
+                         "title":  "Augusta Sportswear 3415 Unisex Micro Poly Windshirt",
+                         "handle":  "augusta-sportswear-3415",
+                         "vendor":  "Augusta Sportswear",
+                         "product_type":  "Outerwear",
+                         "tags":  [
+                                      "Blank Apparel",
+                                      "Master",
+                                      "YGroup_3415"
+                                  ]
+                     },
+                     {
+                         "title":  "Augusta Sportswear 1522 Women\u0027s Cutter Jersey",
+                         "handle":  "augusta-sportswear-1522",
+                         "vendor":  "Augusta Sportswear",
+                         "product_type":  "T-Shirts",
+                         "tags":  [
+                                      "Blank Apparel",
+                                      "Master",
+                                      "YGroup_1522"
+                                  ]
+                     },
+                     {
+                         "title":  "Augusta Sportswear 6887 Youth Match-Up Basketball Jersey",
+                         "handle":  "augusta-sportswear-6887",
+                         "vendor":  "Augusta Sportswear",
+                         "product_type":  "T-Shirts",
+                         "tags":  [
+                                      "Blank Apparel",
+                                      "Master",
+                                      "YGroup_6887"
+                                  ]
+                     },
+                     {
+                         "title":  "Augusta Sportswear 2430 Women\u0027s Wayfarer Shorts",
+                         "handle":  "augusta-sportswear-2430",
+                         "vendor":  "Augusta Sportswear",
+                         "product_type":  "Shorts",
+                         "tags":  [
+                                      "Blank Apparel",
+                                      "Master",
+                                      "YGroup_2430"
+                                  ]
+                     },
+                     {
+                         "title":  "Augusta Sportswear 1425 Men\u0027s Octane Shorts",
+                         "handle":  "augusta-sportswear-1425",
+                         "vendor":  "Augusta Sportswear",
+                         "product_type":  "Shorts",
+                         "tags":  [
+                                      "Blank Apparel",
+                                      "Master",
+                                      "YGroup_1425"
+                                  ]
+                     },
+                     {
+                         "title":  "Augusta Sportswear 6886 Men\u0027s Match-Up Basketball Jersey",
+                         "handle":  "augusta-sportswear-6886",
+                         "vendor":  "Augusta Sportswear",
+                         "product_type":  "T-Shirts",
+                         "tags":  [
+                                      "Blank Apparel",
+                                      "Master",
+                                      "YGroup_6886"
+                                  ]
+                     },
+                     {
+                         "title":  "Augusta Sportswear 1518 Youth Cutter Jersey",
+                         "handle":  "augusta-sportswear-1518",
+                         "vendor":  "Augusta Sportswear",
+                         "product_type":  "T-Shirts",
+                         "tags":  [
+                                      "Blank Apparel",
+                                      "Master",
+                                      "YGroup_1518"
+                                  ]
+                     },
+                     {
+                         "title":  "Augusta Sportswear 7001 Men\u0027s Pursuit Polo",
+                         "handle":  "augusta-sportswear-7001",
+                         "vendor":  "Augusta Sportswear",
+                         "product_type":  "Polos",
+                         "tags":  [
+                                      "Blank Apparel",
+                                      "Master",
+                                      "YGroup_7001"
+                                  ]
+                     },
+                     {
+                         "title":  "Augusta Sportswear 6890 Youth Match-Up Basketball Shorts",
+                         "handle":  "augusta-sportswear-6890",
+                         "vendor":  "Augusta Sportswear",
+                         "product_type":  "Shorts",
+                         "tags":  [
+                                      "Blank Apparel",
+                                      "Master",
+                                      "YGroup_6890"
+                                  ]
+                     },
+                     {
+                         "title":  "Augusta Sportswear 3160 Men\u0027s Clear Hooded Rain Jacket",
+                         "handle":  "augusta-sportswear-3160",
+                         "vendor":  "Augusta Sportswear",
+                         "product_type":  "Outerwear",
+                         "tags":  [
+                                      "Blank Apparel",
+                                      "Master",
+                                      "YGroup_3160"
+                                  ]
+                     },
+                     {
+                         "title":  "Augusta Sportswear 3280 Unisex Fleece Lined Hooded Jacket",
+                         "handle":  "augusta-sportswear-3280",
+                         "vendor":  "Augusta Sportswear",
+                         "product_type":  "Outerwear",
+                         "tags":  [
+                                      "Blank Apparel",
+                                      "Master",
+                                      "YGroup_3280"
+                                  ]
+                     },
+                     {
+                         "title":  "Augusta Sportswear 5017 Unisex Vital Polo",
+                         "handle":  "augusta-sportswear-5017",
+                         "vendor":  "Augusta Sportswear",
+                         "product_type":  "Polos",
+                         "tags":  [
+                                      "Blank Apparel",
+                                      "Master",
+                                      "YGroup_5017"
+                                  ]
+                     },
+                     {
+                         "title":  "Augusta Sportswear 710 Unisex 50/50 Ringer T-Shirt",
+                         "handle":  "augusta-sportswear-710",
+                         "vendor":  "Augusta Sportswear",
+                         "product_type":  "T-Shirts",
+                         "tags":  [
+                                      "Blank Apparel",
+                                      "Master",
+                                      "YGroup_710"
+                                  ]
+                     },
+                     {
+                         "title":  "Augusta Sportswear 1426 Youth Octane Shorts",
+                         "handle":  "augusta-sportswear-1426",
+                         "vendor":  "Augusta Sportswear",
+                         "product_type":  "Shorts",
+                         "tags":  [
+                                      "Blank Apparel",
+                                      "Master",
+                                      "YGroup_1426"
+                                  ]
+                     },
+                     {
+                         "title":  "Augusta Sportswear 3100 Men\u0027s Coach\u0027s Jacket",
+                         "handle":  "augusta-sportswear-3100",
+                         "vendor":  "Augusta Sportswear",
+                         "product_type":  "Outerwear",
+                         "tags":  [
+                                      "Blank Apparel",
+                                      "Master",
+                                      "YGroup_3100"
+                                  ]
+                     },
+                     {
+                         "title":  "Augusta Sportswear 6889 Unisex Match-Up Basketball Shorts",
+                         "handle":  "augusta-sportswear-6889",
+                         "vendor":  "Augusta Sportswear",
+                         "product_type":  "Shorts",
+                         "tags":  [
+                                      "Blank Apparel",
+                                      "Master",
+                                      "YGroup_6889"
+                                  ]
+                     },
+                     {
+                         "title":  "Augusta Sportswear 1523 Girls\u0027 Cutter Jersey",
+                         "handle":  "augusta-sportswear-1523",
+                         "vendor":  "Augusta Sportswear",
+                         "product_type":  "T-Shirts",
+                         "tags":  [
+                                      "Blank Apparel",
+                                      "Master",
+                                      "YGroup_1523"
+                                  ]
+                     },
+                     {
+                         "title":  "Augusta Sportswear 7002 Women\u0027s Pursuit Polo",
+                         "handle":  "augusta-sportswear-7002",
+                         "vendor":  "Augusta Sportswear",
+                         "product_type":  "Polos",
+                         "tags":  [
+                                      "Blank Apparel",
+                                      "Master",
+                                      "YGroup_7002"
+                                  ]
+                     }
+                 ]
+}

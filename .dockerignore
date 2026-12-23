@@ -8,6 +8,7 @@ pip.db
 *.bak
 *.xlsx
 data/
+debug/
 .scratch/
 .pytest_cache/
 __pycache__/
