@@ -60,6 +60,13 @@ class ScrapeRun(Base):
     ended_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
+class UiLayout(Base):
+    """Page ka team-default layout (abhi: order page ke columns). page = "order_compare", layout_json = JSON text."""
+    __tablename__ = "ui_layouts"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    page: Mapped[str] = mapped_column(String(50), unique=True)
+    layout_json: Mapped[str] = mapped_column(Text)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now, onupdate=now)
 # competitor_price_history ke columns jaise schema.sql mein: (data_type, is_nullable, varchar length / numeric 'p,s')
 PG_COLUMNS = {
     "id": ("bigint", "NO", None), "competitor_id": ("character varying", "NO", "50"),

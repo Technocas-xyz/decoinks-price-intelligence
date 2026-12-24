@@ -12,6 +12,7 @@ GET /export.csv        -> /prices ka CSV
 GET /, /order          -> static/order_compare.html (order comparison page); GET /dashboard -> static/index.html
 GET /api/catalog, /api/catalog/styles?brand=, /api/catalog/variants?brand=&style=  -> order page ke dropdowns
 POST /api/order-compare -> items x competitors: exact variant + qty tier ka unit price (null = us competitor ke paas nahi)
+GET /api/layout?page=  -> {"layout": {...}} ya {"layout": null}; POST /api/layout {page, layout} -> upsert (team default columns layout)
 
 Login: HTTP Basic (DASHBOARD_USER / DASHBOARD_PASSWORD) har page aur route pe. Dono set na hon to app start nahi hoti,
 sirf ALLOW_NO_AUTH=1 (local dev) pe bina login chalti hai.
@@ -19,6 +20,7 @@ sirf ALLOW_NO_AUTH=1 (local dev) pe bina login chalti hai.
 import base64
 import csv
 import io
+import json
 import logging
 import re
 import secrets
@@ -31,9 +33,10 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, StreamingResponse
 from pydantic import BaseModel, Field
 from sqlalchemy import func, select
+from sqlalchemy.exc import IntegrityError
 
 from app import config
-from app.db import CompetitorPriceHistory as P, ScrapeRun, Session, init_db
+from app.db import CompetitorPriceHistory as P, ScrapeRun, Session, UiLayout, init_db, now
 from app.pipeline import run_competitor
 
 app = FastAPI(title="Competitor Price Intelligence")
@@ -385,6 +388,60 @@ def variant_rows_by_competitor(s, brand, style, color, size, ids):
     for r in s.scalars(q):
         out.setdefault(r.competitor_id, []).append(r)
     return out
+
+
+# ---------- UI layout (order page ke columns: team default) ----------
+LAYOUT_MAX_BYTES = 20 * 1024                        # layout_json isse chhota (< 20 KB), warna 413
+LAYOUT_PAGE_RE = re.compile(r"[a-z_]{1,50}")        # page naam sirf a-z aur _
+
+
+def check_layout_page(name):
+    if not LAYOUT_PAGE_RE.fullmatch(name or ""):
+        raise HTTPException(400, "page name sirf a-z aur _ (max 50 characters)")
+    return name
+
+
+class LayoutBody(BaseModel):
+    page: str
+    layout: dict
+
+
+@app.get("/api/layout")
+def get_layout(page: str):
+    """Team default layout (ya null). Login: wahi Basic auth middleware."""
+    check_layout_page(page)
+    with Session() as s:
+        row = s.scalar(select(UiLayout).where(UiLayout.page == page))
+    if row is None:
+        return {"layout": None}
+    try:
+        return {"layout": json.loads(row.layout_json)}
+    except ValueError:                              # kharab text DB mein: null (page built-in default pe girta hai)
+        return {"layout": None}
+
+
+@app.post("/api/layout")
+def save_layout(body: LayoutBody):
+    """Team default save (upsert, page ke hisaab se ek row). < 20 KB, page naam [a-z_]."""
+    page = check_layout_page(body.page)
+    raw = json.dumps(body.layout, separators=(",", ":"), ensure_ascii=False)
+    if len(raw.encode("utf-8")) >= LAYOUT_MAX_BYTES:
+        raise HTTPException(413, f"layout {LAYOUT_MAX_BYTES // 1024} KB se chhota hona chahiye")
+    with Session() as s:
+        for attempt in (1, 2):                      # do saath POST pe unique error aaye to dusri baar update
+            row = s.scalar(select(UiLayout).where(UiLayout.page == page))
+            if row is None:
+                s.add(UiLayout(page=page, layout_json=raw))
+            else:
+                row.layout_json, row.updated_at = raw, now()
+            try:
+                s.commit()
+                break
+            except IntegrityError:
+                s.rollback()
+                if attempt == 2:
+                    raise
+    return {"ok": True, "page": page}
 
 
 @app.post("/api/order-compare")

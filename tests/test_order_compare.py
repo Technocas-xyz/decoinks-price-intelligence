@@ -189,13 +189,18 @@ def test_ss_list_and_our_cost_are_suppliers(client):
 
 
 def test_order_page_keeps_suppliers_out_of_cheapest_and_margin(client):
-    """Page JS: cheapest / margin sirf supplier:false se; supplier columns Unit + Margin (Amount nahi); label S&S List."""
+    """Page JS: cheapest / margin sirf supplier:false se; ek "S&S" group = Unit | Amount | Margin; S&S List / Our Cost naam nahi."""
     html = (api.STATIC / "order_compare.html").read_text(encoding="utf-8-sig")
     assert "const isRival = c => !c.supplier;" in html
     assert html.count("rivals.map(c => ln.prices[c.id]?.unit_price)") >= 2          # per-line cheapest (table + Excel) sirf rivals se
     assert "fullIds = rivals.filter(" in html                                         # total cheapest sirf rivals se
-    assert '"Our Cost" : "S&S List"' in html
-    assert '<th class="sub-h first-of-seller ours">Unit</th><th class="sub-h ours">Margin</th>' in html   # supplier: Amount nahi
+    assert 'const SS_LABEL = "S&S";' in html and "S&S List" not in html and "Our Cost" not in html
+    assert 'colspan="3" class="seller ours"' in html and "esc(SS_LABEL)" in html     # header sirf "S&S", 3 sub-columns
+    assert ('<th class="sub-h first-of-seller ours">Unit</th><th class="sub-h ours">Amount</th>'
+            '<th class="sub-h ours">Margin</th>') in html
+    assert "const shownComps = comps => comps.filter(c => !c.supplier || c.cost);" in html     # COMP009 (S&S list) kabhi nahi dikhta
+    assert 'class="sellerCb"' in html and "esc(c.supplier ? SS_LABEL : c.name)" in html       # seller checkbox: "S&S" (COMP010)
+    assert "S&amp;S = our supplier price (what S&amp;S charges us). Never marked cheapest." in html
     assert '<td class="na ours">—</td>' in html                                       # competitor price nahi -> margin "—"
 
 def test_our_cost_competitor_is_flagged(client):

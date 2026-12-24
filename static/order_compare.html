@@ -62,7 +62,7 @@
   .sellers .spacer{flex:1}
 
   .cmp-top{display:flex;justify-content:flex-end;margin-bottom:10px;gap:10px}
-  .cmp-scroll{overflow:auto;border:1px solid var(--line);border-radius:8px}
+  .cmp-scroll{overflow:auto;max-height:75vh;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:8px}
   .cmp{font-size:12px}
   .cmp th,.cmp td{padding:5px 4px;border-bottom:1px solid #eef2f8;white-space:nowrap}
   .cmp thead th{background:var(--head);font-size:10.5px;text-transform:uppercase;white-space:normal}
@@ -88,7 +88,34 @@
   .cmp tr.total td.ours{background:var(--navy2)}
   .cmp tr.total td.pos{color:#9be7b0}
   .cmp tr.total td.neg{color:#ffb4b4}
-  .legend{display:flex;align-items:center;gap:8px;margin-top:10px;color:var(--muted);font-size:13px}
+  /* Dynamic columns: header sticky top; frozen columns sticky left (left px JS se), solid background */
+  .cmp thead th{position:sticky;top:0;z-index:3}
+  .cmp thead th.frz{z-index:6}
+  .cmp td.frz{position:sticky;z-index:2;background:#fff}
+  .cmp td.ours.frz{background:#fff8ec}
+  .cmp td.best.frz{background:var(--green)}
+  .cmp tr.subtotal td.frz{background:#e3ecf9}
+  .cmp tr.ship td.frz{background:#f7f9fd}
+  .cmp tr.total td.frz{background:var(--navy2)}
+  .cmp tr.total td.best.frz{background:var(--green)}
+  .cmp .frz-last{box-shadow:inset -2px 0 0 #b9c7df}
+  .col-panel{position:fixed;top:0;right:0;bottom:0;width:360px;max-width:92vw;background:#fff;box-shadow:-4px 0 18px rgba(15,42,95,.25);z-index:50;display:flex;flex-direction:column}
+  .col-panel[hidden]{display:none}
+  .col-head{display:flex;justify-content:space-between;align-items:center;background:var(--navy);color:#fff;padding:10px 16px;font-size:16px}
+  .col-head .icon{color:#fff}
+  .col-hint{padding:8px 16px;font-size:12px;color:var(--muted);border-bottom:1px solid var(--line)}
+  .col-list{flex:1;overflow:auto;padding:6px 10px}
+  .col-row{display:flex;align-items:center;gap:4px;padding:4px 6px;border-bottom:1px solid #eef2f8}
+  .col-row label{flex:1;display:flex;align-items:center;gap:8px;cursor:pointer}
+  .col-row label input{width:16px;height:16px;margin:0}
+  .col-row small{color:var(--muted)}
+  .col-row.frozen{background:#f4f8ff}
+  .col-row .icon:disabled{opacity:.25;cursor:not-allowed}
+  .col-row .pin{opacity:.35}
+  .col-row .pin.on{opacity:1}
+  .col-actions{display:flex;flex-wrap:wrap;gap:8px;padding:10px 12px;border-top:1px solid var(--line)}
+  .col-msg{padding:0 16px 12px;font-size:12.5px;color:#1a7f37;min-height:18px}
+  .col-msg.bad{color:var(--red)}  .legend{display:flex;align-items:center;gap:8px;margin-top:10px;color:var(--muted);font-size:13px}
   .legend span{display:inline-block;width:26px;height:16px;background:var(--green);border-radius:3px}
   .note{color:var(--muted);font-size:12.5px;margin-top:6px}
   .empty{padding:30px;text-align:center;color:var(--muted)}
@@ -149,13 +176,25 @@
     <div class="card-h" onclick="toggleCard('card2')">2. Cost Comparison <span class="chev">▲</span></div>
     <div class="card-b">
       <div id="cmpErr" class="err"></div>
-      <div class="cmp-top"><button class="btn xl" id="xlBtn" onclick="downloadExcel()" disabled>⬇ Download Excel</button></div>
+      <div class="cmp-top"><button class="btn" id="colBtn" onclick="openColPanel()">⚙ Columns</button><button class="btn xl" id="xlBtn" onclick="downloadExcel()" disabled>⬇ Download Excel</button></div>
       <div id="cmpArea"><div class="empty">Add items, select sellers and click <b>Generate Comparison</b>.</div></div>
-      <div class="legend"><span></span> = Lowest competitor-site unit price per item (S&amp;S List and Our Cost = supplier, shown separately with margin) &nbsp;·&nbsp; “—” = not sold / no price for that exact style, color &amp; size</div>
+      <div class="legend"><span></span> = Lowest competitor-site unit price per item (S&amp;S = supplier, shown separately with margin) &nbsp;·&nbsp; “—” = not sold / no price for that exact style, color &amp; size</div>
       <div class="note">Unit price = that seller's bulk tier for the line's quantity (latest scrape). Shipping is entered manually.</div>
     </div>
   </section>
 </div>
+
+<aside class="col-panel" id="colPanel" hidden aria-label="Columns">
+  <div class="col-head"><b>Columns</b><button class="icon" onclick="closeColPanel()" title="Close">✕</button></div>
+  <div class="col-hint">☑ show / hide &nbsp;·&nbsp; ↑ ↓ order &nbsp;·&nbsp; 📌 freeze (left pe sticky, hamesha pehle). S&amp;S = Unit + Amount + Margin, seller = Unit + Amount: ek saath move / hide hote hain.</div>
+  <div class="col-list" id="colList"></div>
+  <div class="col-actions">
+    <button class="btn" onclick="saveMyLayout()">Save for me</button>
+    <button class="btn" onclick="saveTeamLayout()">Save as team default</button>
+    <button class="btn" onclick="resetLayout()">Reset</button>
+  </div>
+  <div class="col-msg" id="colMsg"></div>
+</aside>
 
 <script>
 /* ================= CONFIG ================= */
@@ -174,13 +213,15 @@ const styleCache = {}, variantCache = {};
 const $ = id => document.getElementById(id);
 const money = v => "$" + Number(v).toLocaleString("en-US", {minimumFractionDigits:2, maximumFractionDigits:2});
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const SS_LABEL = "S&S";                                                  // ek supplier group (COMP010: jo price S&S hum se leta hai)
+const shownComps = comps => comps.filter(c => !c.supplier || c.cost);    // COMP009 (S&S list price) page pe kabhi nahi
 
 async function getJSON(path, opts) {
   const r = await fetch(API + path, opts);
   if (!r.ok) throw new Error(`${r.status} ${r.statusText} — ${path}`);
   return r.json();
 }
-function toggleCard(id){ $(id).classList.toggle("closed"); }
+function toggleCard(id){ $(id).classList.toggle("closed"); setTimeout(applySticky, 0); }   // band card mein widths 0 hoti hain: kholne pe dobara naapo
 function setStatus(ok, msg){ const s=$("status"); s.textContent=msg; s.className="status "+(ok?"ok":"bad"); }
 
 function newEnquiryNo(){
@@ -218,8 +259,8 @@ async function variantsFor(brand, style){
 
 /* ================= SELLERS ================= */
 function renderSellers(){
-  $("sellerChips").innerHTML = competitors.map(c =>
-    `<label class="chip"><input type="checkbox" class="sellerCb" value="${esc(c.id)}" checked> ${esc(c.name)}</label>`
+  $("sellerChips").innerHTML = shownComps(competitors).map(c =>      // S&S ka ek checkbox (COMP010); COMP009 ka nahi
+    `<label class="chip"><input type="checkbox" class="sellerCb" value="${esc(c.id)}" checked> ${esc(c.supplier ? SS_LABEL : c.name)}</label>`
   ).join("") || `<span class="note">No sellers loaded.</span>`;
 }
 const selectedSellers = () => [...document.querySelectorAll(".sellerCb:checked")].map(cb => cb.value);
@@ -335,11 +376,9 @@ async function generate(){
 /* ================= RENDER COMPARISON ================= */
 const shipping = {};   // competitor id -> number (manual)
 
-// Supplier (S&S List COMP009, Our Cost COMP010) competitor nahi: green "cheapest" aur "Margin vs cheapest" sirf
-// competitor sites (supplier:false) se. Supplier columns: Unit + Margin (Amount column nahi, table chaude na ho).
+// S&S (COMP010) supplier hai, competitor nahi: green "cheapest" aur "Margin vs cheapest" sirf competitor sites
+// (supplier:false) se. S&S group = Unit | Amount | Margin. COMP009 page pe nahi dikhta (shownComps).
 const isRival = c => !c.supplier;
-const supLabel = c => c.cost ? "Our Cost" : "S&S List";
-const supOrder = (a, b) => (a.cost ? 1 : 0) - (b.cost ? 1 : 0);   // S&S List pehle, Our Cost uske baad
 
 // Margin = cheapest competitor - supplier price (rival None / price None -> null). pct = margin / cheapest competitor
 function margin(rival, price){
@@ -353,7 +392,7 @@ const marginTd = m => m
 
 function computeTotals(){
   const {res, items: its} = lastResult;
-  const comps = res.competitors;
+  const comps = shownComps(res.competitors);
   const sub = {}, complete = {}, priced = {};
   comps.forEach(c => { sub[c.id] = 0; complete[c.id] = true; priced[c.id] = 0; });
   res.lines.forEach((ln, i) => comps.forEach(c => {
@@ -365,121 +404,325 @@ function computeTotals(){
   return {sub, complete, total, priced};
 }
 
+const shipInput = c => `<input type="number" min="0" step="0.01" placeholder="0.00" value="${shipping[c.id] ?? ""}"
+  onchange="shipping['${c.id}']=this.value===''?undefined:+this.value; renderComparison()">`;
+
+/* ================= COLUMN LAYOUT (show / hide / move / freeze) ================= */
+// Column = ek group: base column = 1 cell, competitor = Unit + Amount, S&S = Unit + Amount + Margin (group kabhi split nahi hota).
+const LAYOUT_KEY = "orderCompareLayout_v1";
+const LAYOUT_PAGE = "order_compare";
+const BASE_COLS = [["num", "#"], ["category", "Cat."], ["brand", "Brand"], ["style", "Style No."], ["color", "Color"], ["size", "Size"], ["qty", "Qty"]];
+const XL_BASE = {num: "#", category: "Category", brand: "Brand", style: "Style No.", color: "Color", size: "Size", qty: "Qty"};
+const BUILTIN_IDS = [...BASE_COLS.map(c => c[0]), "ss"];   // base, S&S, phir competitors (comp_<id>: layout mein na hon to end mein visible)
+let layout = null;          // {version:1, columns:[{id, visible, frozen}]}; array order = display order
+let cmpMeta = null;         // {rows:[[{col, sub, cols?}]], frozen:[def]}: har rendered cell kis column ka (sticky left ke liye)
+
+const builtinLayout = () => ({version: 1, columns: BUILTIN_IDS.map(id => ({id, visible: true, frozen: false}))});
+const currentLayout = () => layout || builtinLayout();
+
+function columnDefs(comps){
+  const defs = BASE_COLS.map(([id, label]) => ({id, label, kind: "base", n: 1}));
+  comps.filter(c => c.supplier && c.cost).forEach(c => defs.push({id: "ss", label: SS_LABEL, kind: "sup", n: 3, comp: c}));   // COMP010 hi
+  comps.filter(isRival).forEach(c => defs.push({id: "comp_" + c.id, label: c.name, kind: "rival", n: 2, comp: c}));
+  return defs;
+}
+
+/* LAYOUT-LOGIC-START (pure functions, koi DOM nahi: tests node mein isi block ko chalate hain) */
+// Purane saved layouts: "our_cost" -> "ss" (visible / frozen / position wahi), "ss_list" (COMP009) ignore, duplicate id ek hi baar.
+// Kharab entries (null, id string nahi) chhod di jaati hain: crash nahi.
+function migrateColumns(cols){
+  const out = [], seen = new Set();
+  for (const c of (Array.isArray(cols) ? cols : [])) {
+    if (!c || typeof c.id !== "string") continue;
+    const id = c.id === "our_cost" ? "ss" : c.id;
+    if (id === "ss_list" || seen.has(id)) continue;
+    seen.add(id);
+    out.push({id, visible: c.visible !== false, frozen: !!c.frozen});
+  }
+  return out;
+}
+
+// Layout ko poora karo: migrate, naye (layout mein na wale) columns end mein visible, frozen sabse pehle (stable).
+// Layout ke wo ids jo abhi table mein nahi (alag sellers) save mein bache rehte hain.
+function completeLayout(lay, defs){
+  const cols = migrateColumns(lay && lay.columns), seen = new Set(cols.map(c => c.id));
+  for (const d of defs) if (!seen.has(d.id)) cols.push({id: d.id, visible: true, frozen: false});
+  return {version: 1, columns: [...cols.filter(c => c.frozen), ...cols.filter(c => !c.frozen)]};
+}
+/* LAYOUT-LOGIC-END */
+
+// Display order: frozen pehle, phir baaki; hidden aur unknown ids nikal ke. [{def, frozen}]
+function displayCols(defs){
+  const byId = Object.fromEntries(defs.map(d => [d.id, d]));
+  return completeLayout(currentLayout(), defs).columns.filter(c => c.visible && byId[c.id]).map(c => ({def: byId[c.id], frozen: c.frozen}));
+}
+
+/* ---- cells (ek item = ek ya do <td>/<th> + unka meta) ---- */
+const G = (col, h, subs) => ({h, ms: subs.map(s => ({col, sub: s}))});
+
+function lineCell(def, ln, i, it, avail, min){
+  if (def.kind === "base") {
+    const cells = {num: `<td class="c">${i+1}</td>`, category: `<td class="wrap-ok">${esc(it.category)}</td>`,
+                   brand: `<td class="wrap-ok">${esc(it.brand)}</td>`, style: `<td>${esc(it.style)}</td>`,
+                   color: `<td>${esc(it.color)}</td>`, size: `<td class="c">${esc(it.size)}</td>`, qty: `<td class="c">${it.qty}</td>`};
+    return G(def.id, cells[def.id], [0]);
+  }
+  const p = ln.prices[def.comp.id];
+  if (def.kind === "rival") {
+    if (!p || p.unit_price == null) return G(def.id, `<td class="na first-of-seller">—</td><td class="na">—</td>`, [0, 1]);
+    const best = avail.length > 1 && p.unit_price === min ? " best" : "";
+    const tier = p.tier_qty > 1 ? `<span class="tier">${p.tier_qty}+ tier</span>` : "";
+    return G(def.id, `<td class="r first-of-seller${best}" title="Scraped ${esc(p.scraped_at||"")}">${money(p.unit_price)}${tier}</td>
+            <td class="r">${money(p.unit_price * it.qty)}</td>`, [0, 1]);
+  }
+  // S&S: Unit | Amount | Margin (margin = cheapest competitor unit - S&S unit; competitor price na ho to "—")
+  if (!p || p.unit_price == null) return G(def.id, `<td class="na first-of-seller ours">—</td><td class="na ours">—</td><td class="na ours">—</td>`, [0, 1, 2]);
+  const tier = p.tier_qty > 1 ? `<span class="tier">${p.tier_qty}+ tier</span>` : "";
+  return G(def.id, `<td class="r first-of-seller ours" title="Scraped ${esc(p.scraped_at||"")}">${money(p.unit_price)}${tier}</td>
+            <td class="r ours">${money(p.unit_price * it.qty)}</td>${marginTd(margin(min, p.unit_price))}`, [0, 1, 2]);
+}
+
 function renderComparison(){
   const {res, items: its} = lastResult;
-  const comps = res.competitors;
-  const rivals = comps.filter(isRival), sups = comps.filter(c => c.supplier).sort(supOrder);
+  const comps = shownComps(res.competitors);
+  const rivals = comps.filter(isRival), sups = comps.filter(c => c.supplier);
+  const defs = columnDefs(comps), cols = displayCols(defs);
   const {sub, complete, total, priced} = computeTotals();
   const amt = (c, v) => priced[c.id] ? money(v) + (complete[c.id] ? "" : "*") : "—";
   const qtySum = its.reduce((s,it)=>s+it.qty,0);
 
-  // cheapest (complete) competitor: sirf rivals
+  // cheapest (complete) competitor: sirf rivals (hidden columns bhi ginte hain: totals / margin display se nahi badalte)
   const fullIds = rivals.filter(c => complete[c.id]).map(c => c.id);
   const bestTotal = fullIds.length ? Math.min(...fullIds.map(id => total[id])) : null;
   const bestSub = fullIds.length ? Math.min(...fullIds.map(id => sub[id])) : null;
 
-  let h = `<div class="cmp-scroll"><table class="cmp"><thead>
-    <tr><th rowspan="2">#</th><th rowspan="2">Cat.</th><th rowspan="2">Brand</th><th rowspan="2">Style No.</th>
-        <th rowspan="2">Color</th><th rowspan="2">Size</th><th rowspan="2">Qty</th>
-        ${rivals.map(c=>`<th colspan="2" class="seller">${esc(c.name.toUpperCase())}</th>`).join("")}
-        ${sups.map(c=>`<th colspan="2" class="seller ours">${esc(supLabel(c).toUpperCase())}</th>`).join("")}</tr>
-    <tr>${rivals.map(()=>`<th class="sub-h first-of-seller">Unit Price</th><th class="sub-h">Amount</th>`).join("")}
-        ${sups.map(()=>`<th class="sub-h first-of-seller ours">Unit</th><th class="sub-h ours">Margin</th>`).join("")}</tr>
-  </thead><tbody>`;
+  if (!cols.length) {
+    cmpMeta = null;
+    $("cmpArea").innerHTML = `<div class="empty">Saare columns hidden hain. <b>Columns</b> button se kuch dikhao.</div>`;
+    return;
+  }
+  const meta = [];                                       // table.rows ke order mein (thead, phir tbody)
+  const tr = (cls, cells) => { meta.push(cells.flatMap(c => c.ms)); return `<tr${cls ? ` class="${cls}"` : ""}>${cells.map(c => c.h).join("")}</tr>`; };
 
+  const head1 = tr("", cols.map(({def}) => def.kind === "base" ? G(def.id, `<th rowspan="2">${esc(def.label)}</th>`, ["h"])
+    : def.kind === "rival" ? G(def.id, `<th colspan="2" class="seller">${esc(def.comp.name.toUpperCase())}</th>`, ["h"])
+    : G(def.id, `<th colspan="3" class="seller ours">${esc(SS_LABEL)}</th>`, ["h"])));
+  const head2 = tr("", cols.filter(({def}) => def.kind !== "base").map(({def}) => def.kind === "rival"
+    ? G(def.id, `<th class="sub-h first-of-seller">Unit Price</th><th class="sub-h">Amount</th>`, [0, 1])
+    : G(def.id, `<th class="sub-h first-of-seller ours">Unit</th><th class="sub-h ours">Amount</th><th class="sub-h ours">Margin</th>`, [0, 1, 2])));
+
+  let body = "";
   res.lines.forEach((ln, i) => {
     const it = its[i];
     const avail = rivals.map(c => ln.prices[c.id]?.unit_price).filter(v => v != null);
     const min = avail.length ? Math.min(...avail) : null;
-    h += `<tr><td class="c">${i+1}</td><td class="wrap-ok">${esc(it.category)}</td><td class="wrap-ok">${esc(it.brand)}</td><td>${esc(it.style)}</td>
-          <td>${esc(it.color)}</td><td class="c">${esc(it.size)}</td><td class="c">${it.qty}</td>`;
-    rivals.forEach(c => {
-      const p = ln.prices[c.id];
-      if (!p || p.unit_price == null) { h += `<td class="na first-of-seller">—</td><td class="na">—</td>`; return; }
-      const best = avail.length > 1 && p.unit_price === min ? " best" : "";
-      const tier = p.tier_qty > 1 ? `<span class="tier">${p.tier_qty}+ tier</span>` : "";
-      h += `<td class="r first-of-seller${best}" title="Scraped ${esc(p.scraped_at||"")}">${money(p.unit_price)}${tier}</td>
-            <td class="r">${money(p.unit_price * it.qty)}</td>`;
-    });
-    sups.forEach(c => {
-      const p = ln.prices[c.id];
-      if (!p || p.unit_price == null) { h += `<td class="na first-of-seller ours">—</td><td class="na ours">—</td>`; return; }
-      const tier = p.tier_qty > 1 ? `<span class="tier">${p.tier_qty}+ tier</span>` : "";
-      h += `<td class="r first-of-seller ours" title="Scraped ${esc(p.scraped_at||"")}">${money(p.unit_price)}${tier}</td>${marginTd(margin(min, p.unit_price))}`;
-    });
-    h += `</tr>`;
+    body += tr("", cols.map(({def}) => lineCell(def, ln, i, it, avail, min)));
   });
 
-  // Sub total / Total: supplier ke "Unit" column mein amount, "Margin" mein cheapest COMPLETE competitor se margin
-  const supRow = (value, bestRival) => sups.map(c =>
-    `<td class="r first-of-seller ours">${amt(c, value[c.id])}</td>${marginTd(complete[c.id] && priced[c.id] ? margin(bestRival, value[c.id]) : null)}`).join("");
-  h += `<tr class="subtotal"><td colspan="6">Sub Total (Order Cost)</td><td class="c">${qtySum}</td>
-        ${rivals.map(c=>`<td class="first-of-seller"></td><td class="r">${amt(c, sub[c.id])}</td>`).join("")}
-        ${supRow(sub, bestSub)}</tr>`;
-  h += `<tr class="ship"><td colspan="7">Shipping Cost (To Zip: ${esc($("zip").value || "—")})</td>
-        ${rivals.map(c=>`<td class="first-of-seller"></td><td>${shipInput(c)}</td>`).join("")}
-        ${sups.map(c=>`<td class="first-of-seller ours">${shipInput(c)}</td><td class="ours"></td>`).join("")}</tr>`;
-  h += `<tr class="total"><td colspan="7">Total Landed Cost</td>
-        ${rivals.map(c=>{
-          const best = complete[c.id] && total[c.id] === bestTotal && fullIds.length > 1 ? " best" : "";
-          return `<td class="first-of-seller${best}"></td><td class="r${best}">${amt(c, total[c.id])}</td>`;
-        }).join("")}
-        ${supRow(total, bestTotal)}</tr>`;
-  h += `</tbody></table></div>`;
+  // Footer rows. Label = pehla base-column run (colspan); frozen / unfrozen ka run alag (sticky sahi rahe).
+  // Sub total ki Qty alag cell (qty sum); ship / total mein label Qty tak phailta hai.
+  // S&S: Unit khaali, Amount = total, Margin = cheapest COMPLETE competitor total - S&S total (complete + priced ho tabhi)
+  const supRow = (value, bestRival, c) => `<td class="first-of-seller ours"></td><td class="r ours">${amt(c, value[c.id])}</td>${marginTd(complete[c.id] && priced[c.id] ? margin(bestRival, value[c.id]) : null)}`;
+  function footRow(cls, kind, label, cellFor){
+    const inRun = d => d.kind === "base" && !(kind === "sub" && d.id === "qty");
+    const cells = []; let labelDone = false, i = 0;
+    while (i < cols.length) {
+      const {def, frozen} = cols[i];
+      if (inRun(def)) {
+        let j = i;
+        while (j + 1 < cols.length && inRun(cols[j + 1].def) && cols[j + 1].frozen === frozen) j++;
+        const ids = cols.slice(i, j + 1).map(c => c.def.id);
+        cells.push({h: `<td colspan="${ids.length}">${labelDone ? "" : label}</td>`, ms: [{col: ids[0], sub: 0, cols: ids}]});
+        labelDone = true; i = j + 1;
+      } else { cells.push(cellFor(def)); i++; }
+    }
+    return tr(cls, cells);
+  }
+  const subRow = footRow("subtotal", "sub", "Sub Total (Order Cost)", def => def.kind === "base" ? G(def.id, `<td class="c">${qtySum}</td>`, [0])
+    : def.kind === "rival" ? G(def.id, `<td class="first-of-seller"></td><td class="r">${amt(def.comp, sub[def.comp.id])}</td>`, [0, 1])
+    : G(def.id, supRow(sub, bestSub, def.comp), [0, 1, 2]));
+  const shipRow = footRow("ship", "plain", `Shipping Cost (To Zip: ${esc($("zip").value || "—")})`, def => def.kind === "rival"
+    ? G(def.id, `<td class="first-of-seller"></td><td>${shipInput(def.comp)}</td>`, [0, 1])
+    : G(def.id, `<td class="first-of-seller ours"></td><td class="ours">${shipInput(def.comp)}</td><td class="ours"></td>`, [0, 1, 2]));
+  const totRow = footRow("total", "plain", "Total Landed Cost", def => {
+    if (def.kind === "sup") return G(def.id, supRow(total, bestTotal, def.comp), [0, 1, 2]);
+    const c = def.comp, best = complete[c.id] && total[c.id] === bestTotal && fullIds.length > 1 ? " best" : "";
+    return G(def.id, `<td class="first-of-seller${best}"></td><td class="r${best}">${amt(c, total[c.id])}</td>`, [0, 1]);
+  });
+
+  let h = `<div class="cmp-scroll"><table class="cmp"><thead>${head1}${head2}</thead><tbody>${body}${subRow}${shipRow}${totRow}</tbody></table></div>`;
   if (comps.some(c => !complete[c.id]))
     h += `<div class="note">* Incomplete: this seller has no price for one or more lines, so its total is not comparable and is never marked cheapest.</div>`;
   if (sups.length)
-    h += `<div class="note">S&amp;S List and Our Cost are our supplier, not competitors: never marked cheapest. Margin = cheapest competitor site price − supplier price (below it: % of the competitor price). Negative = a competitor sells below that price. "—" = no competitor price.</div>`;
+    h += `<div class="note">S&amp;S = our supplier price (what S&amp;S charges us). Never marked cheapest. Margin = cheapest competitor price − S&amp;S price (below: % of competitor price). Negative = a competitor sells below our cost.</div>`;
   $("cmpArea").innerHTML = h;
+  cmpMeta = {rows: meta, frozen: cols.filter(c => c.frozen).map(c => c.def)};
+  applySticky();
 }
 
-const shipInput = c => `<input type="number" min="0" step="0.01" placeholder="0.00" value="${shipping[c.id] ?? ""}"
-  onchange="shipping['${c.id}']=this.value===''?undefined:+this.value; renderComparison()">`;
+// Frozen columns left pe sticky (left px = pehle ke frozen cells ki chaudai), header sticky top.
+// Narrow screen: frozen ki total chaudai table-area ke 70% se zyada ho to sirf pehle wale sticky (warna scroll hi nahi hota).
+function applySticky(){
+  const wrap = document.querySelector("#cmpArea .cmp-scroll"), table = wrap && wrap.querySelector("table.cmp");
+  if (!table || !cmpMeta) return;
+  const rows = table.rows, nHead = 2, ref = rows[nHead], refMeta = cmpMeta.rows[nHead];
+  const h1 = rows[0].getBoundingClientRect().height;
+  [...rows[1].cells].forEach(th => { th.style.top = h1 + "px"; });          // header row 2 = row 1 ke neeche
+  const limit = wrap.clientWidth * 0.7, x = {}, sticky = new Set();
+  let used = 0, last = null;
+  for (const def of cmpMeta.frozen) {
+    const cells = [...ref.cells].map((td, k) => [td.getBoundingClientRect().width, refMeta[k]]).filter(([, m]) => m.col === def.id);
+    const w = cells.reduce((s, [cw]) => s + cw, 0);
+    if (used + w > limit) break;
+    let cx = used;
+    cells.forEach(([cw, m]) => { x[def.id + "|" + m.sub] = cx; cx += cw; });
+    sticky.add(def.id); last = def; used += w;
+  }
+  [...rows].forEach((row, r) => [...row.cells].forEach((cell, k) => {
+    const m = cmpMeta.rows[r][k];
+    cell.classList.remove("frz", "frz-last"); cell.style.left = "";
+    if (!m) return;
+    const ids = m.cols || [m.col];
+    if (!ids.every(id => sticky.has(id))) return;
+    cell.classList.add("frz");
+    cell.style.left = x[m.col + "|" + (m.sub === "h" ? 0 : m.sub)] + "px";
+    if (last && ids.includes(last.id) && (m.sub === "h" || m.cols || m.sub === last.n - 1)) cell.classList.add("frz-last");
+  }));
+}
+let _stickyTimer = null;
+window.addEventListener("resize", () => { clearTimeout(_stickyTimer); _stickyTimer = setTimeout(applySticky, 150); });
+
+/* ---- layout save / load: localStorage -> team default (GET /api/layout) -> built-in ---- */
+const validLayout = l => !!l && l.version === 1 && Array.isArray(l.columns) && l.columns.every(c => c && typeof c.id === "string");
+const cleanLayout = l => ({version: 1, columns: migrateColumns(l.columns)});     // purane saved layouts migrate (migrateColumns)
+function loadLocalLayout(){
+  try { const l = JSON.parse(localStorage.getItem(LAYOUT_KEY)); return validLayout(l) ? cleanLayout(l) : null; } catch(e) { return null; }
+}
+async function loadTeamLayout(){
+  try { const d = await getJSON("/api/layout?page=" + LAYOUT_PAGE); return validLayout(d.layout) ? cleanLayout(d.layout) : null; } catch(e) { return null; }
+}
+async function initLayout(){
+  layout = loadLocalLayout() || await loadTeamLayout() || builtinLayout();
+  if (lastResult) renderComparison();
+  if (!$("colPanel").hidden) renderColPanel();
+}
+function layoutForSave(){
+  return cleanLayout(completeLayout(currentLayout(), columnDefs(panelComps())));
+}
+function colMsg(msg, bad){ const e = $("colMsg"); e.textContent = msg; e.className = "col-msg" + (bad ? " bad" : ""); }
+function saveMyLayout(){
+  try { localStorage.setItem(LAYOUT_KEY, JSON.stringify(layoutForSave())); colMsg("Saved for you (this browser)."); }
+  catch(e) { colMsg("Browser ne save nahi karne diya: " + e.message, true); }
+}
+async function saveTeamLayout(){
+  try {
+    await getJSON("/api/layout", {method: "POST", headers: {"Content-Type": "application/json"},
+                                  body: JSON.stringify({page: LAYOUT_PAGE, layout: layoutForSave()})});
+    colMsg("Saved as team default.");
+  } catch(e) { colMsg("Team default save fail: " + e.message, true); }
+}
+async function resetLayout(){            // team default; wo na ho to built-in. Apna saved layout hata deta hai.
+  try { localStorage.removeItem(LAYOUT_KEY); } catch(e) {}
+  const team = await loadTeamLayout();
+  layout = team || builtinLayout();
+  colMsg(team ? "Reset to team default." : "Reset to built-in default.");
+  refreshAfterLayout();
+}
+
+/* ---- Columns panel ---- */
+function panelComps(){
+  if (lastResult) return shownComps(lastResult.res.competitors);
+  const all = shownComps(competitors), sel = selectedSellers(), pick = all.filter(c => sel.includes(c.id));
+  return pick.length ? pick : all;
+}
+function refreshAfterLayout(){ renderColPanel(); if (lastResult) renderComparison(); }
+function openColPanel(){ $("colPanel").hidden = false; colMsg(""); renderColPanel(); }
+function closeColPanel(){ $("colPanel").hidden = true; }
+
+function renderColPanel(){
+  const defs = columnDefs(panelComps()), byId = Object.fromEntries(defs.map(d => [d.id, d]));
+  const cols = completeLayout(currentLayout(), defs).columns.filter(c => byId[c.id]);
+  $("colList").innerHTML = cols.map((c, i) => {
+    const d = byId[c.id];
+    const up = i > 0 && cols[i - 1].frozen === c.frozen, down = i < cols.length - 1 && cols[i + 1].frozen === c.frozen;
+    return `<div class="col-row${c.frozen ? " frozen" : ""}">
+      <label><input type="checkbox" data-vis="${c.id}" ${c.visible ? "checked" : ""}> ${esc(d.label)}${d.kind === "sup" ? " <small>(Unit + Amount + Margin)</small>" : d.kind === "rival" ? " <small>(Unit + Amount)</small>" : ""}</label>
+      <button class="icon" data-act="up" data-id="${c.id}" title="Move up" ${up ? "" : "disabled"}>↑</button>
+      <button class="icon" data-act="down" data-id="${c.id}" title="Move down" ${down ? "" : "disabled"}>↓</button>
+      <button class="icon pin${c.frozen ? " on" : ""}" data-act="freeze" data-id="${c.id}" title="Freeze (left pe sticky)">📌</button>
+    </div>`;
+  }).join("");
+}
+function mutateLayout(fn){
+  const defs = columnDefs(panelComps());
+  layout = completeLayout(currentLayout(), defs);
+  fn(layout.columns, new Set(defs.map(d => d.id)));
+  layout = completeLayout(layout, defs);                  // freeze badla to frozen block mein chala jata hai
+  refreshAfterLayout();
+}
+$("colList").addEventListener("click", e => {
+  const b = e.target.closest("button[data-act]");
+  if (!b) return;
+  const id = b.dataset.id, act = b.dataset.act;
+  mutateLayout((cols, known) => {
+    const idx = cols.map((c, i) => i).filter(i => known.has(cols[i].id));     // sirf abhi ke known columns
+    const pos = idx.findIndex(i => cols[i].id === id);
+    if (pos < 0) return;
+    if (act === "freeze") { cols[idx[pos]].frozen = !cols[idx[pos]].frozen; return; }
+    const j = pos + (act === "up" ? -1 : 1);
+    if (j < 0 || j >= idx.length || cols[idx[j]].frozen !== cols[idx[pos]].frozen) return;   // frozen block ke bahar nahi
+    [cols[idx[pos]], cols[idx[j]]] = [cols[idx[j]], cols[idx[pos]]];
+  });
+});
+$("colList").addEventListener("change", e => {
+  const cb = e.target.closest("input[data-vis]");
+  if (cb) mutateLayout(cols => { const c = cols.find(x => x.id === cb.dataset.vis); if (c) c.visible = cb.checked; });
+});
 
 /* ================= EXCEL EXPORT ================= */
+// Sirf visible columns, wahi order (frozen pehle); hidden columns export nahi hote.
 function downloadExcel(){
   if (!lastResult) return;
   if (typeof XLSX === "undefined") { alert("Excel library load nahi hui (internet check karo)."); return; }
   const {res, items: its} = lastResult;
-  const comps = res.competitors;
-  const rivals = comps.filter(isRival), sups = comps.filter(c => c.supplier).sort(supOrder);
+  const comps = shownComps(res.competitors);
+  const rivals = comps.filter(isRival);
+  const cols = displayCols(columnDefs(comps));
+  if (!cols.length) { alert("Saare columns hidden hain: Columns button se kuch dikhao."); return; }
   const {sub, complete, total} = computeTotals();
   const fullIds = rivals.filter(c => complete[c.id]).map(c => c.id);
   const bestSub = fullIds.length ? Math.min(...fullIds.map(id => sub[id])) : null;
   const bestTotal = fullIds.length ? Math.min(...fullIds.map(id => total[id])) : null;
   const cells = m => m ? [+m.d.toFixed(2), +m.pct.toFixed(1)] : ["—", "—"];   // margin $ , margin %
-  const head = ["#","Category","Brand","Style No.","Color","Size","Qty"];
-  rivals.forEach(c => head.push(`${c.name} Unit Price`, `${c.name} Amount`));
-  sups.forEach(c => head.push(`${supLabel(c)} Unit Price`, `${supLabel(c)} Amount`, "Margin vs cheapest competitor ($/unit)", "Margin vs cheapest competitor (%)"));
+  const head = cols.flatMap(({def}) => def.kind === "base" ? [XL_BASE[def.id]]
+    : def.kind === "rival" ? [`${def.comp.name} Unit Price`, `${def.comp.name} Amount`]
+    : [`${SS_LABEL} Unit`, `${SS_LABEL} Amount`, `${SS_LABEL} Margin vs cheapest competitor ($/unit)`, `${SS_LABEL} Margin vs cheapest competitor (%)`]);
   const aoa = [
     ["DECOINKS Market Intelligence — Order Cost Comparison"],
     ["Enquiry No.", $("enqNo").value, "Date", $("enqDate").value, "Buyer", $("buyer").value, "Zip", $("zip").value, "Currency", $("currency").value],
     [], head
   ];
   res.lines.forEach((ln,i) => {
-    const it = its[i], r = [i+1, it.category, it.brand, it.style, it.color, it.size, it.qty];
+    const it = its[i];
     const avail = rivals.map(c => ln.prices[c.id]?.unit_price).filter(v => v != null);
     const min = avail.length ? Math.min(...avail) : null;
-    rivals.forEach(c => { const p = ln.prices[c.id]; r.push(p?.unit_price ?? "N/A", p?.unit_price != null ? +(p.unit_price*it.qty).toFixed(2) : "N/A"); });
-    sups.forEach(c => {
-      const p = ln.prices[c.id];
-      r.push(p?.unit_price ?? "N/A", p?.unit_price != null ? +(p.unit_price*it.qty).toFixed(2) : "N/A", ...cells(p?.unit_price != null ? margin(min, p.unit_price) : null));
-    });
-    aoa.push(r);
+    const base = {num: i+1, category: it.category, brand: it.brand, style: it.style, color: it.color, size: it.size, qty: it.qty};
+    aoa.push(cols.flatMap(({def}) => {
+      if (def.kind === "base") return [base[def.id]];
+      const p = ln.prices[def.comp.id], unit = p?.unit_price ?? "N/A", amount = p?.unit_price != null ? +(p.unit_price*it.qty).toFixed(2) : "N/A";
+      return def.kind === "rival" ? [unit, amount] : [unit, amount, ...cells(p?.unit_price != null ? margin(min, p.unit_price) : null)];
+    }));
   });
-  const row = (label, f, g) => {
-    const r = [label,"","","","","",""];
-    rivals.forEach(c => r.push("", f(c)));
-    sups.forEach(c => r.push("", f(c), ...g(c)));
-    return r;
-  };
+  const labelId = (cols.find(({def}) => def.kind === "base" && def.id !== "qty") || {def: {}}).def.id;   // footer label: pehla base column (Qty nahi)
+  const row = (label, f, g) => aoa.push(cols.flatMap(({def}) => def.kind === "base" ? [def.id === labelId ? label : ""]
+    : def.kind === "rival" ? ["", f(def.comp)] : ["", f(def.comp), ...g(def.comp)]));
   const mg = (c, rivalVal, ownVal) => cells(complete[c.id] ? margin(rivalVal, ownVal) : null);
   const none = () => ["", ""];
-  aoa.push(row("Sub Total (Order Cost)", c => +sub[c.id].toFixed(2) + (complete[c.id] ? "" : " (incomplete)"), c => mg(c, bestSub, sub[c.id])));
-  aoa.push(row("Shipping Cost", c => +shipping[c.id] || 0, none));
-  aoa.push(row("Total Landed Cost", c => +total[c.id].toFixed(2) + (complete[c.id] ? "" : " (incomplete)"), c => mg(c, bestTotal, total[c.id])));
+  row("Sub Total (Order Cost)", c => +sub[c.id].toFixed(2) + (complete[c.id] ? "" : " (incomplete)"), c => mg(c, bestSub, sub[c.id]));
+  row("Shipping Cost", c => +shipping[c.id] || 0, none);
+  row("Total Landed Cost", c => +total[c.id].toFixed(2) + (complete[c.id] ? "" : " (incomplete)"), c => mg(c, bestTotal, total[c.id]));
   const ws = XLSX.utils.aoa_to_sheet(aoa);
-  ws["!cols"] = head.map((h,i)=>({wch: i<7 ? 12 : 18}));
+  ws["!cols"] = cols.flatMap(({def}) => def.kind === "base" ? [{wch: 12}] : def.kind === "rival" ? [{wch: 18}, {wch: 18}] : [{wch: 18}, {wch: 18}, {wch: 18}, {wch: 18}]);
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, "Cost Comparison");
   XLSX.writeFile(wb, `${$("enqNo").value || "Order"}_Comparison.xlsx`);
@@ -488,7 +731,7 @@ function downloadExcel(){
 /* ================= RESET / INIT ================= */
 function resetAll(){
   if (!confirm("Saare items aur comparison clear kar dein?")) return;
-  items = []; lastResult = null; for (const k in shipping) delete shipping[k];
+  items = []; lastResult = null; cmpMeta = null; for (const k in shipping) delete shipping[k];
   $("buyer").value = ""; $("zip").value = "";
   $("cmpArea").innerHTML = `<div class="empty">Add items, select sellers and click <b>Generate Comparison</b>.</div>`;
   $("xlBtn").disabled = true; showErr("");
@@ -500,6 +743,7 @@ $("enqNo").value = newEnquiryNo();
 $("enqDate").value = new Date().toISOString().slice(0,10);
 addItem();
 loadCatalog();
+initLayout();                                  // layout: localStorage -> team default -> built-in
 </script>
 </body>
 </html>
