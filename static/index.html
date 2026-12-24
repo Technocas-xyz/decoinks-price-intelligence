@@ -12,11 +12,17 @@ header{display:flex;align-items:center;justify-content:space-between;margin-bott
 .brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border-radius:11px;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:800;font-size:17px;letter-spacing:-1px}
 h1{font-size:21px;margin:0;color:var(--navy)}.sub{color:var(--muted);font-size:12px;margin-top:3px}
 .status{font-size:12px;color:#536277;background:#fff;border:1px solid var(--line);padding:8px 12px;border-radius:20px}
+.hright{display:flex;align-items:center;gap:14px}
+.tabs{display:flex;gap:6px}.tabs a{font-size:13px;font-weight:650;padding:7px 14px;border-radius:8px;border:1px solid var(--line);background:#fff;color:#526174;text-decoration:none}
+.tabs a.active{background:var(--navy);border-color:var(--navy);color:#fff}
+.qtybar{display:flex;gap:8px;align-items:center;margin-bottom:12px}.qtybar input{width:150px}
+td.margin{text-align:right}td.margin .pct{display:block;font-size:10px;color:var(--muted)}td.neg,td.neg .pct{color:#c62828}
+.dn{color:#c62828;font-size:10px;margin-left:3px}
 .panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:18px;box-shadow:0 2px 8px #172b4d08}
 .section-title{font-size:15px;font-weight:700;margin:0 0 18px;color:var(--navy)}
 .filters{display:grid;grid-template-columns:1.15fr 1fr 1.2fr 1.3fr;gap:16px}
 .field label{display:block;font-size:12px;font-weight:650;color:#475569;margin-bottom:7px}
-input[type=text],select{width:100%;height:40px;border:1px solid #d9e1ec;border-radius:8px;padding:0 11px;font-size:13px;color:var(--ink);background:#fff;outline:none}
+input[type=text],input[type=number],select{width:100%;height:40px;border:1px solid #d9e1ec;border-radius:8px;padding:0 11px;font-size:13px;color:var(--ink);background:#fff;outline:none}
 input:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px #2864d71a}
 .segment{display:flex;border:1px solid #d9e1ec;border-radius:9px;padding:3px;height:40px;gap:3px}
 .segment button{border:0;background:transparent;border-radius:6px;padding:0 18px;flex:1;color:#526174;font-weight:650;cursor:pointer}
@@ -57,7 +63,8 @@ td.low{background:var(--green);color:var(--green-ink);font-weight:750}
 <div class="app">
 <header>
  <div class="brand"><div class="logo">D</div><div><h1>DECOINKS</h1><div class="sub">MARKET INTELLIGENCE · COMPETITOR PRICE COMPARISON</div></div></div>
- <div class="status" id="status">● Live data &nbsp;|&nbsp; USD</div>
+ <div class="hright"><nav class="tabs"><a href="/order">Order Comparison</a><a href="/dashboard" class="active">Bulk Pricing</a></nav>
+ <div class="status" id="status">● Live data &nbsp;|&nbsp; USD</div></div>
 </header>
 <section class="panel">
  <h2 class="section-title">Product & comparison settings</h2>
@@ -75,8 +82,11 @@ td.low{background:var(--green);color:var(--green-ink);font-weight:750}
 </section>
 <section class="panel">
  <div class="results-head"><div><h2>Competitor price comparison</h2><div class="meta" id="resultMeta">Select a product and click Generate</div></div><button class="btn" id="downloadBtn">↓ &nbsp;Download Excel</button></div>
+ <div class="qtybar"><input id="customQty" type="number" min="1" step="1" placeholder="Custom qty"><button class="btn" id="addQtyBtn">Add row</button></div>
  <div class="table-wrap"><table id="priceTable"><thead></thead><tbody></tbody></table></div>
  <div class="legend"><span class="swatch"></span> Lowest available unit price for that quantity</div>
+ <div class="legend">Ninja &amp; Jiffy: whole-cart bulk discount (~1&ndash;4%) applied at checkout; Ninja includes it only for exact-match sizes, Jiffy not included.</div>
+ <div class="legend">S&amp;S = our supplier price (what S&amp;S charges us), never marked lowest. Margin = cheapest competitor price &minus; S&amp;S price (below: % of competitor price); negative = red. &darr; = lower than the row above.</div>
  <div class="foot">Unit prices from the latest scrape of each competitor. For a quantity, the competitor's own quantity tier at or below it is used (e.g. 24 pcs → 12+ tier). Missing prices display as &mdash;.</div>
 </section>
 </div>
@@ -89,13 +99,44 @@ let color = '', size = '';        // size = abhi selected size tab ('M', '2XL' .
 let lastResult = null;            // Download ke liye last table
 const $ = id => document.getElementById(id);
 const get = async url => { const r = await fetch(url); if (!r.ok) throw new Error(r.status); return r.json(); };
+/* BULK-LOGIC-START (pure JS: tests node mein chalate hain) */
+const SS_ID = 'COMP010', SS_HIDE = 'COMP009', SS_LABEL = 'S&S';      // S&S = COMP010 (Our Cost); COMP009 page pe nahi
+const QTYS = [1, 6, 12, 24, 36, 48, 72, 100, 144, 200, 288, 400, 500, 750, 1000];
+const extraQty = new Set();                                          // user ki custom quantities
+const allQtys = () => [...new Set([...QTYS, ...extraQty])].sort((a, b) => a - b);
+const shownComps = list => list.filter(c => c.id !== SS_HIDE).map(c => c.id === SS_ID ? { ...c, name: SS_LABEL } : c);
+const money = x => (x < 0 ? '-' : '') + '$' + Math.abs(x).toFixed(2);
+
+// /matrix jawab -> table model. Green (low) sirf competitors mein; S&S kabhi nahi. Margin = cheapest competitor - S&S.
+function buildModel(d) {
+  const cols = d.competitors.map((c, i) => ({ id: c.id, name: c.id === SS_ID ? SS_LABEL : c.name, i })).filter(c => c.id !== SS_HIDE);
+  const comps = cols.filter(c => c.id !== SS_ID), ss = cols.find(c => c.id === SS_ID);
+  const num = (r, c) => (r.prices[c.i] === null || r.prices[c.i] === undefined) ? null : Number(r.prices[c.i]);
+  const prev = {};                                                   // column -> pichli row ka price
+  const cell = (r, c) => {
+    const price = num(r, c), down = price !== null && prev[c.id] != null && price < prev[c.id];
+    prev[c.id] = price;
+    return { price, down, low: false };
+  };
+  const rows = d.rows.map(r => {
+    const cells = comps.map(c => cell(r, c));
+    const valid = cells.filter(c => c.price !== null).map(c => c.price);
+    const min = valid.length ? Math.min(...valid) : null;
+    cells.forEach(c => { c.low = c.price !== null && c.price === min; });
+    const s = ss ? cell(r, ss) : null;
+    const margin = s && s.price !== null && min !== null ? { amt: min - s.price, pct: (min - s.price) / min * 100 } : null;
+    return { quantity: r.quantity, cells, ss: s, margin };
+  });
+  return { head: comps.map(c => c.name).concat(ss ? [SS_LABEL, 'Margin'] : []), hasSS: !!ss, rows };
+}
+/* BULK-LOGIC-END */
 
 // ---------- 1) Page load: dropdowns + competitors backend se ----------
 async function init() {
   try {
     const [opts, comps] = await Promise.all([get('/options'), get('/competitors')]);
     $('brand').innerHTML = (opts.brands.length ? opts.brands : ['Gildan']).map(b => `<option>${b}</option>`).join('');
-    competitorList = comps;
+    competitorList = shownComps(comps);
     resetSelection();
     renderCompetitors();
     await loadBrand();
@@ -193,7 +234,7 @@ async function generate(showToast = true) {
   }
   const ids = competitorList.filter(c => selected.has(c.id)).map(c => c.id);   // config order
   const q = new URLSearchParams({ brand: $('brand').value, style_no: $('style').value.trim(),
-                                  color, size, competitors: ids.join(',') });
+                                  color, size, competitors: ids.join(','), quantities: allQtys().join(',') });
   try {
     lastResult = await get('/matrix?' + q);
     renderTable(lastResult);
@@ -202,22 +243,26 @@ async function generate(showToast = true) {
 }
 
 function renderTable(d) {
-  $('priceTable').querySelector('thead').innerHTML =
-    '<tr><th>Quantity</th>' + d.competitors.map(c => `<th>${c.name}</th>`).join('') + '</tr>';
-  $('priceTable').querySelector('tbody').innerHTML = d.rows.map(r => {
-    const valid = r.prices.filter(v => v !== null).map(Number);
-    const min = valid.length ? Math.min(...valid) : null;   // har row ka sabse sasta = green
-    return `<tr><td class="qty">${r.quantity} pcs</td>` + r.prices.map(v => v === null
-      ? '<td style="color:#a0a9b7">&mdash;</td>'
-      : `<td class="${Number(v) === min ? 'low' : ''}">$${Number(v).toFixed(2)}</td>`).join('') + '</tr>';
+  const m = buildModel(d);
+  $('priceTable').querySelector('thead').innerHTML = '<tr><th>Quantity</th>' + m.head.map(h => `<th>${h}</th>`).join('') + '</tr>';
+  const cell = c => c.price === null ? '<td style="color:#a0a9b7">&mdash;</td>'
+    : `<td class="${c.low ? 'low' : ''}">$${c.price.toFixed(2)}${c.down ? '<span class="dn" title="Lower than the row above">&darr;</span>' : ''}</td>`;
+  $('priceTable').querySelector('tbody').innerHTML = m.rows.map(r => {
+    let h = `<td class="qty">${r.quantity} pcs</td>` + r.cells.map(cell).join('');
+    if (m.hasSS) {
+      h += cell(r.ss);
+      h += r.margin ? `<td class="margin ${r.margin.amt < 0 ? 'neg' : ''}">${money(r.margin.amt)}<span class="pct">${r.margin.pct.toFixed(1)}%</span></td>`
+                    : '<td class="margin" style="color:#a0a9b7">&mdash;</td>';
+    }
+    return `<tr>${h}</tr>`;
   }).join('');
   const at = d.latest_scraped_at ? 'Latest scrape ' + new Date(d.latest_scraped_at).toLocaleString() : 'No data yet';
   $('resultMeta').textContent = `${d.brand} · ${d.style_no || '—'} · ${d.color} · ${d.size} · ${at}`;
 }
-
 // ---------- 5) Reset ----------
 $('resetBtn').addEventListener('click', () => {
   resetSelection();
+  extraQty.clear();
   $('brand').selectedIndex = 0;
   loadBrand().catch(() => {});                      // pehle brand ki style list wapas
   document.querySelectorAll('#colorTabs button').forEach((b, i) => { b.classList.toggle('active', i === 0); if (i === 0) color = b.dataset.value; });
@@ -227,10 +272,13 @@ $('resetBtn').addEventListener('click', () => {
 // ---------- 6) Download (CSV, Excel mein khulta hai) ----------
 $('downloadBtn').addEventListener('click', () => {
   if (!lastResult) { notify('Generate a comparison first.'); return; }
-  const d = lastResult;
+  const d = lastResult, m = buildModel(d);
+  const head = ['Quantity', ...m.head.slice(0, m.hasSS ? -1 : undefined)];          // table jaisa order: competitors, S&S, Margin
+  if (m.hasSS) head.push('Margin ($/unit)', 'Margin (%)');
   const rows = [['DECOINKS Market Intelligence'], ['Brand', d.brand], ['Style No.', d.style_no], ['Color', d.color],
-    ['Size', d.size], ['Latest Scrape', d.latest_scraped_at || ''], [], ['Quantity', ...d.competitors.map(c => c.name)]];
-  d.rows.forEach(r => rows.push([r.quantity, ...r.prices.map(v => v === null ? 'N/A' : Number(v).toFixed(2))]));
+    ['Size', d.size], ['Latest Scrape', d.latest_scraped_at || ''], [], head];
+  const fmt = c => c.price === null ? 'N/A' : c.price.toFixed(2);
+  m.rows.forEach(r => rows.push([r.quantity, ...r.cells.map(fmt), ...(m.hasSS ? [fmt(r.ss), r.margin ? r.margin.amt.toFixed(2) : 'N/A', r.margin ? r.margin.pct.toFixed(1) : 'N/A'] : [])]));
   const csv = rows.map(r => r.map(v => '"' + String(v ?? '').replaceAll('"', '""') + '"').join(',')).join('\r\n');
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
@@ -239,6 +287,16 @@ $('downloadBtn').addEventListener('click', () => {
 });
 
 $('generateBtn').addEventListener('click', () => generate(true));
+
+// Custom qty: nayi row add karo (1..100000, poora number)
+function addQty() {
+  const q = Number($('customQty').value);
+  if (!Number.isInteger(q) || q < 1 || q > 100000) { notify('Enter a whole quantity from 1 to 100000.'); return; }
+  extraQty.add(q); $('customQty').value = '';
+  generate(false);
+}
+$('addQtyBtn').addEventListener('click', addQty);
+$('customQty').addEventListener('keydown', e => { if (e.key === 'Enter') addQty(); });
 
 function notify(msg) { const t = $('toast'); t.textContent = msg; t.style.display = 'block'; setTimeout(() => t.style.display = 'none', 2300); }
 

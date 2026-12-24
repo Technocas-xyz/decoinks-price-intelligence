@@ -17,7 +17,10 @@
   .logo{width:42px;height:42px;border-radius:8px;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:800;font-size:22px}
   .brand{font-weight:800;font-size:26px;color:var(--navy);letter-spacing:.5px}
   .sub{color:var(--muted);font-size:16px;letter-spacing:.5px}
-  .status{margin-left:auto;font-size:12px;padding:5px 10px;border-radius:20px;background:#fff;border:1px solid var(--line);color:var(--muted)}
+  .tabs{margin-left:auto;display:flex;gap:6px}
+  .tabs a{font-size:13px;font-weight:650;padding:6px 14px;border-radius:8px;border:1px solid var(--line);background:#fff;color:#526174;text-decoration:none}
+  .tabs a.active{background:var(--navy);border-color:var(--navy);color:#fff}
+  .status{font-size:12px;padding:5px 10px;border-radius:20px;background:#fff;border:1px solid var(--line);color:var(--muted)}
   .status.ok{color:#1a7f37;border-color:#b6e3c2}
   .status.bad{color:var(--red);border-color:#f3c0c0}
 
@@ -129,6 +132,7 @@
     <div class="logo">D</div>
     <div class="brand">DECOINKS</div>
     <div class="sub">MARKET INTELLIGENCE</div>
+    <nav class="tabs"><a href="/order" class="active">Order Comparison</a><a href="/dashboard">Bulk Pricing</a></nav>
     <div id="status" class="status">Connecting…</div>
   </header>
 
@@ -179,6 +183,7 @@
       <div class="cmp-top"><button class="btn" id="colBtn" onclick="openColPanel()">⚙ Columns</button><button class="btn xl" id="xlBtn" onclick="downloadExcel()" disabled>⬇ Download Excel</button></div>
       <div id="cmpArea"><div class="empty">Add items, select sellers and click <b>Generate Comparison</b>.</div></div>
       <div class="legend"><span></span> = Lowest competitor-site unit price per item (S&amp;S = supplier, shown separately with margin) &nbsp;·&nbsp; “—” = not sold / no price for that exact style, color &amp; size</div>
+      <div class="note">Ninja &amp; Jiffy: whole-cart bulk discount (~1&ndash;4%) applied at checkout; Ninja includes it only for exact-match sizes, Jiffy not included.</div>
       <div class="note">Unit price = that seller's bulk tier for the line's quantity (latest scrape). Shipping is entered manually.</div>
     </div>
   </section>

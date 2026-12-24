@@ -1,4 +1,4 @@
-"""Jiffy adapter: saved real HTML (tests/fixtures/jiffy_*.html) -> listing, 1 pc price, bulk cart tiers."""
+"""Jiffy adapter: saved real HTML (tests/fixtures/jiffy_*.html) -> listing, sirf qty-1 price (bulk tiers SAVE nahi)."""
 from datetime import datetime
 from decimal import Decimal
 from pathlib import Path
@@ -40,26 +40,42 @@ def test_listing_products_and_tshirt_filter():
     assert base.RUN["unmatched"] == []
 
 
-def test_white_prices_and_bulk_tier():
+URL = "https://www.jiffy.com/gildan-G500.html"
+
+
+def test_white_rows_are_qty1_only():
     html = read("jiffy_white.html")
-    listing = jiffy.build_listing("https://www.jiffy.com/gildan-G500.html", {"White": html}, style="5000")
-    got = rows(listing)
+    base.reset_run()
+    got = rows(jiffy.build_listing(URL, {"White": html}, style="5000"))
     assert got[("White", "M", 1)] == D("2.79") and got[("White", "S", 1)] == D("1.82")
     assert got[("White", "2XL", 1)] == D("5.38") and got[("White", "5XL", 1)] == D("6.89")
-    # $99 cart @ $1.81 -> ceil(99 / 1.81) = 55 pcs (page ki title="55 - 82" se match)
-    assert got[("White", "S", 55)] == D("1.81")
-    # M ka tier price page pe nahi (table sirf 'from' variant dikhati hai): M pe sirf 1 pc row
-    assert [q for (c, s, q) in got if (c, s) == ("White", "M")] == [1]
+    assert {q for (c, s, q) in got} == {1}                        # bulk tiers SAVE nahi: sirf qty 1
+    assert base.RUN["jiffy_cart_discount_table"] == 1             # table mili: sirf info
 
 
-def test_black_uses_colors_column_and_ignores_other_colors():
+def test_black_rows_are_qty1_only():
     html = read("jiffy_black.html")
-    listing = jiffy.build_listing("https://www.jiffy.com/gildan-G500.html", {"Black": html}, style="5000")
-    got = rows(listing)
+    base.reset_run()
+    got = rows(jiffy.build_listing(URL, {"Black": html}, style="5000"))
     assert got[("Black", "XL", 1)] == D("2.99") and got[("Black", "S", 1)] == D("2.28")
-    # "Colors from" column: $99-$500 @ 2.28 = 1 pc price -> rule 4 se drop; $1,000 @ 2.27 -> ceil(1000 / 2.27) = 441
-    assert ("Black", "S", 44) not in got and got[("Black", "S", 441)] == D("2.27")
-    assert jiffy.build_variants(html, "White") == []             # page fallback/doosra color: koi variant nahi
+    assert {q for (c, s, q) in got} == {1}
+    assert jiffy.build_variants(html, "White") == []             # doosra color: koi variant nahi
+
+
+def test_no_table_means_no_info_flag():
+    html = read("jiffy_white.html").replace("product-details-bulk-discount__summary-table", "x")
+    base.reset_run()
+    got = rows(jiffy.build_listing(URL, {"White": html}, style="5000"))
+    assert {q for (c, s, q) in got} == {1} and base.RUN["jiffy_cart_discount_table"] == 0
+
+
+def test_run_summary_has_jiffy_info_flag():
+    from app import pipeline
+    base.reset_run()
+    jiffy.build_listing(URL, {"White": read("jiffy_white.html")}, style="5000")
+    assert "jiffy_cart_discount_table=1" in pipeline.summary_lines(1, 1)[0]
+    base.reset_run()
+    assert base.RUN["jiffy_cart_discount_table"] == 0             # har run pe reset
 
 
 def test_redirected_color_is_detected():
@@ -109,3 +125,42 @@ def test_missing_price_gets_null_reason_not_a_copied_price():
     v = jiffy.build_variants(html, "White")[0]
     assert v.regular_price is None and v.null_reason
     assert match_style("Gildan 5000TJ1 Unisex Heavy Cotton Tall T-Shirt") == "5000T"
+
+
+# ---------- jiffy_g500_bulk.html: browser se saved (rendered DOM) page ----------
+# Default colour Red ke inputs + poori Bulk Buyers table. Rendered DOM mein tooltip attrs badal jaate hain
+# (title -> data-original-title, attribute order alag): parser attribute-order pe nahi bandha.
+def bulk_table_html():
+    import re
+    return re.search(r'<table class="product-details-bulk-discount__summary-table.*?</table>', read("jiffy_g500_bulk.html"), re.S).group(0)
+
+
+def page_with(color_fixture):
+    """color_fixture (jiffy_white / jiffy_black) ke asli inputs + browser-saved page ki table."""
+    import re
+    inputs = "".join(re.findall(r"<input[^>]*data-catalog-number[^>]*>", read(color_fixture)))
+    return f"<html><body>{inputs}{bulk_table_html()}</body></html>"
+
+
+def test_browser_saved_table_parses():
+    columns, tiers = jiffy.parse_bulk_table(read("jiffy_g500_bulk.html"))
+    assert tiers == jiffy.parse_bulk_table(read("jiffy_white.html"))[1]                              # same prices, rendered markup pe bhi
+    assert [len(c) for c in columns] == [8, 36, 284] and len(tiers) == 7
+    assert tiers[0] == ("99", ["1.81", "2.98", "2.28"]) and tiers[-1] == ("3800", ["1.75", "2.54", "2.24"])
+
+
+def test_only_white_and_gray_have_their_own_column_other_colors_share_colors_from():
+    html = read("jiffy_g500_bulk.html")
+    columns, _ = jiffy.parse_bulk_table(html)
+    red = {i["vid"] for i in jiffy.parse_inputs(html) if i["color"] == "Red" and i["size"] in ("S", "M", "L", "XL")}
+    assert len(red) == 4 and red <= columns[2] and not red & columns[0] and not red & columns[1]    # Red = "Colors from"
+    white = {i["vid"] for i in jiffy.parse_inputs(read("jiffy_white.html")) if i["size"] in ("S", "M", "L", "XL")}
+    assert white <= columns[0]                                                                      # White = White column
+
+
+def test_browser_saved_page_rows_are_qty1_only():
+    base.reset_run()
+    got = rows(jiffy.build_listing(URL, {"White": page_with("jiffy_white.html"), "Black": page_with("jiffy_black.html")}, style="5000"))
+    assert {q for (c, s, q) in got} == {1}
+    assert got[("White", "XL", 1)] == D("2.79") and got[("Black", "XL", 1)] == D("2.99")
+    assert base.RUN["jiffy_cart_discount_table"] == 1

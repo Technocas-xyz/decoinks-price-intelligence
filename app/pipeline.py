@@ -107,7 +107,7 @@ def summary_lines(scraped, rows):
     head = (f"summary: brand={RUN['brand']} tshirts_found={RUN['found']} scraped={scraped} rows={rows} "
             f"skipped_non_tshirt={len(RUN['skipped'])} unmatched={len(RUN['unmatched'])} "
             f"login_required={RUN['login_required']} login_tiers_hidden={RUN['login_tiers_hidden']} "
-            f"bulk_needs_cart={RUN['bulk_needs_cart']}")
+            f"bulk_needs_cart={RUN['bulk_needs_cart']} jiffy_cart_discount_table={RUN['jiffy_cart_discount_table']}")
     near = [f"near_colors (Black/White NAHI maane): {', '.join(sorted(NEAR_COLORS))}"] if NEAR_COLORS else []
     return ([head] + near + [f"unmatched: {u}" for u in RUN["unmatched"]]
             + [f"issue: {i}" for i in RUN["issues"]]

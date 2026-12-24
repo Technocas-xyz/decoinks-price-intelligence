@@ -165,13 +165,15 @@ def urls_for(cfg, discover):
 # ---------- Phase 4: Gildan t-shirts discovery + run stats ----------
 RUN = {"found": 0, "skipped": [], "unmatched": [], "issues": [], "brand": None, "blocked": False,
        "login_required": 0, "login_tiers_hidden": 0, "bulk_needs_cart": 0,   # ek (site, brand) run
+       "jiffy_cart_discount_table": 0,                                    # Jiffy: page pe whole-cart "Bulk Buyers" table mili (info, tiers save nahi)
        "from_listing": False}   # True = products isi brand ke brand_url listing se aaye (product_urls se nahi)
 
 
 def reset_run(brand=None):
     """Naye run se pehle stats khali karo; brand = is run ka brand (classify isi brand ki style table use karta hai)."""
     RUN.update(found=0, skipped=[], unmatched=[], issues=[], brand=brand, blocked=False, login_required=0,
-               login_tiers_hidden=0, bulk_needs_cart=0, from_listing=False)
+               login_tiers_hidden=0, bulk_needs_cart=0, jiffy_cart_discount_table=0,
+               from_listing=False)
     NEAR_COLORS.clear()
 
 

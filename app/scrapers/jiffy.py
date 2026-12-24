@@ -7,10 +7,9 @@ Jiffy (custom site). Browser nahi, sirf httpx. /api kabhi call nahi hota (robots
 - Product page: <url>?ac=<Color> us color ka blank page deta hai (ac param robots mein disallow nahi; size=/colorGroup= wale
   filter params hum use nahi karte). Har size ke qty input mein data-color/size/amount/variant-id hota hai = 1 pc price.
   (/custom-printed-tshirts/... pages PRINTED product hain, unke prices blank nahi: use nahi karte.)
-- Bulk: page ki "Cart above $99 / $150 ..." table = cart_value tiers (pipeline: quantity = ceil(cart_min / price)).
-  Table har color-group (White / Gray / "Colors from") ka sirf "from" (sabse sasta variant) price dikhati hai,
-  isliye tier sirf us variant pe lagta hai jiska 1 pc price column ke "from" price ke barabar ho. Baaki variants ka
-  tier price sirf /api se milta hai (disallowed), to unpe sirf 1 pc row banti hai.
+- Bulk Buyers ("Cart above $99 / $150 ... $3,800" table): tiers SAVE NAHI hote, sirf qty-1 price. Jiffy ka bulk discount poore cart
+  value pe lagta hai (checkout pe ~1-2%) aur per-item price table se nahi nikalta (cart test: $2,312 cart -> White XL 2.79 -> 2.75,
+  Black XL 2.99 -> 2.93). Table sirf info ke liye parse hoti hai: RUN["jiffy_cart_discount_table"] = 1 (summary).
 """
 import json
 import re
@@ -18,9 +17,8 @@ from urllib.parse import parse_qs, quote, urlparse
 
 from app.config import SETTINGS
 from app.normalize import match_color
-from app.scrapers.base import (ScrapedListing, ScrapedVariant, classify, client_for, crawl_listing,
-                               is_from_variant, items_for, money_in, note_issue, style_from_url, text_of,
-                               try_get)
+from app.scrapers.base import (RUN, ScrapedListing, ScrapedVariant, classify, client_for, crawl_listing,
+                               items_for, money_in, note_issue, style_from_url, text_of, try_get)
 
 def _products(node):
     """JSON-LD tree mein har ListItem jiska item Product ho: (url, name, sku)."""
@@ -79,28 +77,34 @@ def parse_bulk_table(html):
     tiers = []
     for row in re.findall(r"<tr>\s*<td>.*?</tr>", t.group(0), re.S):
         cart = money_in(text_of(re.search(r"<td>(.*?)</td>", row, re.S).group(1)))
-        prices = re.findall(r'data-credit-column="\d+">\s*<span class="USD">\$([\d,.]+)</span>', row)
+        prices = re.findall(r'data-credit-column="\d+"[^>]*>\s*<span class="USD">\$([\d,.]+)</span>', row)
         if cart and len(prices) == len(columns):
             tiers.append((cart, [p.replace(",", "") for p in prices]))
     return columns, tiers
 
 
-def build_variants(html, color):
-    """Ek color page -> ScrapedVariants (1 pc price + 'from' variant pe bulk cart_value tiers)."""
+def has_cart_discount_table(html):
+    """Page pe "Bulk Buyers" (Cart above $99 ...) table hai? Sirf info: run summary mein jiffy_cart_discount_table=1."""
     columns, tiers = parse_bulk_table(html)
+    return bool(columns and tiers)
+
+
+def build_variants(html, color):
+    """
+    Ek color page -> ScrapedVariants: SIRF 1 pc price (qty 1). Bulk Buyers table ke tiers SAVE NAHI hote: Jiffy ka bulk discount poore
+    cart value pe lagta hai (checkout pe chhota ~1-2%) aur per-item price table se nahi nikalta (cart test: $2,312 cart -> White XL
+    2.79 -> 2.75, Black XL 2.99 -> 2.93; table ke "from" price / $ discount se ye match nahi hota).
+    """
+    if has_cart_discount_table(html):
+        RUN["jiffy_cart_discount_table"] = 1
     out = []
     for i in parse_inputs(html):
         if match_color(i["color"]) != color:
             continue                                   # page fallback color (jaise Red) ya doosra color
         amount = i["amount"] if i["pack"] == "1" else ""
-        v = ScrapedVariant(source_variant_id=i["vid"], color_raw=i["color"], size_raw=i["size"],
-                           regular_price=amount or None, in_stock=stock_flag(i["stock"]),
-                           null_reason=None if amount else "variant price page pe nahi (ya pack price)")
-        col = next((n for n, ids in enumerate(columns) if i["vid"] in ids), None)
-        if amount and col is not None and tiers and is_from_variant(amount, tiers[0][1][col]):
-            v.tiers = [{"tier_type": "cart_value", "min_value": cart, "unit_price": prices[col],
-                        "raw_label": f"Cart above ${cart}"} for cart, prices in tiers]
-        out.append(v)
+        out.append(ScrapedVariant(source_variant_id=i["vid"], color_raw=i["color"], size_raw=i["size"],
+                                  regular_price=amount or None, in_stock=stock_flag(i["stock"]),
+                                  null_reason=None if amount else "variant price page pe nahi (ya pack price)"))
     return out
 
 

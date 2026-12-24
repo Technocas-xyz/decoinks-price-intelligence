@@ -557,3 +557,10 @@ Kuch ShirtSpace colour pages (Tultex T202 White, saare LAT, Augusta 1790 / 791) 
 - Khaali table + size boxes mile to: har size box ke upar ka public qty-1 price (`size__price`, server HTML mein) save, **tier rows nahi**. Server HTML mein pehle skeleton boxes aate hain jinke price span khaali hote hain: khaali / "$" ke bina size SKIP; "whites start at" / "Retails for" kabhi nahi. Test fixture: LAT 6901 Black (`shirtspace_lat6901_black_rendered.html` = debug/ss.html ka hissa, `..._raw.html` = server HTML ka hissa).
 - Summary head mein `bulk_needs_cart=N` (login_tiers_hidden jaisa; product ginti mein ek baar) + har product ke liye ek issue line: `<url>: bulk tiers only after add-to-cart; saved qty-1 only`.
 - Khaali table aur size prices bhi nahi: purana "khaali hai" issue, rows nahi.
+
+## Jiffy bulk tiers: REVERT (correction)
+
+- Jiffy ke 'Bulk Buyers' cart-value tiers ab SAVE nahi hote (upar ke tier / TIER_ONLY_FROM_VARIANT notes purane hain). Jiffy rows sirf qty 1.
+- Wajah: discount poore cart value pe lagta hai (~1-2%, checkout pe) aur per-item price table se nahi nikalta (cart test: $2,312 cart -> White XL 2.79 -> 2.75, Black XL 2.99 -> 2.93).
+- Table parse sirf info ke liye: run summary mein jiffy_cart_discount_table=1.
+- Order page aur bulk page ke legend mein note: Jiffy whole-cart discount included nahi.
