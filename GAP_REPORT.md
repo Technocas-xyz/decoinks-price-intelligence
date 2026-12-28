@@ -593,3 +593,9 @@ Kuch ShirtSpace colour pages (Tultex T202 White, saare LAT, Augusta 1790 / 791) 
 - Cart evidence (G500 White S x50 + XL x50 + 2XL x50, cart $517): S 2.59 -> 2.58, XL 2.65 / 2XL 5.11 koi discount nahi; tier us LINE ki value (qty x qty1) se, cart total se nahi (S line $129.50 -> $99 tier, $500 tier nahi).
 - shopify.add_cart_tiers: sirf EXACT size (qty1 == base +-0.01) ko tiers (monotonic guard rehta hai); estimate tiers band, baaki S-XL + 2XL+ sirf qty1. ninja_tiers_estimate ab hamesha 0.
 - settings.yaml: Ninja (COMP001) tier_basis: line_value (per-line min_qty = ceil(cart_min / qty1)); Jiffy / ShirtSpace / Blankstyle cart_value; Blank Apparel quantity. Pichla 'Ninja cart_value' / estimate section isse replace.
+
+## Blankstyle: sale price + whole-cart tier (cart evidence 2026-12-28)
+
+- G5000 White M x50 + XL x1 -> dono 3.16 -> 3.00 (whole-cart $100+ tier, sab sizes); XL x50 -> 3.00; M x10 + L x10 ($63.20) -> 3.16; Black M x1 -> 1.90 (sale, struck 3.16), bulk nahi. $9.95 = shipping per warehouse shipment (free on PrimeBlanks over $69), unit price mein nahi.
+- blankstyle.py: Base cell mein struck price + current price ho to qty1 = min(regular, sale), tiers min(tier, sale); summary blankstyle_sale_prices=N. tier_basis cart_value hi. 'Login for Pricing' / 'Low Price' rule wahi.
+- Dhyan: saved fixtures (blankstyle_page.html) mein struck-price markup nahi hai; wahan $1.90 sirf Sample column hai (ignore). Live Black page ka HTML save karke sale markup (<s>/<del>/line-through class) confirm karna hai.

@@ -7,16 +7,17 @@ $100+ | $250+ ... (cart total).
   hoti hai, isliye har target colour ka page alag: <url>?color=<slug> (robots mein ?color= disallowed nahi).
   Slug = dropdown ka naam lowercase + '-' ('Solid Black Blend' -> solid-black-blend). Page ka selected option
   verify hota hai (Jiffy redirect check jaisa); mismatch -> us colour ke rows nahi.
-- 1 pc price = Base column. Sample (shirt icon) price IGNORE: wo tabhi lagta hai jab cart mein sirf yehi item ho.
+- 1 pc price = Base column; sale ho (struck price + current) to min(regular, sale), tiers min(tier, sale). Sample (shirt icon) price IGNORE: wo tabhi lagta hai jab cart mein sirf yehi item ho.
 - Cart-value columns cart_value tiers hain. 2XL+ rows ("[+] Toggle Sizes") HTML mein hi hote hain.
 """
 import re
+from decimal import Decimal
 from html import unescape
 from urllib.parse import urljoin
 
 from app.config import SETTINGS
 from app.normalize import match_color
-from app.scrapers.base import (ScrapedListing, classify, client_for, crawl_listing, items_for,
+from app.scrapers.base import (RUN, ScrapedListing, classify, client_for, crawl_listing, items_for,
                                money_in, note_issue, note_login_required, note_login_tiers, style_from_url,
                                text_of, try_get,
                                variants_from_rows)
@@ -93,24 +94,55 @@ def _table(html):
     return base_col, cart_cols, rows
 
 
-def parse_bulk_table(html):
+STRUCK = re.compile(r"<(s|del|strike)\b[^>]*>(.*?)</\1>"
+                    r"|<[^>]*class=\"[^\"]*(?:line-through|strike|list-price|old-price)[^\"]*\"[^>]*>(.*?)</", re.I | re.S)
+
+
+def cell_prices(cell):
     """
-    bulk-info-table -> [(size_label, base_1pc, [(cart_min, price), ...]), ...]. Sample column skip.
+    Price cell (raw html) -> (regular, sale). Sale hone par cell mein struck (cut) price + current price hota hai
+    (<s>$3.16</s> $1.90): regular = struck, sale = current. Struck na ho to (price, None).
+    """
+    m = STRUCK.search(cell)
+    if not m:
+        return money_in(text_of(cell)), None
+    struck = money_in(text_of(m.group(2) or m.group(3) or ""))
+    current = money_in(text_of(cell[:m.start()] + cell[m.end():]))
+    return (struck, current) if struck and current else (current or struck, None)
+
+
+def _rows(html):
+    """
+    bulk-info-table -> [(size_label, regular, sale | None, [(cart_min, price), ...]), ...] (strings). Sample column skip.
     Tier cell mein number nahi ('Low Price' = login ke peeche) -> wo tier skip, koi fake number nahi.
-    Tag (1 pc) price hi na ho -> wo size row nahi.
+    Tag (1 pc) price hi na ho -> wo size row nahi. Tier price = min(tier, sale): sale tier se sasta ho to sale hi.
     """
     base_col, cart_cols, rows = _table(html)
     if base_col is None:
         return []
     out = []
     for raw in rows:
-        cells = [text_of(c) for c in raw]
-        base = money_in(cells[base_col])
-        if not base:
+        regular, sale = cell_prices(raw[base_col])
+        if not regular:
             continue
-        carts = [(m, money_in(cells[i])) for i, m in cart_cols if money_in(cells[i])]
-        out.append((cells[0], base, carts))
+        cap = Decimal(sale) if sale else None
+        carts = []
+        for i, m in cart_cols:
+            reg, cur = cell_prices(raw[i])
+            price = cur or reg
+            if price:
+                carts.append((m, str(min(Decimal(price), cap)) if cap is not None else price))
+        out.append((text_of(raw[0]), regular, sale, carts))
     return out
+
+
+def parse_bulk_table(html):
+    """
+    bulk-info-table -> [(size_label, qty1, [(cart_min, price), ...]), ...]. qty1 = min(regular, sale) (sale = struck price ke saath
+    current price, jaise 1.90); tiers min(tier, sale). Sample column skip. Login ke peeche ('Low Price') tier skip.
+    """
+    return [(label, str(min(Decimal(regular), Decimal(sale))) if sale else regular, carts)
+            for label, regular, sale, carts in _rows(html)]
 
 
 def build_listing(url, pages, style=None):
@@ -122,6 +154,7 @@ def build_listing(url, pages, style=None):
                              title=url.rsplit("/", 1)[-1], method="blankstyle_html")
     listing.style = style or style_from_url(url)
     for _, (name, html) in pages.items():
+        RUN["blankstyle_sale_prices"] += sum(1 for _, _, sale, _ in _rows(html) if sale)      # summary: sale price wali size rows
         listing.variants += variants_from_rows(name, parse_bulk_table(html))
     return listing
 
