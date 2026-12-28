@@ -5,92 +5,127 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>DECOINKS | Market Intelligence</title>
 <style>
-:root{--navy:#14243a;--blue:#2864d7;--ink:#1e293b;--muted:#64748b;--line:#e5eaf1;--bg:#f5f7fb;--green:#e8f7ee;--green-ink:#16834a}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);font:14px/1.45 Inter,Segoe UI,Arial,sans-serif;color:var(--ink)}
-.app{max-width:1440px;margin:auto;padding:28px}
-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}
-.brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border-radius:11px;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:800;font-size:17px;letter-spacing:-1px}
-h1{font-size:21px;margin:0;color:var(--navy)}.sub{color:var(--muted);font-size:12px;margin-top:3px}
-.status{font-size:12px;color:#536277;background:#fff;border:1px solid var(--line);padding:8px 12px;border-radius:20px}
-.hright{display:flex;align-items:center;gap:14px}
-.tabs{display:flex;gap:6px}.tabs a{font-size:13px;font-weight:650;padding:7px 14px;border-radius:8px;border:1px solid var(--line);background:#fff;color:#526174;text-decoration:none}
+/* Order page (order_compare.html) jaisa look: wahi colors / fonts / card + navy header bar */
+:root{
+  --navy:#0f2a5f; --navy2:#163a7a; --blue:#1f6feb; --line:#d9e2f1; --head:#e8f0fb;
+  --bg:#f3f6fb; --text:#1b2433; --muted:#5b6b82; --green:#c9f0c1; --green-ink:#157347; --red:#d93636;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);font-size:14px}
+.wrap{max-width:1800px;margin:0 auto;padding:18px 16px 40px}
+header{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+.logo{width:42px;height:42px;border-radius:8px;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:800;font-size:22px}
+.brand{font-weight:800;font-size:26px;color:var(--navy);letter-spacing:.5px}
+.sub{color:var(--muted);font-size:16px;letter-spacing:.5px}
+.tabs{margin-left:auto;display:flex;gap:6px}
+.tabs a{font-size:13px;font-weight:650;padding:6px 14px;border-radius:8px;border:1px solid var(--line);background:#fff;color:#526174;text-decoration:none}
 .tabs a.active{background:var(--navy);border-color:var(--navy);color:#fff}
-.qtybar{display:flex;gap:8px;align-items:center;margin-bottom:12px}.qtybar input{width:150px}
-td.margin{text-align:right}td.margin .pct{display:block;font-size:10px;color:var(--muted)}td.neg,td.neg .pct{color:#c62828}
-.est{font-style:italic;font-weight:400}
-.dn{color:#c62828;font-size:10px;margin-left:3px}
-.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:18px;box-shadow:0 2px 8px #172b4d08}
-.section-title{font-size:15px;font-weight:700;margin:0 0 18px;color:var(--navy)}
-.filters{display:grid;grid-template-columns:1.15fr 1fr 1.2fr 1.3fr;gap:16px}
-.field label{display:block;font-size:12px;font-weight:650;color:#475569;margin-bottom:7px}
-input[type=text],input[type=number],select{width:100%;height:40px;border:1px solid #d9e1ec;border-radius:8px;padding:0 11px;font-size:13px;color:var(--ink);background:#fff;outline:none}
-input:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px #2864d71a}
-.segment{display:flex;border:1px solid #d9e1ec;border-radius:9px;padding:3px;height:40px;gap:3px}
-.segment button{border:0;background:transparent;border-radius:6px;padding:0 18px;flex:1;color:#526174;font-weight:650;cursor:pointer}
+.status{font-size:12px;padding:5px 10px;border-radius:20px;background:#fff;border:1px solid var(--line);color:var(--muted)}
+
+.card{background:#fff;border-radius:12px;box-shadow:0 1px 3px rgba(15,42,95,.08);margin-bottom:18px;overflow:hidden}
+.card-h{background:var(--navy);color:#fff;font-weight:700;font-size:18px;padding:10px 20px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;user-select:none}
+.card-h .chev{transition:transform .2s}
+.card.closed .chev{transform:rotate(180deg)}
+.card.closed .card-b{display:none}
+.card-b{padding:16px 20px}
+
+.filters{display:grid;grid-template-columns:1fr 1fr 1.3fr 2fr;gap:18px;margin-bottom:16px}
+label.f{display:block;font-weight:600;font-size:13px;margin-bottom:5px}
+input[type=text],input[type=number],select{width:100%;height:34px;border:1px solid var(--line);border-radius:7px;padding:0 10px;font:inherit;background:#fff;color:var(--text)}
+input:focus,select:focus{outline:2px solid #bcd3fb;border-color:var(--blue)}
+.segment{display:flex;border:1px solid var(--line);border-radius:8px;padding:2px;height:34px;gap:2px;background:#fff}
+.segment button{border:0;background:transparent;border-radius:6px;padding:0 18px;flex:1;color:#526174;font:inherit;font-weight:600;cursor:pointer}
 .segment button.active{background:var(--navy);color:#fff}
 .size-tabs{display:flex;gap:6px;flex-wrap:wrap}
-.size-tabs button{border:1px solid #d9e1ec;background:#fff;border-radius:7px;padding:9px 12px;font-size:12px;cursor:pointer;color:#526174}
-.size-tabs button.active{border-color:var(--blue);background:#edf3ff;color:var(--blue);font-weight:700}
-.competitor-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
-.count{font-size:12px;color:var(--muted)}.count strong{color:var(--blue)}
-.competitors{display:grid;grid-template-columns:repeat(5,minmax(130px,1fr));gap:9px}
-.comp{border:1px solid #e0e6ef;border-radius:8px;padding:10px 11px;display:flex;align-items:center;gap:8px;cursor:pointer;font-size:12px;background:#fff}
-.comp.selected{border-color:#8eb0f7;background:#f1f6ff}.comp input{accent-color:var(--blue);margin:0}
-.actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}
-.btn{border:1px solid #d6deea;background:#fff;color:#435168;border-radius:8px;padding:10px 17px;font-weight:650;cursor:pointer}
-.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff;padding:10px 25px}
-.btn:disabled{opacity:.45;cursor:not-allowed}
-.results-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:14px}
-.results-head h2{font-size:16px;margin:0;color:var(--navy)}
-.meta{font-size:12px;color:var(--muted);margin-top:4px}
-.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:9px}
-table{border-collapse:separate;border-spacing:0;width:100%;min-width:800px;font-variant-numeric:tabular-nums}
-th,td{padding:11px 13px;text-align:right;border-bottom:1px solid #edf0f5;white-space:nowrap}
-th{background:#f7f9fc;color:#526174;font-size:11px;text-transform:uppercase;letter-spacing:.04em;font-weight:700;position:sticky;top:0}
-th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:#fff;z-index:1}
-th:first-child{background:#f7f9fc;z-index:2}
-tbody tr:last-child td{border-bottom:0}td{font-size:12px;color:#334155}
-td.low{background:var(--green);color:var(--green-ink);font-weight:750}
-.qty{font-weight:700;color:#1e293b}
-.legend{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--muted);margin-top:12px}
-.swatch{width:12px;height:12px;border-radius:3px;background:var(--green);border:1px solid #c6ebd3}
-.foot{font-size:11px;color:#8793a4;margin-top:14px}
-.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#14243a;color:#fff;padding:11px 16px;border-radius:9px;box-shadow:0 8px 24px #0002;display:none}
-@media(max-width:900px){.filters{grid-template-columns:repeat(2,1fr)}.competitors{grid-template-columns:repeat(3,1fr)}}
-@media(max-width:560px){.app{padding:15px}.filters{grid-template-columns:1fr}.competitors{grid-template-columns:repeat(2,1fr)}header{align-items:flex-start;gap:10px;flex-direction:column}.results-head{align-items:flex-start;flex-direction:column}.actions{justify-content:stretch}.actions button{flex:1}}
+.size-tabs button{border:1px solid var(--line);background:#fff;border-radius:7px;height:34px;padding:0 12px;font:inherit;font-size:12.5px;cursor:pointer;color:#526174}
+.size-tabs button.active{border:2px solid var(--blue);color:var(--blue);font-weight:700;padding:0 11px}
+
+.sellers-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.sellers-title{font-weight:700}
+.count{font-size:12.5px;color:var(--muted)}.count strong{color:var(--blue)}
+.sellers{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.comp{display:flex;align-items:center;gap:8px;background:#eef3fb;border:1px solid var(--line);border-radius:8px;padding:7px 12px;cursor:pointer;font-size:13px}
+.comp.selected{border-color:#9dbcf2}
+.comp input{width:16px;height:16px;margin:0;accent-color:var(--blue)}
+.sellers .spacer{flex:1}
+.btn{height:36px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:#fff;font:inherit;font-weight:600;cursor:pointer;color:var(--text)}
+.btn:hover{background:#f6f9fe}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff;padding:0 22px}
+.btn.xl{border-color:#9bd3a8;color:#1a7f37;background:#f1fbf3}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+
+.cmp-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:10px}
+.meta{font-size:12.5px;color:var(--muted);margin-top:2px}
+.qtybar{display:flex;gap:8px;align-items:center;margin-bottom:12px}
+.qtybar input{flex:1;width:auto}
+.table-wrap{overflow:auto;max-height:75vh;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;min-width:800px;font-variant-numeric:tabular-nums}
+th,td{padding:7px 10px;text-align:right;border-bottom:1px solid #eef2f8;white-space:nowrap;font-size:12.5px}
+th{background:var(--head);color:var(--text);font-size:11px;text-transform:uppercase;letter-spacing:.3px;font-weight:700;position:sticky;top:0;z-index:3}
+th:first-child,td:first-child{text-align:left;position:sticky;left:0;z-index:2}
+th:first-child{z-index:4}
+tbody tr:nth-child(odd) td{background:#fff}
+tbody tr:nth-child(even) td{background:#f5f8fd}
+tbody tr:last-child td{border-bottom:0}
+.qty{font-weight:700;color:var(--text)}
+table tbody tr td.low{background:var(--green);color:var(--green-ink);font-weight:700}
+.est{font-style:italic;font-weight:400}
+td.margin{text-align:right}td.margin .pct{display:block;font-size:10px;color:var(--muted)}td.neg,td.neg .pct{color:#b42318}
+td.neg{font-weight:700}
+.dn{color:#c62828;font-size:10px;margin-left:3px}
+
+.legend{display:flex;align-items:center;gap:8px;margin-top:10px;color:var(--muted);font-size:13px}
+.swatch{display:inline-block;width:26px;height:16px;background:var(--green);border-radius:3px}
+.note{color:var(--muted);font-size:12.5px;margin-top:6px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:11px 16px;border-radius:9px;box-shadow:0 8px 24px #0002;display:none}
+@media(max-width:1000px){.filters{grid-template-columns:1fr 1fr}}
+@media(max-width:700px){header{flex-wrap:wrap}.tabs{margin-left:0}.filters{grid-template-columns:1fr}.cmp-top{flex-direction:column}}
 </style>
 </head>
 <body>
-<div class="app">
+<div class="wrap">
 <header>
- <div class="brand"><div class="logo">D</div><div><h1>DECOINKS</h1><div class="sub">MARKET INTELLIGENCE · COMPETITOR PRICE COMPARISON</div></div></div>
- <div class="hright"><nav class="tabs"><a href="/order">Order Comparison</a><a href="/dashboard" class="active">Bulk Pricing</a></nav>
- <div class="status" id="status">● Live data &nbsp;|&nbsp; USD</div></div>
+ <div class="logo">D</div>
+ <div class="brand">DECOINKS</div>
+ <div class="sub">MARKET INTELLIGENCE</div>
+ <nav class="tabs"><a href="/order">Order Comparison</a><a href="/dashboard" class="active">Bulk Pricing</a></nav>
+ <div class="status" id="status">● Live data &nbsp;|&nbsp; USD</div>
 </header>
-<section class="panel">
- <h2 class="section-title">Product & comparison settings</h2>
- <div class="filters">
-  <div class="field"><label for="brand">Brand</label><select id="brand"></select></div>
-  <div class="field"><label for="style">Style No.</label><input id="style" type="text" list="styleList" value="5000" placeholder="Enter style number"><datalist id="styleList"></datalist></div>
-  <div class="field"><label>Color selection</label><div class="segment" id="colorTabs"></div></div>
-  <div class="field"><label>Size</label><div class="size-tabs" id="sizeTabs"></div></div>
+
+<!-- 1. PRODUCT & COMPARISON SETTINGS -->
+<section class="card" id="card1">
+ <div class="card-h" onclick="toggleCard('card1')">1. Product &amp; Comparison Settings <span class="chev">▲</span></div>
+ <div class="card-b">
+  <div class="filters">
+   <div class="field"><label class="f" for="brand">Brand</label><select id="brand"></select></div>
+   <div class="field"><label class="f" for="style">Style No.</label><input id="style" type="text" list="styleList" value="5000" placeholder="Enter style number"><datalist id="styleList"></datalist></div>
+   <div class="field"><label class="f">Color selection</label><div class="segment" id="colorTabs"></div></div>
+   <div class="field"><label class="f">Size</label><div class="size-tabs" id="sizeTabs"></div></div>
+  </div>
+  <div class="sellers-head"><div class="sellers-title">Select competitors</div><div class="count"><strong id="selectedCount">0</strong> selected · choose 2–15</div></div>
+  <div class="sellers">
+   <div id="competitors" style="display:contents"></div>
+   <div class="spacer"></div>
+   <button class="btn" id="resetBtn">Reset</button>
+   <button class="btn primary" id="generateBtn">Generate comparison&nbsp; →</button>
+  </div>
  </div>
- <div style="margin-top:22px">
-  <div class="competitor-head"><div class="section-title" style="margin:0">Select competitors</div><div class="count"><strong id="selectedCount">0</strong> selected · choose 2–15</div></div>
-  <div class="competitors" id="competitors"></div>
- </div>
- <div class="actions"><button class="btn" id="resetBtn">Reset</button><button class="btn primary" id="generateBtn">Generate comparison&nbsp; →</button></div>
 </section>
-<section class="panel">
- <div class="results-head"><div><h2>Competitor price comparison</h2><div class="meta" id="resultMeta">Select a product and click Generate</div></div><button class="btn" id="downloadBtn">↓ &nbsp;Download Excel</button></div>
- <div class="qtybar"><input id="customQty" type="number" min="1" step="1" placeholder="Custom qty"><button class="btn" id="addQtyBtn">Add row</button></div>
- <div class="table-wrap"><table id="priceTable"><thead></thead><tbody></tbody></table></div>
- <div class="legend"><span class="swatch"></span> Lowest available unit price for that quantity</div>
- <div class="legend">Ninja: extra volume discount only on the base-price size, by that line's value (~1&ndash;4%); other sizes pay the size price.</div>
- <div class="legend">Blankstyle: bulk tier on whole cart, all sizes; shipping $9.95 per warehouse shipment (free on PrimeBlanks over $69) &mdash; enter in Shipping. 1-piece sample price (e.g. $1.90) not used &mdash; sample only, 2+ pcs pay regular price.</div>
- <div class="legend">Jiffy: cart-total % discount, capped per product (jiffy.com/shipping). ~ = estimated from the product's bulk table; exact only where the size price matches the table base.</div>
- <div class="legend">S&amp;S = our supplier price (what S&amp;S charges us), never marked lowest. Margin = cheapest competitor price &minus; S&amp;S price (below: % of competitor price); negative = red. &darr; = lower than the row above.</div>
- <div class="foot">Unit prices from the latest scrape of each competitor. For a quantity, the competitor's own quantity tier at or below it is used (e.g. 24 pcs → 12+ tier). Missing prices display as &mdash;.</div>
+
+<!-- 2. COMPETITOR PRICE COMPARISON -->
+<section class="card" id="card2">
+ <div class="card-h" onclick="toggleCard('card2')">2. Competitor Price Comparison <span class="chev">▲</span></div>
+ <div class="card-b">
+  <div class="cmp-top"><div class="meta" id="resultMeta">Select a product and click Generate</div><button class="btn xl" id="downloadBtn">↓ &nbsp;Download Excel</button></div>
+  <div class="qtybar"><input id="customQty" type="number" min="1" step="1" placeholder="Custom qty"><button class="btn" id="addQtyBtn">Add row</button></div>
+  <div class="table-wrap"><table id="priceTable"><thead></thead><tbody></tbody></table></div>
+  <div class="legend"><span class="swatch"></span> Lowest available unit price for that quantity</div>
+  <div class="note">Ninja: extra volume discount only on the base-price size, by that line's value (~1&ndash;4%); other sizes pay the size price.</div>
+  <div class="note">Blankstyle: bulk tier on whole cart, all sizes; shipping $9.95 per warehouse shipment (free on PrimeBlanks over $69) &mdash; enter in Shipping. 1-piece sample price (e.g. $1.90) not used &mdash; sample only, 2+ pcs pay regular price.</div>
+  <div class="note">Jiffy: cart-total % discount, capped per product (jiffy.com/shipping). ~ = estimated from the product's bulk table; exact only where the size price matches the table base.</div>
+  <div class="note">S&amp;S = our supplier price (what S&amp;S charges us), never marked lowest. Margin = cheapest competitor price &minus; S&amp;S price (below: % of competitor price); negative = red. &darr; = lower than the row above.</div>
+  <div class="note">Unit prices from the latest scrape of each competitor. For a quantity, the competitor's own quantity tier at or below it is used (e.g. 24 pcs → 12+ tier). Missing prices display as &mdash;.</div>
+ </div>
 </section>
 </div>
 <div class="toast" id="toast"></div>
@@ -301,6 +336,9 @@ function addQty() {
 }
 $('addQtyBtn').addEventListener('click', addQty);
 $('customQty').addEventListener('keydown', e => { if (e.key === 'Enter') addQty(); });
+
+// Card header dabane pe body hide / show (order page jaisa)
+function toggleCard(id) { $(id).classList.toggle('closed'); }
 
 function notify(msg) { const t = $('toast'); t.textContent = msg; t.style.display = 'block'; setTimeout(() => t.style.display = 'none', 2300); }
 
