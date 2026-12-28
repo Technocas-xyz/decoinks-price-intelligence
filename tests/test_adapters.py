@@ -8,7 +8,7 @@ from types import SimpleNamespace
 import httpx
 
 from app.pipeline import rows_for_listing, tier_quantity
-from app.scrapers import blankapparel, blankstyle, shirtspace, shopify
+from app.scrapers import base, blankapparel, blankstyle, shirtspace, shopify
 from app.scrapers.base import PoliteClient, urls_for
 
 FX = Path(__file__).parent / "fixtures"
@@ -72,35 +72,93 @@ def ninja_listing():
     return listing
 
 
-def test_ninja_cart_tier_becomes_quantity_for_s_to_xl_only():
-    got = rows(ninja_listing())
+def ninja_flags():
+    """Ninja fixture rows: {(color, size, qty): is_estimate} (pipeline rows)."""
+    out, _ = rows_for_listing({"id": "COMP001"}, ninja_listing(), NOW)
+    return {(r["color"], r["size"], r["quantity"]): r.get("is_estimate", False) for r in out}
+
+
+def ceil_div(a, b):
+    import math
+    return math.ceil(D(a) / D(b))
+
+
+def test_ninja_exact_case_qty1_equals_base_gets_table_prices():
+    # White S qty1 2.59, base (column ka pehla tier / Starting at) 2.58 (+-0.01): table price seedha, monotonic guard ke saath
+    base.reset_run()
+    got, flags = rows(ninja_listing()), ninja_flags()
     assert got[("White", "S", 1)] == D("2.59")
-    assert got[("White", "S", 39)] == D("2.58")                   # $99 @ 2.58 -> ceil(99 / 2.58) = 39 (S = 'from' variant)
-    # Black S = "Colors" column ka from-variant; $99-$500 @ 2.28 = 1 pc -> drop, $1,000 @ 2.27 -> 441 pcs
-    assert ("Black", "S", 44) not in got and got[("Black", "S", 441)] == D("2.27")
-    white_2xl = [q for (c, s, q) in got if (c, s) == ("White", "2XL")]
-    assert white_2xl == [1]                                       # 2XL pe cart tier nahi
+    assert got[("White", "S", ceil_div(99, "2.59"))] == D("2.58")                       # 39
+    assert ("White", "S", ceil_div(150, "2.59")) not in got                              # $150 @ 2.58 = pichle jaisa -> skip
+    assert got[("White", "S", ceil_div(250, "2.59"))] == D("2.56") and got[("White", "S", ceil_div(3800, "2.59"))] == D("2.50")
+    assert not any(flags[k] for k in flags if k[:2] == ("White", "S"))                   # EXACT: is_estimate false
+    # Black S = Colors column, qty1 2.28 = base: $99-$500 @ 2.28 (qty1 se sasta nahi) skip, $1,000 @ 2.27, $1,750 @ 2.27 skip, $3,800 @ 2.25
+    assert got[("Black", "S", ceil_div(1000, "2.28"))] == D("2.27") and got[("Black", "S", ceil_div(3800, "2.28"))] == D("2.25")
+    assert [q for (c, s, q) in got if (c, s) == ("Black", "S")] == [1, ceil_div(1000, "2.28"), ceil_div(3800, "2.28")]
+    assert not flags[("Black", "S", ceil_div(1000, "2.28"))]
 
 
-def test_ninja_tier_only_on_from_variant():
-    # Bug 1: G500 Black M (1 pc $2.84) pe Colors $2.28 lag raha tha = nakli 19.72% discount
+def test_ninja_non_base_sizes_get_no_tiers_and_no_estimates():
+    # Cart evidence: White S (base 2.58) ko tier, XL 2.65 / 2XL 5.11 ko koi discount nahi. Estimate tiers band: sirf qty-1 rows.
+    base.reset_run()
+    got, flags = rows(ninja_listing()), ninja_flags()
+    for key in (("Black", "M"), ("White", "M"), ("White", "L"), ("White", "XL"), ("Black", "XL")):
+        assert [q for (c, s, q) in got if (c, s) == key] == [1], key
+    assert got[("White", "XL", 1)] == D("2.65") and got[("Black", "M", 1)] == D("2.84")
+    assert not any(flags.values())                                                     # koi estimate row nahi
+    assert base.RUN["ninja_tiers_estimate"] == 0
+
+
+def test_ninja_2xl_and_bigger_only_qty1():
     got = rows(ninja_listing())
-    assert got[("Black", "M", 1)] == D("2.84")
-    assert [q for (c, s, q) in got if (c, s) == ("Black", "M")] == [1]
-    assert [q for (c, s, q) in got if (c, s) == ("White", "M")] == [1]   # White M $2.65 != from $2.58
+    for size in ("2XL", "3XL", "4XL", "5XL"):
+        qs = [q for (c, s, q) in got if s == size]
+        assert qs and set(qs) == {1}, size
 
 
-def test_ninja_g200_black_not_in_colors_group():
-    # Bug 2: G200 Black S 1 pc $3.26, Colors column $3.85 -> ulta discount. Black S from-variant nahi -> sirf 1 pc
+def test_ninja_non_monotonic_tier_skipped_and_counted():
+    # Ninja ki table kabhi bade tier pe zyada price dikhati hai: $1,000+ ko $500+ (2.55) se mehnga (2.58) kar do
+    html = read("ninja_page.html").replace("$2.52", "$2.58")
+    p = json.loads(read("ninja_product.json"))
+    listing = shopify.listing_from_product({"base_url": "https://ninjatransfers.com"}, p, "5000")
+    listing.variants = [v for v in listing.variants if (v.color_raw.title(), v.size_raw) == ("White", "S")]      # feed mein color_raw "WHITE"
+    base.reset_run()
+    shopify.add_cart_tiers(listing, html)
+    got = rows(listing)
+    assert ("White", "S", ceil_div(1000, "2.59")) not in got                           # 2.58 >= pichla saved 2.55
+    assert got[("White", "S", ceil_div(500, "2.59"))] == D("2.55") and got[("White", "S", ceil_div(1750, "2.59"))] == D("2.51")
+    assert base.RUN["ninja_tiers_skipped_nonmonotonic"] == 2                           # $150 (barabar) + $1,000
+    assert base.RUN["ninja_tiers_exact"] == 5 and base.RUN["ninja_tiers_estimate"] == 0   # 99, 250, 500, 1750, 3800
+    from app import pipeline
+    head = pipeline.summary_lines(1, 1)[0]
+    assert "ninja_tiers_exact=5 ninja_tiers_estimate=0 ninja_tiers_skipped_nonmonotonic=2" in head
+    base.reset_run()
+    assert base.RUN["ninja_tiers_exact"] == base.RUN["ninja_tiers_estimate"] == base.RUN["ninja_tiers_skipped_nonmonotonic"] == 0
+
+
+def test_ninja_g200_black_no_tiers_white_exact():
     p = json.loads(read("ninja_g200_product.json"))
     listing = shopify.listing_from_product({"base_url": "https://ninjatransfers.com"}, p, "2000")
     shopify.add_cart_tiers(listing, read("ninja_g200_page.html"))
-    got = rows(listing)
-    assert got[("Black", "S", 1)] == D("3.26")
-    assert [q for (c, s, q) in got if c == "Black"] == [1] * 8            # Black ke kisi size pe tier nahi
-    white_s = {q: p for (c, s, q), p in got.items() if (c, s) == ("White", "S")}
-    assert white_s[1] == D("2.74") and all(p < D("2.74") for q, p in white_s.items() if q > 1)
-    assert white_s[367] == D("2.73")                                       # $1,000+ @ 2.73 -> ceil(1000 / 2.73); $99-$500 @ 2.74 = 1 pc -> drop
+    out, _ = rows_for_listing({"id": "COMP001"}, listing, NOW)
+    black = [r for r in out if r["color"] == "Black"]
+    assert black and {r["quantity"] for r in black} == {1}                            # Colors base 3.85 != 3.26: tier nahi, estimate nahi
+    assert any(r["size"] == "S" and r["price"] == D("3.26") for r in black)
+    white_s = {r["quantity"]: r for r in out if (r["color"], r["size"]) == ("White", "S")}
+    assert white_s[ceil_div(1000, "2.74")]["price"] == D("2.73") and not white_s[ceil_div(1000, "2.74")].get("is_estimate")
+    assert sorted(white_s) == [1, ceil_div(1000, "2.74")]                              # 2.74 x4 aur baad ke 2.73 repeat skip
+
+
+def test_ninja_starting_at_price_is_table_base_when_page_has_it():
+    html = read("ninja_page.html") + '<div>Starting at <span class=money>$2.60</span></div><div>Starting at <span class=money>$2.30</span></div>'
+    assert shopify.parse_starting_at(html, 2) == [D("2.60"), D("2.30")]
+    assert shopify.parse_starting_at(html, 3) == [] and shopify.parse_starting_at(read("ninja_page.html"), 2) == []
+    p = json.loads(read("ninja_product.json"))
+    listing = shopify.listing_from_product({"base_url": "https://ninjatransfers.com"}, p, "5000")
+    listing.variants = [v for v in listing.variants if (v.color_raw.title(), v.size_raw) == ("White", "S")]      # feed mein color_raw "WHITE"
+    shopify.add_cart_tiers(listing, html)                                              # qty1 2.59 vs base 2.60 (+-0.01) = exact
+    assert listing.variants[0].tiers and not any(t["estimate"] for t in listing.variants[0].tiers)
+    assert all(t["cart_min"] in (D("99"), D("250"), D("500"), D("1000"), D("1750"), D("3800")) for t in listing.variants[0].tiers)
 
 
 def test_shirtspace_equal_price_tiers_not_saved():

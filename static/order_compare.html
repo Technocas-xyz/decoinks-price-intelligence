@@ -76,6 +76,8 @@
   .cmp td.wrap-ok{white-space:normal}
   .cmp td.first-of-seller,.cmp th.first-of-seller{border-left:2px solid #e3ebf7}
   .cmp td.best{background:var(--green);font-weight:700}
+  .cmp td.est{font-style:italic;font-weight:400}
+  .cmp .cart-tier{font-size:10px;font-weight:400;text-transform:none;letter-spacing:0;opacity:.85}
   .cmp td.na{color:#9aa7ba;text-align:center}
   .cmp .tier{display:block;font-size:10.5px;color:var(--muted);font-weight:400}
   .cmp tr.subtotal td{background:#e3ecf9;font-weight:700;font-size:12.5px}
@@ -183,7 +185,8 @@
       <div class="cmp-top"><button class="btn" id="colBtn" onclick="openColPanel()">⚙ Columns</button><button class="btn xl" id="xlBtn" onclick="downloadExcel()" disabled>⬇ Download Excel</button></div>
       <div id="cmpArea"><div class="empty">Add items, select sellers and click <b>Generate Comparison</b>.</div></div>
       <div class="legend"><span></span> = Lowest competitor-site unit price per item (S&amp;S = supplier, shown separately with margin) &nbsp;·&nbsp; “—” = not sold / no price for that exact style, color &amp; size</div>
-      <div class="note">Ninja &amp; Jiffy: whole-cart bulk discount (~1&ndash;4%) applied at checkout; Ninja includes it only for exact-match sizes, Jiffy not included.</div>
+      <div class="note">Ninja: extra volume discount only on the base-price size, by that line's value (~1&ndash;4%); other sizes pay the size price.</div>
+      <div class="note">Jiffy: cart-total % discount, capped per product (jiffy.com/shipping). ~ = estimated from the product's bulk table; exact only where the size price matches the table base.</div>
       <div class="note">Unit price = that seller's bulk tier for the line's quantity (latest scrape). Shipping is entered manually.</div>
     </div>
   </section>
@@ -217,6 +220,8 @@ const styleCache = {}, variantCache = {};
 /* ================= HELPERS ================= */
 const $ = id => document.getElementById(id);
 const money = v => "$" + Number(v).toLocaleString("en-US", {minimumFractionDigits:2, maximumFractionDigits:2});
+const tilde = p => p && p.estimate ? "~" : "";        // Jiffy: table se andaza -> "~$9.89"
+const estCls = p => p && p.estimate ? " est" : "";
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const SS_LABEL = "S&S";                                                  // ek supplier group (COMP010: jo price S&S hum se leta hai)
 const shownComps = comps => comps.filter(c => !c.supplier || c.cost);    // COMP009 (S&S list price) page pe kabhi nahi
@@ -476,9 +481,9 @@ function lineCell(def, ln, i, it, avail, min){
   if (def.kind === "rival") {
     if (!p || p.unit_price == null) return G(def.id, `<td class="na first-of-seller">—</td><td class="na">—</td>`, [0, 1]);
     const best = avail.length > 1 && p.unit_price === min ? " best" : "";
-    const tier = p.tier_qty > 1 ? `<span class="tier">${p.tier_qty}+ tier</span>` : "";
-    return G(def.id, `<td class="r first-of-seller${best}" title="Scraped ${esc(p.scraped_at||"")}">${money(p.unit_price)}${tier}</td>
-            <td class="r">${money(p.unit_price * it.qty)}</td>`, [0, 1]);
+    const tier = p.tier_qty > 1 && p.cart_tier == null ? `<span class="tier">${p.tier_qty}+ tier</span>` : "";      // cart tier: header mein dikhta hai
+    return G(def.id, `<td class="r first-of-seller${best}${estCls(p)}" title="Scraped ${esc(p.scraped_at||"")}">${tilde(p)}${money(p.unit_price)}${tier}</td>
+            <td class="r${estCls(p)}">${tilde(p)}${money(p.unit_price * it.qty)}</td>`, [0, 1]);
   }
   // S&S: Unit | Amount | Margin (margin = cheapest competitor unit - S&S unit; competitor price na ho to "—")
   if (!p || p.unit_price == null) return G(def.id, `<td class="na first-of-seller ours">—</td><td class="na ours">—</td><td class="na ours">—</td>`, [0, 1, 2]);
@@ -509,8 +514,11 @@ function renderComparison(){
   const meta = [];                                       // table.rows ke order mein (thead, phir tbody)
   const tr = (cls, cells) => { meta.push(cells.flatMap(c => c.ms)); return `<tr${cls ? ` class="${cls}"` : ""}>${cells.map(c => c.h).join("")}</tr>`; };
 
+  // Cart-value seller (Ninja / ShirtSpace / Jiffy / Blankstyle): poore order ke cart total se tier laga ho to header ke neeche "Cart tier: $150+"
+  const cartTier = id => { const t = res.cart && res.cart[id] && res.cart[id].tier;
+    return t != null ? `<div class="cart-tier">Cart tier: $${Number(t).toLocaleString("en-US")}+</div>` : ""; };
   const head1 = tr("", cols.map(({def}) => def.kind === "base" ? G(def.id, `<th rowspan="2">${esc(def.label)}</th>`, ["h"])
-    : def.kind === "rival" ? G(def.id, `<th colspan="2" class="seller">${esc(def.comp.name.toUpperCase())}</th>`, ["h"])
+    : def.kind === "rival" ? G(def.id, `<th colspan="2" class="seller">${esc(def.comp.name.toUpperCase())}${cartTier(def.comp.id)}</th>`, ["h"])
     : G(def.id, `<th colspan="3" class="seller ours">${esc(SS_LABEL)}</th>`, ["h"])));
   const head2 = tr("", cols.filter(({def}) => def.kind !== "base").map(({def}) => def.kind === "rival"
     ? G(def.id, `<th class="sub-h first-of-seller">Unit Price</th><th class="sub-h">Amount</th>`, [0, 1])
@@ -714,7 +722,9 @@ function downloadExcel(){
     const base = {num: i+1, category: it.category, brand: it.brand, style: it.style, color: it.color, size: it.size, qty: it.qty};
     aoa.push(cols.flatMap(({def}) => {
       if (def.kind === "base") return [base[def.id]];
-      const p = ln.prices[def.comp.id], unit = p?.unit_price ?? "N/A", amount = p?.unit_price != null ? +(p.unit_price*it.qty).toFixed(2) : "N/A";
+      const p = ln.prices[def.comp.id], est = !!p?.estimate;
+      let unit = p?.unit_price ?? "N/A", amount = p?.unit_price != null ? +(p.unit_price*it.qty).toFixed(2) : "N/A";
+      if (est && p.unit_price != null) { unit = "~" + p.unit_price.toFixed(2); amount = "~" + amount.toFixed(2); }        // estimate: "~" prefix
       return def.kind === "rival" ? [unit, amount] : [unit, amount, ...cells(p?.unit_price != null ? margin(min, p.unit_price) : null)];
     }));
   });

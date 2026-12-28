@@ -3,11 +3,12 @@ Polite HTTP client: robots.txt check, per-domain delay, bounded retries,
 403/406/429 pe backoff aur bar-bar aaye to STOP (spec 6: responsible access).
 """
 import json
+import math
 import time
 import re
 import urllib.robotparser
 from dataclasses import dataclass, field
-from decimal import Decimal, InvalidOperation
+from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 from html import unescape
 from urllib.parse import urljoin, urlparse
 
@@ -39,6 +40,7 @@ class ScrapedVariant:
     raw_label: str | None = None
     null_reason: str | None = None
     tiers: list[dict] = field(default_factory=list)   # sirf is color/size ke bulk tiers
+    estimate: bool = False             # qty-1 price andaza (Jiffy discounted page), exact nahi
 
 
 @dataclass
@@ -120,6 +122,37 @@ def is_from_variant(price_1pc, from_price):
         return False
 
 
+def cart_tiers(qty1, base, est, tiers, monotonic=False):
+    """
+    Cart-value table (Jiffy / Ninja) -> ek size ke tiers (quantity type + cart_min). Sirf S-XL sizes ke liye call karo.
+    tiers = [(cart_min, tier_price)] us size ke column ki; base = column ka base; est = qty1 khud andaza hai?
+      min_qty = ceil(cart_min / qty1)
+      qty1 == base (+-0.01): table price seedha (EXACT), warna round(qty1 * tier / base, 2) (ESTIMATE)
+      price >= qty1 (ya min_qty <= 1): skip
+      monotonic=True: cart_min order mein, jo price pichle saved tier (ya qty1) se >= ho wo skip (stats["skipped"]).
+    Returns (tier dicts, {"exact": n, "estimate": n, "skipped": n}).
+    """
+    qty1, base = Decimal(str(qty1)), Decimal(str(base))
+    exact = abs(qty1 - base) <= Decimal("0.01")
+    by_qty, last, stats = {}, qty1, {"exact": 0, "estimate": 0, "skipped": 0}
+    for cart, tier_price in sorted(tiers, key=lambda t: Decimal(str(t[0]))):
+        table_price = Decimal(str(tier_price))
+        price = table_price if exact else (qty1 * table_price / base).quantize(Decimal("0.01"), ROUND_HALF_UP)
+        qty = math.ceil(Decimal(str(cart)) / qty1)
+        if monotonic and price >= last:
+            stats["skipped"] += 1
+            continue
+        if price >= qty1 or qty <= 1:
+            continue                                   # discount nahi: skip
+        if qty not in by_qty or price < by_qty[qty]["unit_price"]:         # same min_qty: sasta rakho
+            by_qty[qty] = {"tier_type": "quantity", "min_value": qty, "unit_price": price, "raw_label": f"Cart ${cart}+",
+                           "cart_min": Decimal(str(cart)), "estimate": est or not exact}
+        last = price
+    out = [by_qty[q] for q in sorted(by_qty)]
+    for t in out:
+        stats["estimate" if t["estimate"] else "exact"] += 1
+    return out, stats
+
 def text_of(html):
     """HTML tags hata ke saaf text do."""
     return " ".join(unescape(re.sub(r"<[^>]+>", " ", html)).split())
@@ -165,6 +198,7 @@ def urls_for(cfg, discover):
 # ---------- Phase 4: Gildan t-shirts discovery + run stats ----------
 RUN = {"found": 0, "skipped": [], "unmatched": [], "issues": [], "brand": None, "blocked": False,
        "login_required": 0, "login_tiers_hidden": 0, "bulk_needs_cart": 0,   # ek (site, brand) run
+       "ninja_tiers_exact": 0, "ninja_tiers_estimate": 0, "ninja_tiers_skipped_nonmonotonic": 0,   # Ninja cart tiers (summary)
        "jiffy_cart_discount_table": 0,                                    # Jiffy: page pe whole-cart "Bulk Buyers" table mili (info, tiers save nahi)
        "from_listing": False}   # True = products isi brand ke brand_url listing se aaye (product_urls se nahi)
 
@@ -173,6 +207,7 @@ def reset_run(brand=None):
     """Naye run se pehle stats khali karo; brand = is run ka brand (classify isi brand ki style table use karta hai)."""
     RUN.update(found=0, skipped=[], unmatched=[], issues=[], brand=brand, blocked=False, login_required=0,
                login_tiers_hidden=0, bulk_needs_cart=0, jiffy_cart_discount_table=0,
+               ninja_tiers_exact=0, ninja_tiers_estimate=0, ninja_tiers_skipped_nonmonotonic=0,
                from_listing=False)
     NEAR_COLORS.clear()
 

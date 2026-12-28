@@ -81,9 +81,11 @@ def rows_for_listing(cfg, item, snapshot_at):
 
         common = dict(competitor_id=getattr(item, "competitor_id", None) or cfg["id"], brand=brand, style_no=item.style,
                       color=color, size=size, scraped_at=snapshot_at, product_url=item.url)
-        rows.append({**common, "quantity": 1, "price": base})
+        est = {"is_estimate": True} if getattr(v, "estimate", False) else {}      # sirf andaze wali rows pe flag (baaki default False)
+        rows.append({**common, "quantity": 1, "price": base, **est})
 
         for t in v.tiers + item.tiers:                 # variant ke + poore product ke tiers
+            cart = t.get("cart_min", t["min_value"] if t["tier_type"] == "cart_value" else None)   # cart-value tier ka $ threshold
             price = tier_price(t, base)
             if price is None or not (MIN_PRICE <= price <= MAX_PRICE):
                 continue
@@ -94,7 +96,8 @@ def rows_for_listing(cfg, item, snapshot_at):
             if qty is None:
                 notes.append(f"skipped {t['tier_type']} tier: {t.get('raw_label')}")
             elif qty > 1:
-                rows.append({**common, "quantity": qty, "price": price})
+                rows.append({**common, "quantity": qty, "price": price, **({"is_estimate": True} if t.get("estimate") else {}),
+                             **({"cart_min": money(cart)} if cart is not None else {})})
     if not_cheaper:
         notes.append(f"{not_cheaper} tier rows skipped (tier price >= 1 pc price)")
     if out_of_stock:
@@ -107,7 +110,9 @@ def summary_lines(scraped, rows):
     head = (f"summary: brand={RUN['brand']} tshirts_found={RUN['found']} scraped={scraped} rows={rows} "
             f"skipped_non_tshirt={len(RUN['skipped'])} unmatched={len(RUN['unmatched'])} "
             f"login_required={RUN['login_required']} login_tiers_hidden={RUN['login_tiers_hidden']} "
-            f"bulk_needs_cart={RUN['bulk_needs_cart']} jiffy_cart_discount_table={RUN['jiffy_cart_discount_table']}")
+            f"bulk_needs_cart={RUN['bulk_needs_cart']} jiffy_cart_discount_table={RUN['jiffy_cart_discount_table']} "
+            f"ninja_tiers_exact={RUN['ninja_tiers_exact']} ninja_tiers_estimate={RUN['ninja_tiers_estimate']} "
+            f"ninja_tiers_skipped_nonmonotonic={RUN['ninja_tiers_skipped_nonmonotonic']}")
     near = [f"near_colors (Black/White NAHI maane): {', '.join(sorted(NEAR_COLORS))}"] if NEAR_COLORS else []
     return ([head] + near + [f"unmatched: {u}" for u in RUN["unmatched"]]
             + [f"issue: {i}" for i in RUN["issues"]]

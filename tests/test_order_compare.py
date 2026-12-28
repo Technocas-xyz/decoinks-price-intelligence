@@ -131,7 +131,9 @@ def test_response_shape_and_competitor_order(client):
                                 {"id": "COMP999", "name": "COMP999", "cost": False, "supplier": False}]                           # duplicate hata, order wahi
     assert [list(ln["prices"]) for ln in d["lines"]] == [["COMP002", "COMP001", "COMP999"]] * 2
     assert d["lines"][0]["prices"]["COMP999"] is None and d["lines"][1]["prices"]["COMP002"] is None
-    assert set(d) == {"competitors", "lines"} and set(d["lines"][0]) == {"prices"}
+    assert set(d) == {"competitors", "lines", "cart"} and set(d["lines"][0]) == {"prices"}      # cart = cart-value sellers ka {value, tier}
+    assert d["cart"] == {}                                    # Ninja ab line_value hai: cart-value seller koi nahi
+    assert set(d["lines"][0]["prices"]["COMP001"]) == {"unit_price", "tier_qty", "scraped_at", "estimate", "cart_tier"}
     assert compare(client, []).json()["lines"] == []
 
 

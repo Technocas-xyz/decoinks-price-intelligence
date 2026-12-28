@@ -97,6 +97,7 @@ competitors:
   # product_urls (testing): {Gildan: [...], BELLA+CANVAS: [...]} -> discovery skip, sirf ye URLs.
   - id: COMP001
     key: ninja
+    tier_basis: line_value       # Ninja: tier us LINE ki value (qty x qty1) se (per-line min_qty = ceil(cart_min / qty1)); cart_value = poore order ke cart total se
     name: Ninja Blanks
     adapter: shopify
     base_url: "https://ninjatransfers.com"
@@ -119,6 +120,7 @@ competitors:
       Independent Trading Co.: "https://ninjatransfers.com/collections/independent-trading-co"
   - id: COMP002
     key: blankapparel
+    tier_basis: quantity       # cart_value = tier poore order ke cart total se (order page); quantity = line qty se
     name: Blank Apparel
     adapter: blankapparel
     base_url: "https://www.blankapparel.com"
@@ -143,6 +145,7 @@ competitors:
       Independent Trading Co.: "https://www.blankapparel.com/t-shirts/independent-trading"
   - id: COMP003
     key: shirtspace
+    tier_basis: cart_value       # cart_value = tier poore order ke cart total se (order page); quantity = line qty se
     name: ShirtSpace
     adapter: shirtspace
     base_url: "https://www.shirtspace.com"
@@ -175,6 +178,7 @@ competitors:
   # Jiffy: product pages (*.html) robots mein allowed; /api, /cart, /checkout, filter params (?size= ...) NAHI. Proxy nahi.
   - id: COMP004
     key: jiffy
+    tier_basis: cart_value       # cart_value = tier poore order ke cart total se (order page); quantity = line qty se
     name: Jiffy
     adapter: jiffy
     base_url: "https://www.jiffy.com"
@@ -199,6 +203,7 @@ competitors:
       Independent Trading Co.: "https://www.jiffy.com/brands/independent-trading/all-products"
   - id: COMP005
     key: blankstyle
+    tier_basis: cart_value       # cart_value = tier poore order ke cart total se (order page); quantity = line qty se
     name: Blankstyle
     adapter: blankstyle
     base_url: "https://www.blankstyle.com"

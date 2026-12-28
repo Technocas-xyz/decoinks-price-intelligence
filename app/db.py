@@ -9,8 +9,8 @@ scrape_runs sirf operations log hai (kaunsi site chali/fail hui) — pricing dat
 import re
 from datetime import datetime, timezone
 
-from sqlalchemy import (JSON, BigInteger, CheckConstraint, DateTime, Integer, Numeric, String,
-                        Text, UniqueConstraint, create_engine, func)
+from sqlalchemy import (JSON, BigInteger, Boolean, CheckConstraint, DateTime, Integer, Numeric, String,
+                        Text, UniqueConstraint, create_engine, false, func, inspect)
 from sqlalchemy.engine import make_url
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, sessionmaker
 
@@ -47,6 +47,8 @@ class CompetitorPriceHistory(Base):
     price: Mapped[float] = mapped_column(Numeric(12, 2))                 # UNIT price USD
     scraped_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), index=True)
     product_url: Mapped[str | None] = mapped_column(Text)
+    is_estimate: Mapped[bool | None] = mapped_column(Boolean, default=False, server_default=false())   # Jiffy: table se andaza, exact nahi
+    cart_min: Mapped[float | None] = mapped_column(Numeric(12, 2))       # cart-value tier ka cart_min ($150); NULL = qty-1 / quantity tier / purani row
 
 
 class ScrapeRun(Base):
@@ -74,6 +76,7 @@ PG_COLUMNS = {
     "color": ("character varying", "NO", "100"), "size": ("character varying", "NO", "30"),
     "quantity": ("integer", "NO", None), "price": ("numeric", "NO", "12,2"),
     "scraped_at": ("timestamp with time zone", "NO", None), "product_url": ("text", "YES", None),
+    "is_estimate": ("boolean", "YES", None), "cart_min": ("numeric", "YES", "12,2"),
 }
 
 
@@ -138,7 +141,15 @@ def init_db():
         with engine.begin() as conn:
             for stmt in schema_statements():
                 conn.exec_driver_sql(stmt)
+            conn.exec_driver_sql("ALTER TABLE competitor_price_history ADD COLUMN IF NOT EXISTS is_estimate BOOLEAN DEFAULT FALSE")   # purani table
+            conn.exec_driver_sql("ALTER TABLE competitor_price_history ADD COLUMN IF NOT EXISTS cart_min NUMERIC(12,2)")
             problems = pg_schema_problems(conn)
         if problems:
             raise RuntimeError("PostgreSQL competitor_price_history schema.sql se match nahi karti: " + "; ".join(problems))
     Base.metadata.create_all(engine)       # existing tables skip hote hain
+    if engine.dialect.name == "sqlite":    # purani SQLite table mein is_estimate nahi: ALTER
+        have = {c["name"] for c in inspect(engine).get_columns("competitor_price_history")}
+        for name, ddl in (("is_estimate", "BOOLEAN DEFAULT 0"), ("cart_min", "NUMERIC(12,2)")):
+            if name not in have:
+                with engine.begin() as conn:
+                    conn.exec_driver_sql(f"ALTER TABLE competitor_price_history ADD COLUMN {name} {ddl}")

@@ -564,3 +564,32 @@ Kuch ShirtSpace colour pages (Tultex T202 White, saare LAT, Augusta 1790 / 791) 
 - Wajah: discount poore cart value pe lagta hai (~1-2%, checkout pe) aur per-item price table se nahi nikalta (cart test: $2,312 cart -> White XL 2.79 -> 2.75, Black XL 2.99 -> 2.93).
 - Table parse sirf info ke liye: run summary mein jiffy_cart_discount_table=1.
 - Order page aur bulk page ke legend mein note: Jiffy whole-cart discount included nahi.
+
+## Jiffy qty-1 + bulk tiers: naya rule (exact / estimate)
+
+- Policy (jiffy.com/shipping): cart total pe % discount, har product ka apna cap. Product page ki 'Cart above' table + savings box (MSRP row = column base) se qty-1 aur S-XL tiers nikalte hain. Koi cart / login / extra request nahi.
+- Page discounted ho (page_S < base - 0.01): factor = base_white / page_S_white (White page ho to), warna column base / page_S. White S-XL (page == page_S) qty-1 = base EXACT; baaki sizes/colors round(page * factor, 2) ESTIMATE.
+- Tiers sirf S-XL: min_qty = ceil(cart_min / qty1). qty1 == base to table price EXACT, warna round(qty1 * tier / base, 2) ESTIMATE. 2XL+ pe tiers nahi.
+- DB: competitor_price_history.is_estimate (nullable boolean, default false); init_db purani SQLite/Postgres table pe ALTER karta hai. API: /matrix rows[].estimates, /api/order-compare prices[].estimate. UI + Excel: estimate pe '~'.
+- Savings box (base) ke bina page (purane saved fixtures) pe tiers nahi bante, sirf qty-1 (exact).
+- Pichla 'tiers SAVE NAHI' correction ab is rule se replace hai.
+
+## Order page: cart-value tier poore order se
+
+- settings.yaml: tier_basis = cart_value (Ninja, ShirtSpace, Jiffy, Blankstyle) / quantity (Blank Apparel); S&S koi tier_basis nahi (per-line).
+- /api/order-compare: cart_value = sum(line qty x qty-1 price); tier = saved cart_min thresholds mein highest <= cart_value; har line pe wahi tier (us line ka us tier pe price na ho to qty-1). Response mein prices[].cart_tier aur top-level cart {seller: {value, tier}} (naye fields).
+- DB: competitor_price_history.cart_min NUMERIC(12,2) NULL (init_db purani SQLite/Postgres table pe ALTER). Purani rows (cart_min NULL) pe per-line quantity logic pehle jaisa; naye cart_min ke liye ek baar re-scrape chahiye.
+- UI: seller header ke neeche 'Cart tier: $150+'.
+
+## Ninja cart tiers: exact / estimate (Jiffy jaisa)
+
+- Policy: 'Volume discounts up to 50% off, orders $99+' + 'Buy More Save More' table (White / Colors, sizes S - XL). Base = column ka 'Starting at' price (page pe na mile to column ka pehla tier price).
+- Shared helper base.cart_tiers (Jiffy bhi): min_qty = ceil(cart_min / qty1); qty1 == base (+-0.01) to table price EXACT, warna round(qty1 * tier / base, 2) ESTIMATE (is_estimate). 'Sirf from-variant' rule hata; S-XL ke saare sizes. 2XL+ pe tiers nahi.
+- Monotonic guard (Ninja): jo tier price pichle saved tier / qty1 se >= ho skip. Summary: ninja_tiers_exact / ninja_tiers_estimate / ninja_tiers_skipped_nonmonotonic.
+- cart_min save hota hai, order page pe tier poore cart se (cart_value seller).
+
+## Ninja correction: tier sirf base-price size ko, line value se
+
+- Cart evidence (G500 White S x50 + XL x50 + 2XL x50, cart $517): S 2.59 -> 2.58, XL 2.65 / 2XL 5.11 koi discount nahi; tier us LINE ki value (qty x qty1) se, cart total se nahi (S line $129.50 -> $99 tier, $500 tier nahi).
+- shopify.add_cart_tiers: sirf EXACT size (qty1 == base +-0.01) ko tiers (monotonic guard rehta hai); estimate tiers band, baaki S-XL + 2XL+ sirf qty1. ninja_tiers_estimate ab hamesha 0.
+- settings.yaml: Ninja (COMP001) tier_basis: line_value (per-line min_qty = ceil(cart_min / qty1)); Jiffy / ShirtSpace / Blankstyle cart_value; Blank Apparel quantity. Pichla 'Ninja cart_value' / estimate section isse replace.

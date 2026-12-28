@@ -305,20 +305,21 @@ def matrix(brand: str, style_no: str, color: str, size: str,
         for r in latest_snapshot_rows(s, brand, style_no, color, size):
             by_comp.setdefault(r.competitor_id, []).append(r)
     latest_at = None
-    table = {}
+    table, est = {}, {}
     for cid in ids:
         rows = by_comp.get(cid, [])
         if rows:
             at = rows[0].scraped_at
             latest_at = at if latest_at is None or at > latest_at else latest_at
-        table[cid] = {}
+        table[cid], est[cid] = {}, {}
         for q in qtys:
             hit = applicable(rows, q)                      # us size ki rows se hi tier; row na ho to None
             table[cid][q] = Decimal(hit.price) if hit else None
+            est[cid][q] = bool(hit and hit.is_estimate)    # Jiffy: table se andaza (UI "~")
     return {
         "brand": brand, "style_no": style_no, "color": color, "size": size,
         "competitors": [{"id": c, "name": NAMES.get(c, c)} for c in ids],
-        "rows": [{"quantity": q, "prices": [table[c][q] for c in ids]} for q in qtys],
+        "rows": [{"quantity": q, "prices": [table[c][q] for c in ids], "estimates": [est[c][q] for c in ids]} for q in qtys],
         "latest_scraped_at": latest_at,
     }
 
@@ -444,11 +445,49 @@ def save_layout(body: LayoutBody):
     return {"ok": True, "page": page}
 
 
+CART_SELLERS = {c["id"] for c in config.competitors(enabled_only=False) if c.get("tier_basis") == "cart_value"}   # Ninja, ShirtSpace, Jiffy, Blankstyle
+
+
+def qty1_row(rows):
+    return next((r for r in rows if r.quantity == 1), None)
+
+
+def cart_info(cid, items, cache):
+    """
+    Cart-value seller: tier poore order ke cart total se. cart_value = sum(line qty x qty-1 price) (jin lines ka price hai);
+    tier = rows mein saved cart_min thresholds mein se highest jo <= cart_value (None = koi nahi / cart_min saved nahi).
+    """
+    value, thresholds = Decimal(0), set()
+    for it in items:
+        rows = cache[(it.brand, it.style.strip().lower(), it.color, it.size)].get(cid, [])
+        q1 = qty1_row(rows)
+        if q1 is not None:
+            value += it.qty * Decimal(str(q1.price))
+        thresholds |= {Decimal(str(r.cart_min)) for r in rows if r.cart_min is not None}
+    return value, max((t for t in thresholds if t <= value), default=None)
+
+
+def pick_row(cid, rows, qty, tier):
+    """
+    (row, cart_tier). Cart-value seller + line ke rows mein cart_min ho: chuna hua cart tier ka price, line ka us tier pe price na
+    ho to qty-1. cart_min wali rows na ho (purani rows) ya quantity seller: pehle jaisa per-line tier (applicable).
+    """
+    tiers = [r for r in rows if r.cart_min is not None]
+    if cid not in CART_SELLERS or not tiers:
+        return applicable(rows, qty), None
+    hit = next((r for r in tiers if tier is not None and Decimal(str(r.cart_min)) == tier), None)
+    if hit is not None:
+        return hit, tier
+    return qty1_row(rows) or applicable(rows, qty), None
+
+
 @app.post("/api/order-compare")
 def order_compare(body: OrderCompareBody):
     """
-    Har item x har competitor: us EXACT variant ka unit price, qty tak ka sabse bada tier (quantity <= qty).
-    Competitor ke paas wo variant na ho to None (kabhi 0 ya doosre size / color ka price nahi). Lines item order mein.
+    Har item x har competitor: us EXACT variant ka unit price. Quantity sellers (Blank Apparel, S&S): qty tak ka sabse bada tier
+    (quantity <= qty). Cart-value sellers (tier_basis: cart_value): tier poore order ke cart total se, har line pe wahi tier
+    (discount whole-cart pe lagta hai). Competitor ke paas wo variant na ho to None (kabhi 0 ya doosre size / color ka price nahi).
+    Lines item order mein. "cart": {seller: {value, tier}} sirf cart-value sellers ka.
     """
     if len(body.items) > MAX_ORDER_ITEMS:
         raise HTTPException(422, f"max {MAX_ORDER_ITEMS} items")
@@ -459,10 +498,15 @@ def order_compare(body: OrderCompareBody):
             key = (it.brand, it.style.strip().lower(), it.color, it.size)
             if key not in cache:
                 cache[key] = variant_rows_by_competitor(s, *key, ids)
-            prices = {}
-            for cid in ids:
-                hit = applicable(cache[key].get(cid, []), it.qty)
-                prices[cid] = None if hit is None else {
-                    "unit_price": float(hit.price), "tier_qty": hit.quantity, "scraped_at": hit.scraped_at.isoformat()}
-            lines.append({"prices": prices})
-    return {"competitors": [comp_info(c) for c in ids], "lines": lines}
+    carts = {cid: cart_info(cid, body.items, cache) for cid in ids if cid in CART_SELLERS}
+    for it in body.items:
+        key = (it.brand, it.style.strip().lower(), it.color, it.size)
+        prices = {}
+        for cid in ids:
+            hit, tier = pick_row(cid, cache[key].get(cid, []), it.qty, carts.get(cid, (0, None))[1])
+            prices[cid] = None if hit is None else {
+                "unit_price": float(hit.price), "tier_qty": hit.quantity, "scraped_at": hit.scraped_at.isoformat(),
+                "estimate": bool(hit.is_estimate), "cart_tier": float(tier) if tier is not None else None}
+        lines.append({"prices": prices})
+    cart = {cid: {"value": float(v), "tier": float(t) if t is not None else None} for cid, (v, t) in carts.items()}
+    return {"competitors": [comp_info(c) for c in ids], "lines": lines, "cart": cart}

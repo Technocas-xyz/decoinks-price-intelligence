@@ -7,17 +7,18 @@ Jiffy (custom site). Browser nahi, sirf httpx. /api kabhi call nahi hota (robots
 - Product page: <url>?ac=<Color> us color ka blank page deta hai (ac param robots mein disallow nahi; size=/colorGroup= wale
   filter params hum use nahi karte). Har size ke qty input mein data-color/size/amount/variant-id hota hai = 1 pc price.
   (/custom-printed-tshirts/... pages PRINTED product hain, unke prices blank nahi: use nahi karte.)
-- Bulk Buyers ("Cart above $99 / $150 ... $3,800" table): tiers SAVE NAHI hote, sirf qty-1 price. Jiffy ka bulk discount poore cart
-  value pe lagta hai (checkout pe ~1-2%) aur per-item price table se nahi nikalta (cart test: $2,312 cart -> White XL 2.79 -> 2.75,
-  Black XL 2.99 -> 2.93). Table sirf info ke liye parse hoti hai: RUN["jiffy_cart_discount_table"] = 1 (summary).
+- Jiffy policy (jiffy.com/shipping): cart total pe % discount, har product ka apna cap. Product page ki "Cart above" table + savings
+  box (column base) se qty-1 aur S-XL tiers nikalte hain; jo exact nahi wo estimate (is_estimate, UI "~"). Koi cart / login nahi.
 """
 import json
+import math
 import re
+from decimal import ROUND_HALF_UP, Decimal
 from urllib.parse import parse_qs, quote, urlparse
 
 from app.config import SETTINGS
 from app.normalize import match_color
-from app.scrapers.base import (RUN, ScrapedListing, ScrapedVariant, classify, client_for, crawl_listing,
+from app.scrapers.base import (RUN, ScrapedListing, ScrapedVariant, cart_tiers, classify, client_for, crawl_listing,
                                items_for, money_in, note_issue, style_from_url, text_of, try_get)
 
 def _products(node):
@@ -89,23 +90,88 @@ def has_cart_discount_table(html):
     return bool(columns and tiers)
 
 
-def build_variants(html, color):
+TIER_SIZES = {"S", "M", "L", "XL"}                     # bulk table sirf "For sizes S - XL" pe
+CENT = Decimal("0.01")
+
+
+def d2(x):
+    return Decimal(str(x)).quantize(CENT, ROUND_HALF_UP)
+
+
+def parse_column_bases(html):
+    """Savings box ("MSRP" row): har column (White / Gray / Colors from) ka base = original-amount -> [Decimal] (table order)."""
+    def cls(name):                                     # class attribute mein kahin bhi (order / extra classes / newline chalte hain)
+        return rf'<div[^>]*class="[^"]*{name}(?![\w-])[^"]*"[^>]*>'
+    rx = (cls("product-details-savings__color") + r'\s*[^<]*?\s*</div>\s*' + cls("product-details-savings__msrp_value")
+          + r'.*?</div>\s*' + cls("product-details-savings__original-amount") + r'\s*\$([\d,.]+)')
+    return [Decimal(m.replace(",", "")) for m in re.findall(rx, html, re.S | re.I)]
+
+def column_base(columns, bases, vid):
+    """Variant id kis table column mein hai -> (column index, us column ka base); nahi to (None, None)."""
+    col = next((n for n, ids in enumerate(columns) if vid in ids), None)
+    ok = col is not None and len(bases) == len(columns)
+    return (col, bases[col]) if ok else (None, None)
+
+
+def page_s_and_base(html, color):
+    """Is color ka S size page price aur uske table column ka base: (page_S, base) (jo na mile None)."""
+    columns, _ = parse_bulk_table(html)
+    bases = parse_column_bases(html)
+    for i in parse_inputs(html):
+        if match_color(i["color"]) == color and i["size"].upper() == "S" and i["pack"] == "1" and i["amount"]:
+            return Decimal(i["amount"]), column_base(columns, bases, i["vid"])[1]
+    return None, None
+
+
+def build_variants(html, color, white_html=None):
     """
-    Ek color page -> ScrapedVariants: SIRF 1 pc price (qty 1). Bulk Buyers table ke tiers SAVE NAHI hote: Jiffy ka bulk discount poore
-    cart value pe lagta hai (checkout pe chhota ~1-2%) aur per-item price table se nahi nikalta (cart test: $2,312 cart -> White XL
-    2.79 -> 2.75, Black XL 2.99 -> 2.93; table ke "from" price / $ discount se ye match nahi hota).
+    Ek color page -> ScrapedVariants: qty-1 price + (S-XL ke) bulk tiers. Jiffy cart-total pe % discount deta hai (product ka apna cap,
+    jiffy.com/shipping); product page ki "Cart above" table usi product ke tiers dikhati hai (column base ke liye). Sirf is page ka HTML.
+    1. base = column ka base (savings box), page_S = us color ka S price. Page discounted (page_S < base - 0.01) ho to
+       factor = base_white / page_S_white (White page ho to), warna base / page_S. Warna page seedha qty-1 (EXACT).
+       White S-XL jinka page == page_S: qty-1 = base (EXACT). Baaki sab = round(page * factor, 2) (ESTIMATE).
+    2. Tiers (sirf S-XL): min_qty = ceil(cart_min / qty1). qty1 == base (+-0.01): table price seedha (EXACT),
+       warna round(qty1 * tier / base, 2) (ESTIMATE). Tier price qty1 se kam na ho to skip.
     """
-    if has_cart_discount_table(html):
+    columns, tiers = parse_bulk_table(html)
+    bases = parse_column_bases(html)
+    if columns and tiers:
         RUN["jiffy_cart_discount_table"] = 1
+    page_s, base_c = page_s_and_base(html, color)
+    discounted = base_c is not None and page_s is not None and page_s < base_c - CENT
+    factor = base_c / page_s if discounted else None
+    if discounted and color != "White" and white_html:       # White page ho to uska factor (cart evidence se match)
+        w_s, w_base = page_s_and_base(white_html, "White")
+        if w_s and w_base and w_s < w_base - CENT:
+            factor = w_base / w_s
     out = []
     for i in parse_inputs(html):
         if match_color(i["color"]) != color:
             continue                                   # page fallback color (jaise Red) ya doosra color
         amount = i["amount"] if i["pack"] == "1" else ""
+        qty1, est, vtiers = amount or None, False, []
+        if amount:
+            page = Decimal(amount)
+            if discounted:
+                if color == "White" and i["size"].upper() in TIER_SIZES and page == page_s:
+                    qty1 = base_c                      # EXACT
+                else:
+                    qty1, est = d2(page * factor), True
+            else:
+                qty1 = page                            # normal page: EXACT
+            col, base = column_base(columns, bases, i["vid"])
+            if tiers and base and i["size"].upper() in TIER_SIZES:
+                vtiers = size_tiers(qty1, base, est, col, tiers)
         out.append(ScrapedVariant(source_variant_id=i["vid"], color_raw=i["color"], size_raw=i["size"],
-                                  regular_price=amount or None, in_stock=stock_flag(i["stock"]),
-                                  null_reason=None if amount else "variant price page pe nahi (ya pack price)"))
+                                  regular_price=str(qty1) if qty1 is not None else None, in_stock=stock_flag(i["stock"]),
+                                  null_reason=None if amount else "variant price page pe nahi (ya pack price)",
+                                  tiers=vtiers, estimate=est))
     return out
+
+
+def size_tiers(qty1, base, est, col, tiers):
+    """Ek size ke Jiffy tiers: shared base.cart_tiers (column col ke prices); monotonic guard nahi (Jiffy ki table decreasing hai)."""
+    return cart_tiers(qty1, base, est, [(cart, prices[col]) for cart, prices in tiers])[0]
 
 
 def page_color_names(html):
@@ -153,7 +219,7 @@ def build_listing(url, pages, style=None, title=""):
                              title=title or url.rsplit("/", 1)[-1], method="jiffy_html")
     listing.style = style or style_from_url(url)
     for color, html in pages.items():
-        listing.variants += build_variants(html, color)
+        listing.variants += build_variants(html, color, pages.get("White") if color != "White" else None)
     return listing
 
 

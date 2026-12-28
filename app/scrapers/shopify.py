@@ -6,10 +6,11 @@ usse S-XL variants pe cart_value tiers lagte hain (pipeline unhe quantity mein b
 Yahan sirf Gildan 5000 dhoondte hain; color filter pipeline karti hai.
 """
 import re
+from decimal import Decimal
 from urllib.parse import parse_qs, urljoin, urlparse
 
 from app.normalize import expand_sizes, match_color, norm_size
-from app.scrapers.base import (RUN, ScrapedListing, ScrapedVariant, classify, client_for, is_from_variant,
+from app.scrapers.base import (RUN, ScrapedListing, ScrapedVariant, cart_tiers, classify, client_for,
                                note_issue, try_get)
 
 
@@ -68,25 +69,41 @@ def parse_cart_tiers(html):
     return cols, (expand_sizes(f"{note.group(1)}-{note.group(2)}") if note else [])
 
 
+def parse_starting_at(html, n_columns):
+    """
+    Page ka "Starting at $X" price har table column (White, Colors) ka base: column order mein, tabhi jab utne hi prices hon
+    jitne columns. Na mile / count alag ho to [] (caller column ka pehla tier price base maanta hai).
+    """
+    found = re.findall(r"starting\s+at[^$<]{0,80}(?:<[^>]*>\s*)*\$\s*([\d,]+(?:\.\d+)?)", html, re.I)
+    return [Decimal(x.replace(",", "")) for x in found] if len(found) == n_columns else []
+
+
 def add_cart_tiers(listing, html):
     """
-    Table ke cart_value tiers lagao, do sharton pe:
-    (1) size note wale sizes (S-XL) mein ho; 2XL+ pe nahi.
-    (2) variant us column ka 'from' variant ho: table har group (White / Colors) ka sabse sasta price dikhati hai,
-        to tier sirf us variant pe jiska 1 pc price column ke pehle tier price ke barabar ho (+-$0.01).
-        e.g. G500 Black M ($2.84) pe Colors $2.28 nahi lagta; G200 Black S ($3.26) pe Colors $3.85 nahi.
+    Ninja "Buy More Save More" (orders $99+): tiers SIRF base-price size ko (cart evidence: G500 White S x50 -> 2.58, XL 2.65 / 2XL 5.11
+    ko koi discount nahi) aur us LINE ki value (qty x qty1) se lagte hain (order page: tier_basis line_value, per-line min_qty).
+    base = column ("White" / "Colors") ka "Starting at" price (page pe na ho to column ka pehla tier price). Variant ka 1 pc price base
+    ke +-0.01 mein ho (EXACT) to hi table prices (base.cart_tiers); baaki sab sizes (S-XL ke bhi, 2XL+ ke bhi) sirf qty-1, estimate tiers nahi.
+    Monotonic guard: jo tier price pichle saved tier / qty1 se >= ho skip (Ninja ki table kabhi bade tier pe zyada price dikhati hai).
     """
     cols, sizes = parse_cart_tiers(html)
+    starts = dict(zip(cols, parse_starting_at(html, len(cols))))
     for v in listing.variants:
         if norm_size(v.size_raw) not in sizes:
             continue
         col = v.color_raw.lower() if v.color_raw.lower() in cols else "colors"   # White column / baaki colors
         tiers = cols.get(col, [])
-        if not tiers or not is_from_variant(v.sale_price or v.regular_price, min(tiers)[1]):
+        if not tiers or not (v.sale_price or v.regular_price):
             continue
-        v.tiers += [{"tier_type": "cart_value", "min_value": cart, "unit_price": price,
-                     "raw_label": f"${cart}+ {col}"} for cart, price in tiers]
-
+        base = starts.get(col) or Decimal(min(tiers)[1])
+        qty1 = Decimal(str(v.sale_price or v.regular_price))
+        if abs(qty1 - base) > Decimal("0.01"):
+            continue                                   # base-price size nahi: sirf qty-1 (estimate tiers band)
+        out, stats = cart_tiers(qty1, base, False, tiers, monotonic=True)
+        v.tiers += out
+        RUN["ninja_tiers_exact"] += stats["exact"]
+        RUN["ninja_tiers_estimate"] += stats["estimate"]
+        RUN["ninja_tiers_skipped_nonmonotonic"] += stats["skipped"]
 
 def discover_gildan(cfg, client=None):
     """brand_url (collection) ke /products.json ke saare pages se product dicts yield karo."""
