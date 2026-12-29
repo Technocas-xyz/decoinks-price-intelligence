@@ -10,8 +10,10 @@ from decimal import Decimal
 from urllib.parse import parse_qs, urljoin, urlparse
 
 from app.normalize import expand_sizes, match_color, norm_size
+import httpx
+
 from app.scrapers.base import (RUN, ScrapedListing, ScrapedVariant, cart_tiers, classify, client_for,
-                               note_issue, try_get)
+                               note_category_url_missing, note_issue, try_get)
 
 
 def _option(product, variant, names):
@@ -106,17 +108,26 @@ def add_cart_tiers(listing, html):
         RUN["ninja_tiers_skipped_nonmonotonic"] += stats["skipped"]
 
 def discover_gildan(cfg, client=None):
-    """brand_url (collection) ke /products.json ke saare pages se product dicts yield karo."""
+    """brand_url (collection) + category_urls (extra_urls) ke /products.json ke saare pages se product dicts yield karo."""
     client = client or client_for(cfg)
-    page = 1
-    while True:
-        r = client.get(cfg["brand_url"].rstrip("/") + "/products.json", params={"limit": 250, "page": page})
-        products = r.json().get("products", [])
-        if not products:
-            break
-        yield from products
-        page += 1
-
+    wanted = RUN["categories"]
+    extras = [e for e in cfg.get("extra_urls", []) if wanted is None or set(e["categories"]) & set(wanted)]
+    for entry in [{"url": cfg["brand_url"], "categories": []}, *extras]:
+        page, n = 1, 0
+        try:
+            while True:
+                r = client.get(entry["url"].rstrip("/") + "/products.json", params={"limit": 250, "page": page})
+                products = r.json().get("products", [])
+                if not products:
+                    break
+                n += len(products)
+                yield from products
+                page += 1
+        except (ValueError, PermissionError, httpx.HTTPError):       # category collection nahi mili / JSON nahi: skip (brand_url pe pehle jaisa)
+            if not entry["categories"]:
+                raise
+        if entry["categories"] and n == 0:
+            note_category_url_missing(cfg, entry)
 
 def products_for(cfg, client):
     """product_urls ho to har URL ka <url>.json (testing), warna collection ke saare products (from_listing)."""

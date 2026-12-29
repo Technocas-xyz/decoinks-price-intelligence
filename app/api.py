@@ -136,46 +136,91 @@ def size_sort_key(size):
     return (SIZE_ORDER.index(size), "") if size in SIZE_ORDER else (len(SIZE_ORDER), size)
 
 
+CAT = func.coalesce(P.category, "T-Shirt")          # purani rows (category NULL) = T-Shirt
+
+
 def latest_snapshots(brand=None):
-    """Har competitor + brand ka latest scraped_at (subquery): ek brand ka run doosre brand ka latest nahi chhupata."""
-    q = select(P.competitor_id, P.brand, func.max(P.scraped_at).label("latest_at")).group_by(P.competitor_id, P.brand)
+    """
+    Har competitor + brand + category ka latest scraped_at (subquery): ek brand ya ek category ka run (--category Hoodies)
+    doosre brand / category ka latest nahi chhupata.
+    """
+    q = (select(P.competitor_id, P.brand, CAT.label("category"), func.max(P.scraped_at).label("latest_at"))
+         .group_by(P.competitor_id, P.brand, CAT))
     if brand:
         q = q.where(P.brand == brand)
     return q.subquery()
 
 
 def in_latest(latest):
-    """Join condition: P ki row us (competitor, brand) ke latest snapshot ki hai."""
-    return ((P.competitor_id == latest.c.competitor_id) & (P.brand == latest.c.brand)
+    """Join condition: P ki row us (competitor, brand, category) ke latest snapshot ki hai."""
+    return ((P.competitor_id == latest.c.competitor_id) & (P.brand == latest.c.brand) & (CAT == latest.c.category)
             & (P.scraped_at == latest.c.latest_at))
 
 
-def latest_sizes(s, brand=None, style=None):
-    """Latest snapshots mein is brand + style ke saare sizes, SIZE_ORDER mein."""
+def style_category_map(s):
+    """
+    Ek style = ek category: (brand, STYLE) -> us style ki kisi bhi row ki LATEST non-T-Shirt category (Long Sleeve / Hoodies ...);
+    koi na ho to T-Shirt (style_cat). Purani rows (T-Shirt backfill) aur naye runs (Long Sleeve) dono hon to style ek hi jagah dikhe.
+    """
+    q = (select(P.brand, func.upper(P.style_no), P.category, func.max(P.scraped_at))
+         .where(P.category.is_not(None), P.category != "T-Shirt")
+         .group_by(P.brand, func.upper(P.style_no), P.category))
+    best = {}
+    for brand, style, category, at in s.execute(q):
+        if (brand, style) not in best or str(at) > str(best[(brand, style)][1]):
+            best[(brand, style)] = (category, at)
+    return {k: v[0] for k, v in best.items()}
+
+
+def style_cat(cmap, brand, style):
+    """style_category_map se ek style ki category (default T-Shirt)."""
+    return cmap.get((brand, (style or "").upper()), "T-Shirt")
+
+
+def latest_only(rows):
+    """Ek competitor ki rows mein sirf sabse naye scraped_at wali (do category snapshots mein same style ho to purana nahi)."""
+    by_comp = {}
+    for r in rows:
+        by_comp.setdefault(r.competitor_id, []).append(r)
+    out = []
+    for items in by_comp.values():
+        newest = max(str(r.scraped_at) for r in items)
+        out += [r for r in items if str(r.scraped_at) == newest]
+    return out
+
+
+def latest_sizes(s, brand=None, style=None, category=None):
+    """Latest snapshots mein is brand + style ke saare sizes, SIZE_ORDER mein; category = sirf us category ke styles."""
     latest = latest_snapshots(brand)
-    q = select(P.size).distinct().join(latest, in_latest(latest))
+    q = select(P.size, P.brand, P.style_no).distinct().join(latest, in_latest(latest))
     if brand:
         q = q.where(P.brand == brand)
     if style:
         q = q.where(P.style_no == style)
-    return sorted({v for (v,) in s.execute(q)}, key=size_sort_key)
+    cmap = style_category_map(s) if category else {}
+    return sorted({v for v, b, st in s.execute(q) if not category or style_cat(cmap, b, st) == category}, key=size_sort_key)
 
 
 @app.get("/options")
-def options(brand: str | None = None, style: str | None = None):
+def options(brand: str | None = None, style: str | None = None, category: str | None = None):
     """
     Dropdowns. brands = DB ke saare brands (Gildan, BELLA+CANVAS ...).
     brand diya ho to styles/colors/quantities sirf us brand ke (UI style list brand se filter karta hai).
     sizes = latest snapshots mein brand (+ style) ke sizes, adult -> tall -> youth order mein (size tabs ke liye).
+    category diya ho to saare lists (brands, styles, colors ...) sirf us category ke ("categories" = DB ki categories, sab ke).
     """
     with Session() as s:
+        cmap = style_category_map(s)
+
         def col(c, by_brand=True):
-            q = select(c).distinct()
+            q = select(c, P.brand, P.style_no).distinct()
             if brand and by_brand:
                 q = q.where(P.brand == brand)
-            return sorted({v for (v,) in s.execute(q)})
+            return sorted({v for v, b, st in s.execute(q) if not category or style_cat(cmap, b, st) == category})
+        cats = {style_cat(cmap, b, st) for b, st in s.execute(select(P.brand, P.style_no).distinct())}
         return {"brands": col(P.brand, by_brand=False), "styles": col(P.style_no), "colors": col(P.color),
-                "sizes": latest_sizes(s, brand, style), "quantities": col(P.quantity)}
+                "sizes": latest_sizes(s, brand, style, category), "quantities": col(P.quantity),
+                "categories": [c for c in config.categories() if c in cats]}
 
 
 def variant_filter(brand, style_no, color, size):
@@ -190,7 +235,7 @@ def latest_snapshot_rows(s, brand, style_no, color, size):
     latest = latest_snapshots(brand)
     q = (select(P).join(latest, in_latest(latest))
          .where(*variant_filter(brand, style_no, color, size)).order_by(P.competitor_id, P.quantity))
-    return list(s.scalars(q))
+    return latest_only(s.scalars(q))                 # do category snapshots mein same style: competitor ka naya wala
 
 
 def applicable(rows, qty):
@@ -334,31 +379,36 @@ def natural_key(text):
 
 
 @app.get("/api/catalog")
-def catalog():
-    """Competitors aur brands jinka data latest snapshots mein hai (order page ke dropdowns)."""
+def catalog(category: str | None = None):
+    """Competitors aur brands jinka data latest snapshots mein hai (order page ke dropdowns); category = sirf us category ke."""
     latest = latest_snapshots()
+    q = select(P.competitor_id, P.brand, P.style_no).distinct().join(latest, in_latest(latest))
     with Session() as s:
-        pairs = list(s.execute(select(P.competitor_id, P.brand).distinct().join(latest, in_latest(latest))))
+        cmap = style_category_map(s) if category else {}
+        pairs = [(c, b) for c, b, st in s.execute(q) if not category or style_cat(cmap, b, st) == category]
     return {"competitors": [comp_info(c) for c in sorted({c for c, _ in pairs})],
             "brands": sorted({b for _, b in pairs})}
 
 
 @app.get("/api/catalog/styles")
-def catalog_styles(brand: str):
-    """Is brand ke styles (latest snapshots), natural order mein."""
+def catalog_styles(brand: str, category: str | None = None):
+    """Is brand ke styles (latest snapshots; category diya ho to us category ke), natural order mein."""
     latest = latest_snapshots(brand)
     with Session() as s:
         q = select(P.style_no).distinct().join(latest, in_latest(latest)).where(P.brand == brand)
-        return sorted({v for (v,) in s.execute(q)}, key=natural_key)
+        cmap = style_category_map(s) if category else {}
+        return sorted({v for (v,) in s.execute(q) if not category or style_cat(cmap, brand, v) == category}, key=natural_key)
 
 
 @app.get("/api/catalog/variants")
-def catalog_variants(brand: str, style: str):
+def catalog_variants(brand: str, style: str, category: str | None = None):
     """Brand + style (case-insensitive) ke colors aur sizes (latest snapshots); sizes /options wale order mein."""
     latest = latest_snapshots(brand)
     q = (select(P.color, P.size).distinct().join(latest, in_latest(latest))
          .where(P.brand == brand, func.lower(P.style_no) == style.strip().lower()))
     with Session() as s:
+        if category and style_cat(style_category_map(s), brand, style.strip()) != category:
+            return {"colors": [], "sizes": []}                     # ye style doosri category ka hai
         rows = list(s.execute(q))
     return {"colors": sorted({c for c, _ in rows}), "sizes": sorted({z for _, z in rows}, key=size_sort_key)}
 
@@ -386,7 +436,7 @@ def variant_rows_by_competitor(s, brand, style, color, size, ids):
                 P.competitor_id.in_(ids))
          .order_by(P.competitor_id, P.quantity))
     out = {}
-    for r in s.scalars(q):
+    for r in latest_only(s.scalars(q)):              # do category snapshots mein same style: competitor ka naya wala
         out.setdefault(r.competitor_id, []).append(r)
     return out
 

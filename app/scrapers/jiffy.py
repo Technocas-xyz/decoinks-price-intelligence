@@ -18,7 +18,7 @@ from urllib.parse import parse_qs, quote, urlparse
 
 from app.config import SETTINGS
 from app.normalize import match_color
-from app.scrapers.base import (RUN, ScrapedListing, ScrapedVariant, cart_tiers, classify, client_for, crawl_listing,
+from app.scrapers.base import (RUN, ScrapedListing, ScrapedVariant, cart_tiers, classify, client_for, crawl_brand_listing,
                                items_for, money_in, note_issue, style_from_url, text_of, try_get)
 
 def _products(node):
@@ -227,7 +227,7 @@ def discover_gildan(cfg, client=None):
     """brand_url ke saare listing pages follow karke (url, 'name sku', category) yield karo."""
     client = client or client_for(cfg)
     seen = set()
-    for _, html in crawl_listing(client, cfg["brand_url"]):
+    for _, html in crawl_brand_listing(client, cfg, lambda h: len(listing_products(h))):
         for url, name, sku in listing_products(html):
             if url not in seen:
                 seen.add(url)

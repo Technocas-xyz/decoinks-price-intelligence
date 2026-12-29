@@ -33,15 +33,17 @@ def size_rank(s):
 
 
 def latest_rows(con):
-    """Har competitor + brand ka sirf latest scraped_at wala data (ek brand ka run doosre ko nahi chhupata)."""
+    """Har competitor + brand + category ka sirf latest scraped_at wala data (ek brand / category ka run doosre ko nahi chhupata)."""
     q = """
-    SELECT p.competitor_id, p.brand, p.style_no, p.color, p.size, p.quantity, p.price, p.scraped_at, p.product_url
+    SELECT p.competitor_id, p.brand, p.style_no, p.color, p.size, p.quantity, p.price, p.scraped_at, p.product_url,
+           COALESCE(p.category, 'T-Shirt')
     FROM competitor_price_history p
-    JOIN (SELECT competitor_id, brand, MAX(scraped_at) AS latest_at
-          FROM competitor_price_history GROUP BY competitor_id, brand) l
-      ON p.competitor_id = l.competitor_id AND p.brand = l.brand AND p.scraped_at = l.latest_at
+    JOIN (SELECT competitor_id, brand, COALESCE(category, 'T-Shirt') AS category, MAX(scraped_at) AS latest_at
+          FROM competitor_price_history GROUP BY competitor_id, brand, COALESCE(category, 'T-Shirt')) l
+      ON p.competitor_id = l.competitor_id AND p.brand = l.brand AND COALESCE(p.category, 'T-Shirt') = l.category
+         AND p.scraped_at = l.latest_at
     """      # portable SQL: SQLite + PostgreSQL
-    return [dict(zip(["cid", "brand", "style", "color", "size", "qty", "price", "at", "url"], r))
+    return [dict(zip(["cid", "brand", "style", "color", "size", "qty", "price", "at", "url", "category"], r))
             for r in con.execute(text(q))]
 
 
@@ -77,7 +79,7 @@ def main():
     ws = wb.active
     ws.title = "Summary"
     brands = sorted({r["brand"] for r in rows})
-    ws.append([f"DECOINKS Market Intelligence — {' + '.join(brands)} T-Shirts (White & Black)"])
+    ws.append([f"DECOINKS Market Intelligence — {' + '.join(brands)} T-Shirts / Hoodies / Sweatshirts / Long Sleeve / Tank Tops (White & Black)"])
     ws["A1"].font = Font(bold=True, size=14)
     ws.append([f"Generated: {datetime.now():%Y-%m-%d %H:%M}  |  Prices: USD unit price  |  Source: latest scrape per competitor + brand"])
     ws.append([])
@@ -154,12 +156,12 @@ def main():
 
     # ---------- 5. Raw Data ----------
     raw = [[r["cid"], NAMES.get(r["cid"], r["cid"]), r["brand"], r["style"], r["color"], r["size"],
-            r["qty"], float(r["price"]), str(r["at"])[:19], r["url"]]
+            r["qty"], float(r["price"]), str(r["at"])[:19], r["url"], r["category"]]
            for r in sorted(rows, key=lambda r: (r["cid"], r["brand"], r["style"], r["color"], size_rank(r["size"]), r["qty"]))]
     ws = wb.create_sheet("Raw Data")
     write_sheet(ws, ["competitor_id", "Competitor", "brand", "style_no", "color", "size",
-                     "quantity", "price", "scraped_at (UTC)", "product_url"], raw,
-                [13, 16, 9, 11, 8, 7, 9, 9, 20, 60])
+                     "quantity", "price", "scraped_at (UTC)", "product_url", "category"], raw,
+                [13, 16, 9, 11, 8, 7, 9, 9, 20, 60, 14])
     money_format(ws, 8, 8)
 
     name = f"Competitor_Prices_{datetime.now():%Y-%m-%d}.xlsx"

@@ -29,7 +29,7 @@ STYLES = [
     ("Gildan", "64200", "Unisex Softstyle Tank Top", "T-Shirts - Premium"),                  # tank: hamara rule out
     ("Gildan", "75500", "Unisex Hammer Hooded T-Shirt", "T-Shirts - Premium"),               # hooded: out
     ("Gildan", "18500", "Heavy Blend Hooded Sweatshirt", "Fleece - Core - Hood"),            # category T-Shirts nahi
-    ("Gildan", "9999", "Unisex Mystery T-Shirt", "T-Shirts - Premium"),                      # style hamari table mein nahi
+    ("Gildan", "9999", "Unisex Mystery T-Shirt", "T-Shirts - Premium"),                      # table mein nahi: S&S code hi style (known)
     ("BELLA + CANVAS", "3001", "Unisex Jersey Tee", "T-Shirts - Premium"),
     ("Champion", "CH1000", "Unisex Jersey T-Shirt", "T-Shirts - Premium"),                   # naya brand
     ("ComfortWash by Hanes", "GDH100", "Men's Garment-Dyed T-Shirt", "T-Shirts - Premium"),  # naya brand (Hanes se alag)
@@ -110,16 +110,18 @@ def test_rows_for_both_competitors_with_our_filters(db, xlsx):
         ("COMP009", "Gildan", "67000", "White", "XL", 1): 4.00,                       # case price lower nahi: sirf qty 1
         ("COMP009", "Gildan", "67400", "Black", "L", 1): 7.00, ("COMP009", "Gildan", "67400", "Black", "L", 24): 6.00,
         ("COMP009", "Gildan", "5000", "Black", "S", 1): 2.50,                         # case price nahi: sirf qty 1
+        ("COMP009", "Gildan", "9999", "Black", "S", 1): 2.00,                         # alias nahi: S&S ka apna code (known style)
         ("COMP009", "BELLA+CANVAS", "3001", "White", "2XL", 1): 5.00, ("COMP009", "BELLA+CANVAS", "3001", "White", "2XL", 36): 4.50,
         ("COMP009", "Champion", "CH1000", "Black", "M", 1): 6.00, ("COMP009", "Champion", "CH1000", "Black", "M", 24): 5.50,
         ("COMP009", "ComfortWash by Hanes", "GDH100", "White", "S", 1): 8.00,
         # COMP010: Our Cost, sirf qty 1
         ("COMP010", "Gildan", "67000", "Black", "XL", 1): 3.00, ("COMP010", "Gildan", "67000", "White", "XL", 1): 3.00,
         ("COMP010", "Gildan", "67400", "Black", "L", 1): 5.00, ("COMP010", "Gildan", "5000", "Black", "S", 1): 1.80,
+        ("COMP010", "Gildan", "9999", "Black", "S", 1): 1.00,
         ("COMP010", "BELLA+CANVAS", "3001", "White", "2XL", 1): 3.90, ("COMP010", "Champion", "CH1000", "Black", "M", 1): 4.10,
         ("COMP010", "ComfortWash by Hanes", "GDH100", "White", "S", 1): 5.00,
     }
-    assert res["rows"] == res["new"] == 18
+    assert res["rows"] == res["new"] == 20
 
 
 def test_skip_counts_and_per_brand_summary(db, xlsx):
@@ -129,10 +131,10 @@ def test_skip_counts_and_per_brand_summary(db, xlsx):
     assert s["unknown_brand"] == 1 and dict(s["unknown_brand_names"]) == {"Acme": 1}
     assert s["not_tshirt"] == 3                                                       # tank, hooded, fleece
     assert s["not_black_white"] == 2                                                  # Navy, Black Heather
-    assert s["unmatched_style"] == 1 and dict(s["unmatched_styles"]) == {"Gildan 9999": 1}
+    assert s["unmatched_style"] == 0 and dict(s["unmatched_styles"]) == {}             # 9999: S&S code hi style
     assert s["case_not_lower"] == 1
     per = imp.import_file(xlsx, EXPORTED)["per_brand"]
-    assert per[("COMP009", "Gildan")] == (6, 0) and per[("COMP010", "Gildan")] == (4, 0)   # dobara chalane pe nayi 0
+    assert per[("COMP009", "Gildan")] == (7, 0) and per[("COMP010", "Gildan")] == (5, 0)   # dobara chalane pe nayi 0
 
 
 def test_scraped_at_is_export_time_and_reimport_adds_nothing(db, xlsx):
@@ -142,11 +144,11 @@ def test_scraped_at_is_export_time_and_reimport_adds_nothing(db, xlsx):
         count = len(list(s.scalars(select(P))))
     assert stamps == {datetime(2026, 12, 22, 13, 24)}                                 # abhi ka time nahi
     again = imp.import_file(xlsx, EXPORTED)
-    assert again["rows"] == 18 and again["new"] == 0
+    assert again["rows"] == 20 and again["new"] == 0
     with db() as s:
         assert len(list(s.scalars(select(P)))) == count
     other = imp.import_file(xlsx, datetime(2026, 12, 23, tzinfo=timezone.utc))        # naya export time = naya snapshot
-    assert other["new"] == 18
+    assert other["new"] == 20
 
 
 def test_prices_are_decimal_two_places(db, xlsx):
@@ -176,8 +178,10 @@ def test_missing_column_or_sheet_is_a_clear_error(db, tmp_path):
 def test_cli_prints_summary(db, xlsx, capsys):
     imp.main([str(xlsx), "--exported-at", "2026-12-22 18:24+05:00"])
     out = capsys.readouterr().out
-    assert "TOTAL" in out and "unmatched style: Gildan 9999" in out and "inactive" in out
-    assert "new rows inserted: 18" in out
+    assert "TOTAL" in out and "unmatched style:" not in out and "inactive" in out
+    # CLI default = saari categories: 20 (T-Shirt + Long Sleeve, 9999 S&S code ke saath) + 64200 Tank Top (COMP009 + COMP010 qty 1)
+    # + 18500 Hoodie (dono qty 1) = 24. 75500 Hammer Hooded T-Shirt skip.
+    assert "new rows inserted: 24" in out
 
 
 # ---------- config: naye brands ----------

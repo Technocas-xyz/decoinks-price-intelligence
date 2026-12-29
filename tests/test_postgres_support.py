@@ -82,7 +82,7 @@ def test_export_latest_rows(con):
     assert sorted((r["cid"], r["brand"], r["style"]) for r in rows) == [
         ("COMP001", "BELLA+CANVAS", "3001"), ("COMP001", "Gildan", "5000"),
         ("COMP002", "Gildan", "5000"), ("COMP002", "Gildan", "5000L")]
-    assert float(rows[0]["price"]) == 5.0 and set(rows[0]) == {"cid", "brand", "style", "color", "size", "qty", "price", "at", "url"}
+    assert float(rows[0]["price"]) == 5.0 and set(rows[0]) == {"cid", "brand", "style", "color", "size", "qty", "price", "at", "url", "category"}
 
 
 def test_db_label_never_shows_password():

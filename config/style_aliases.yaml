@@ -6,6 +6,24 @@
 
 Gildan:
   "6750l": "6750L"           # S&S Excel: women's triblend
+  # --- Phase 12 (sirf jo pakke hain: Jiffy listing / S&S export se; baaki unmatched report mein, guess nahi) ---
+  "18500": "18500"           # Heavy Blend Hooded Sweatshirt
+  g185: "18500"
+  "18500b": "18500B"          # youth hoodie
+  g185b: "18500B"
+  "18600": "18600"           # Heavy Blend Full-Zip Hooded Sweatshirt
+  g186: "18600"
+  "18600b": "18600B"
+  g186b: "18600B"
+  "18000": "18000"           # Heavy Blend Crewneck Sweatshirt
+  g180: "18000"
+  "18000b": "18000B"          # youth crew
+  g180b: "18000B"
+  sf000: "SF000"             # Softstyle Midweight Fleece Crew
+  "64200": "64200"           # Softstyle Tank Top (S&S export)
+  g642: "64200"
+  "2200": "2200"             # Ultra Cotton Tank Top
+  g220: "2200"
   # --- Heavy Cotton 5000 / G500 ---
   "5000": "5000"
   g500: "5000"

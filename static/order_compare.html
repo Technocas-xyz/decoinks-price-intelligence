@@ -208,7 +208,7 @@
 <script>
 /* ================= CONFIG ================= */
 const API = "";                                 // same-origin: relative paths (/api/...), kisi bhi domain pe chalta hai
-const CATEGORIES = ["T-Shirt"];                  // abhi sirf T-shirts scrape hote hain
+const CATEGORIES = ["T-Shirt", "Hoodies", "Sweatshirts", "Long Sleeve", "Tank Tops"];   // config/settings.yaml target.categories
 const COLORS_DEFAULT = ["White", "Black"];
 
 /* ================= STATE ================= */
@@ -247,6 +247,8 @@ async function loadCatalog(){
     const data = await getJSON("/api/catalog");
     competitors = data.competitors || [];
     brands = data.brands || [];
+    const first = await brandsFor(CATEGORIES[0]);           // default category (T-Shirt) ke brands; data na ho to sab
+    if (first.length) brands = first;
     setStatus(true, "Backend connected");
   } catch(e) {
     setStatus(false, "Backend not reachable");
@@ -256,10 +258,18 @@ async function loadCatalog(){
   renderItems();
 }
 
-async function stylesFor(brand){
+async function stylesFor(brand, category){
   if (!brand) return [];
-  if (!styleCache[brand]) styleCache[brand] = getJSON("/api/catalog/styles?brand=" + encodeURIComponent(brand)).catch(()=>[]);
-  return styleCache[brand];
+  const k = (category || "") + "|" + brand;
+  if (!styleCache[k]) styleCache[k] = getJSON("/api/catalog/styles?brand=" + encodeURIComponent(brand) + (category ? "&category=" + encodeURIComponent(category) : "")).catch(()=>[]);
+  return styleCache[k];
+}
+// Category ke hisaab se brand list (/api/catalog?category=): jis category ka data nahi, wo brand dikhta nahi
+const brandCache = {};
+async function brandsFor(category){
+  if (!category) return brands;
+  if (!brandCache[category]) brandCache[category] = getJSON("/api/catalog?category=" + encodeURIComponent(category)).then(d => d.brands || []).catch(()=>[]);
+  return brandCache[category];
 }
 async function variantsFor(brand, style){
   if (!brand || !style) return {colors:[], sizes:[]};
@@ -294,8 +304,8 @@ function renderItems(){
   body.innerHTML = items.map((it,i) => `
     <tr>
       <td class="num">${i+1}</td>
-      <td><select onchange="items[${i}].category=this.value">${opts(CATEGORIES, it.category)}</select></td>
-      <td><select onchange="onBrand(${i}, this.value)">${opts(brands, it.brand, "Select brand")}</select></td>
+      <td><select onchange="onCategory(${i}, this.value)">${opts(CATEGORIES, it.category)}</select></td>
+      <td><select onchange="onBrand(${i}, this.value)">${opts(it.brandList || brands, it.brand, "Select brand")}</select></td>
       <td><input list="styles${i}" value="${esc(it.style)}" placeholder="Style no." onchange="onStyle(${i}, this.value.trim())">
           <datalist id="styles${i}">${it.styles.map(s=>`<option value="${esc(s)}">`).join("")}</datalist></td>
       <td><select onchange="items[${i}].color=this.value">${opts(it.colors.length?it.colors:COLORS_DEFAULT, it.color, "Color")}</select></td>
@@ -312,10 +322,16 @@ function renderItems(){
   $("totalQty").textContent = `${q} pcs`;
 }
 
+async function onCategory(i, category){
+  const it = items[i];
+  it.category = category; it.brand = ""; it.style = ""; it.color = ""; it.size = ""; it.styles = []; it.colors = []; it.sizes = [];
+  it.brandList = await brandsFor(category);
+  renderItems();
+}
 async function onBrand(i, brand){
   const it = items[i];
   it.brand = brand; it.style = ""; it.color = ""; it.size = ""; it.colors = []; it.sizes = [];
-  it.styles = await stylesFor(brand);
+  it.styles = await stylesFor(brand, it.category);
   renderItems();
 }
 async function onStyle(i, style){
@@ -347,7 +363,7 @@ async function importExcel(input){
       color: pick(r,"color","colour"), size: pick(r,"size").toUpperCase(), qty: Math.max(1, parseInt(pick(r,"qty","quantity"))||1)
     });
     items.push(it); added++;
-    stylesFor(brand).then(s => { it.styles = s; });
+    stylesFor(brand, it.category).then(s => { it.styles = s; });
     variantsFor(brand, it.style).then(v => { it.colors = v.colors||[]; it.sizes = v.sizes||[]; renderItems(); });
   }
   renderItems();

@@ -16,8 +16,10 @@ import math
 from decimal import Decimal, InvalidOperation
 
 from app import config
+from sqlalchemy import select
+
 from app.db import CompetitorPriceHistory, ScrapeRun, Session, describe_db, init_db, now
-from app.normalize import NEAR_COLORS, brand_for_style, match_color, norm_size
+from app.normalize import NEAR_COLORS, brand_for_style, classify_category, match_color, norm_size
 from app.scrapers import blankapparel, blankstyle, jiffy, shirtspace, shopify, sitemap, ssapi
 from app.scrapers.base import RUN, Blocked, reset_run
 
@@ -62,6 +64,8 @@ def rows_for_listing(cfg, item, snapshot_at):
     """Ek product page -> list of row dicts. Galat data yahin filter hota hai."""
     rows, notes, not_cheaper, out_of_stock = [], [], 0, 0
     brand = getattr(item, "brand", None) or cfg.get("brand") or config.brand_names()[0]   # DB brand column (item.brand: Hanes run ke GDH = ComfortWash)
+    category = (getattr(item, "category", None) or RUN["cat_of_style"].get(item.style)       # listing ki / classify ki category
+                or classify_category(item.title or "", item.url or "")[0] or "T-Shirt")
     for v in item.variants:
         color, size = match_color(v.color_raw), norm_size(v.size_raw, item.style)
         if not color:
@@ -79,7 +83,7 @@ def rows_for_listing(cfg, item, snapshot_at):
             notes.append(f"{color}/{size}: price missing/invalid ({base})")
             continue                                   # price nahi to row nahi (NOT NULL)
 
-        common = dict(competitor_id=getattr(item, "competitor_id", None) or cfg["id"], brand=brand, style_no=item.style,
+        common = dict(competitor_id=getattr(item, "competitor_id", None) or cfg["id"], brand=brand, style_no=item.style, category=category,
                       color=color, size=size, scraped_at=snapshot_at, product_url=item.url)
         est = {"is_estimate": True} if getattr(v, "estimate", False) else {}      # sirf andaze wali rows pe flag (baaki default False)
         rows.append({**common, "quantity": 1, "price": base, **est})
@@ -105,6 +109,12 @@ def rows_for_listing(cfg, item, snapshot_at):
     return rows, notes
 
 
+def category_counts():
+    """Run ke category-wise product counts: "T-Shirt:12,Hoodies:3" (wanted categories, 0 bhi dikhte hain)."""
+    cats = RUN["categories"] or list(RUN["by_category"])
+    return ",".join(f"{c}:{RUN['by_category'].get(c, 0)}" for c in cats) or "-"
+
+
 def summary_lines(scraped, rows):
     """Run stats (t-shirts found / scraped / skipped / unmatched / issues) -> errors list ki lines."""
     head = (f"summary: brand={RUN['brand']} tshirts_found={RUN['found']} scraped={scraped} rows={rows} "
@@ -112,9 +122,11 @@ def summary_lines(scraped, rows):
             f"login_required={RUN['login_required']} login_tiers_hidden={RUN['login_tiers_hidden']} "
             f"bulk_needs_cart={RUN['bulk_needs_cart']} jiffy_cart_discount_table={RUN['jiffy_cart_discount_table']} "
             f"blankstyle_sale_prices={RUN['blankstyle_sale_prices']} ninja_tiers_exact={RUN['ninja_tiers_exact']} ninja_tiers_estimate={RUN['ninja_tiers_estimate']} "
-            f"ninja_tiers_skipped_nonmonotonic={RUN['ninja_tiers_skipped_nonmonotonic']}")
+            f"ninja_tiers_skipped_nonmonotonic={RUN['ninja_tiers_skipped_nonmonotonic']} "
+            f"categories={category_counts()} category_url_missing={len(RUN['category_url_missing'])}")
     near = [f"near_colors (Black/White NAHI maane): {', '.join(sorted(NEAR_COLORS))}"] if NEAR_COLORS else []
     return ([head] + near + [f"unmatched: {u}" for u in RUN["unmatched"]]
+            + [f"category_url_missing: {m}" for m in RUN["category_url_missing"]]
             + [f"issue: {i}" for i in RUN["issues"]]
             + [f"skipped: {t}" for t in RUN["skipped"]])
 
@@ -130,7 +142,7 @@ def discard_rows(s, run):
     return f"rolled back {n} rows (adhura snapshot save nahi hua)"
 
 
-def run_competitor(key, limit=None, brand=None):
+def run_competitor(key, limit=None, brand=None, category=None):
     """
     Ek site scrape karo: diya hua brand, ya (brand=None) settings ke saare brands.
     Har brand ka ALAG run = alag snapshot (scraped_at) + alag rollback, isliye BELLA+CANVAS ka fail
@@ -144,20 +156,38 @@ def run_competitor(key, limit=None, brand=None):
         if not bcfg:
             log.info("%s %s: %s ka brand_url nahi -> skip", cfg["id"], cfg["name"], b)
             continue
-        ids.append(run_brand(bcfg, limit))
+        # S&S API (ssapi) abhi purane T-shirt flow pe (Phase 12 categories S&S ke liye Excel import se aati hain)
+        cats = None if cfg.get("adapter") == "ssapi" else [category] if category else config.categories()
+        ids.append(run_brand(bcfg, limit, cats))
         if RUN["blocked"]:                  # site ne rok diya: isi site pe agla brand mat chalao
             log.error("ALERT %s blocked: baaki brands skip", cfg["id"])
             break
     return ids
 
 
-def run_brand(cfg, limit=None):
+SS_IDS = ("COMP009", "COMP010")      # S&S export / API rows: brand ke known style codes
+
+
+def ss_known_styles(brand):
+    """S&S (COMP009 / COMP010) rows mein is brand ke saare style codes (uppercase). DB / table na ho to khali set."""
+    P = CompetitorPriceHistory
+    try:
+        with Session() as s:
+            q = select(P.style_no).distinct().where(P.brand == brand, P.competitor_id.in_(SS_IDS))
+            return {str(v).upper() for (v,) in s.execute(q)}
+    except Exception:  # noqa: BLE001  (known styles sirf madad hai: na milen to purana alias-only matching)
+        return set()
+
+
+def run_brand(cfg, limit=None, categories=None):
     """
     Ek (site, brand) scrape karo. limit = sirf itne products (test ke liye), None = saare.
+    categories = wanted list (run_competitor deti hai); None = purana flow (sirf T-shirt / Long Sleeve, is_tshirt filter).
     Rows ek hi transaction mein: sirf poora run (success/partial/not_found) commit hota hai; failed/blocked pe rollback.
     """
     init_db()
-    reset_run(cfg["brand"])
+    reset_run(cfg["brand"], categories)
+    RUN["known_styles"] = ss_known_styles(cfg["brand"])     # config table + ye = known styles (base.classify)
     key = f"{cfg['id']} [{cfg['brand']}]"
     snapshot_at = now()                     # is (site, brand) run ka ek hi timestamp
     seen = set()                            # duplicate rows rokne ke liye
@@ -207,12 +237,12 @@ def run_brand(cfg, limit=None):
         return run.id
 
 
-def run_all(limit=None, brand=None):
+def run_all(limit=None, brand=None, category=None):
     """Saare enabled competitors, har ek ke saare brands (ya sirf diya hua brand)."""
     for c in config.competitors():
         if c.get("data_from"):              # COMP010 (S&S Our Cost): rows COMP009 ke run se aati hain
             continue
-        run_competitor(c["key"], limit, brand)
+        run_competitor(c["key"], limit, brand, category)
 
 
 if __name__ == "__main__":
@@ -222,7 +252,8 @@ if __name__ == "__main__":
     ap.add_argument("key", nargs="?", help="competitor key (khali = saare enabled)")
     ap.add_argument("--limit", type=int, help="sirf itne products scrape karo (test)")
     ap.add_argument("--brand", choices=config.brand_names(), help="sirf ye brand (khali = saare brands)")
+    ap.add_argument("--category", choices=config.categories(), help="sirf ye category (khali = saari categories)")
     args = ap.parse_args()
     logging.basicConfig(level=logging.INFO)
     print(describe_db())                                   # kaunsa DB (password kabhi nahi)
-    run_competitor(args.key, args.limit, args.brand) if args.key else run_all(args.limit, args.brand)
+    run_competitor(args.key, args.limit, args.brand, args.category) if args.key else run_all(args.limit, args.brand, args.category)

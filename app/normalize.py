@@ -129,6 +129,107 @@ def match_style(text, brand=None, need_alias=True):
     return None
 
 
+def note_category_url_missing(cfg, entry):
+    """Category page nahi mila (404 / "Oh Snap" / 0 products): har category ke liye "Brand/Category/URL" (summary: category_url_missing)."""
+    for category in entry["categories"]:
+        RUN["category_url_missing"].append(f"{cfg.get('brand', '?')}/{category}/{entry['url']}")
+
+
+def page_missing(r):
+    """404 ya "Oh Snap" error page (status 200 ke saath bhi aa sakta hai)."""
+    return getattr(r, "status_code", 200) == 404 or bool(re.search(r"oh snap", (getattr(r, "text", "") or "")[:20000], re.I))
+
+
+def crawl_category_pages(client, cfg, entry, count=None):
+    """
+    Ek category page (+ uske next pages): (page_url, html). 404 / "Oh Snap" / 0 products / robots disallow / network error ->
+    skip, RUN['category_url_missing'] mein note (run crash nahi). Blocked (403 / 429) upar jaata hai (site ne rok diya).
+    count(html) = us page ke products (adapter ki listing parse); None = khali page nahi to 1.
+    """
+    url, seen, total = entry["url"], set(), 0
+    try:
+        while url and url not in seen:
+            seen.add(url)
+            r = client.get(url)
+            if page_missing(r):
+                break
+            total += count(r.text) if count else 1
+            yield url, r.text
+            url = next_page_url(r.text, url)
+    except Blocked:
+        raise
+    except (PermissionError, httpx.HTTPError) as e:
+        note_issue(f"{url}: category page skipped ({e})")
+    if total == 0:
+        note_category_url_missing(cfg, entry)
+
+
+def crawl_brand_listing(client, cfg, count=None):
+    """
+    Brand ki listing (brand_url) + config ke category pages (extra_urls: Hoodies / Sweatshirts / Tank Tops ...): (page_url, html).
+    RUN['categories'] (wanted) ho to sirf wahi category pages jo wanted categories serve karte hain; brand_url tab chhoot jaata hai jab
+    saari wanted categories category pages se hi aati hain (--category Hoodies). Ek URL do categories serve kare to ek hi baar crawl.
+    """
+    wanted = RUN["categories"]
+    extras = [e for e in cfg.get("extra_urls", []) if wanted is None or set(e["categories"]) & set(wanted)]
+    covered = {c for e in extras for c in e["categories"]}
+    if not (wanted and covered >= set(wanted)):
+        yield from crawl_listing(client, cfg["brand_url"])
+    for entry in extras:
+        yield from crawl_category_pages(client, cfg, entry, count)
+
+
+def brand_in_text(text, brand):
+    """Brand ka alias text mein hai? ('Gildan Unisex ...' -> True)."""
+    b = _brand(brand)
+    return bool(b) and has_brand_alias((text or "").lower(), b)
+
+
+def other_brand(title, brand):
+    """Brand settings ke other_brands (sub-brand, e.g. Gildan ka Anvil) mein se jo title mein POORA shabd ho: 'Anvil'; warna None."""
+    t = _words(title)
+    return next((o for o in (_brand(brand) or {}).get("other_brands", []) if _has_word(t, o)), None)
+
+
+def config_styles(brand):
+    """Brand ki style_aliases.yaml table ke canonical styles (known styles ka config hissa)."""
+    return set(STYLE_ALIASES.get(brand, {}).values())
+
+
+def g_code_candidates(token):
+    """
+    Jiffy / site G-code -> S&S code ke candidates (zeros pad karke 4 aur 5 digit): G520 -> 5200 / 52000, G120 -> 1200 / 12000,
+    G642L -> 6420L / 64200L, G6422LCVC -> 6422LCVC / 64220LCVC, G185 -> 1850 / 18500. Sirf candidates: faisla known styles se.
+    """
+    m = re.fullmatch(r"g(\d{3,4})([a-z]*)", token)
+    if not m:
+        return []
+    digits, suffix = m.groups()
+    return [f"{digits.ljust(n, '0')}{suffix}".upper() for n in (4, 5) if len(digits) <= n]
+
+
+def match_known_style(texts, brand, known):
+    """
+    Alias table mein na mile to: text ka code brand ke KNOWN styles (config + S&S export ke codes) mein ho to wahi style (guess nahi).
+    texts = priority order (title pehle, phir sku / URL). Token mein digit ho aur 3+ characters (oz / 50/50 jaise numbers nahi).
+    G-code: padding ka sirf ek candidate known mein ho tabhi (dono hon to doubt -> agla token).
+    """
+    if not known:
+        return None
+    b = _brand(brand) or {}
+    for text in texts:
+        for token in re.findall(r"[a-z0-9]+", (text or "").lower()):
+            if len(token) < 3 or not re.search(r"\d", token):
+                continue
+            direct = next((f.upper() for f in brand_forms(token, b) if f.upper() in known), None)
+            if direct:
+                return direct
+            hits = {c for c in g_code_candidates(token) if c in known}
+            if len(hits) == 1:
+                return hits.pop()
+    return None
+
+
 def _words(text):
     """Lowercase, '-' '/' ko space: 'Short-Sleeve T-Shirts' -> 'short sleeve t shirts'."""
     return " ".join(re.sub(r"[^a-z0-9]+", " ", (text or "").lower()).split())
@@ -185,6 +286,63 @@ def is_tshirt(title, category="", extra=(), exclude=()):
     if extra and hit(t, extra) and not hit(c, T["category_exclude"]):   # brand 'include' (Next Level 'Crew', Hanes 'Beefy-T')
         return True
     return not hit(c, T["category_exclude"]) and hit(c, T["category_include"])   # title mein kuch nahi: category dekho
+
+
+# ---------- Phase 12: category (T-Shirt / Hoodies / Sweatshirts / Long Sleeve / Tank Tops) ----------
+CATEGORIES = T.get("categories") or ["T-Shirt"]                # settings.yaml target.categories (order wahi)
+SKIP_WORDS = ["polo", "pant", "sweatpant", "jogger", "short", "jacket", "anorak", "windbreaker", "coat", "vest", "dress",
+              "hat", "cap", "beanie", "blanket", "mask"]       # in sab ko skip (kisi category mein nahi)
+QUARTER_ZIP = re.compile(r"\b1 4 zip\b|\bquarter zip\b")        # 1/4-zip pullover: skip
+# long sleeve / long-sleeve / longsleeve / lng slv / lng-slv (LAT slug) / "LS Tee"; "L/S" _category_text mein "longsleeve" ban jaata hai
+LONG_SLEEVE = re.compile(r"\blong ?sleeves?\b|\blng ?slv\b|\b(?:ls|l s) (?:t shirt|tshirt|tee)\b")
+LS_SLASH = re.compile(r"\bl\s*/\s*s\b", re.I)          # "L/S Tee" (words mein todne se pehle; "l s" size list se alag rahe)
+
+
+def _category_text(s):
+    """Lowercase words; 'short sleeve' / 'cap sleeve' sleeve ki baat hain, shorts / hat nahi (is_tshirt jaisa). "L/S" -> longsleeve."""
+    s = _words(LS_SLASH.sub(" longsleeve ", s or ""))
+    for phrase in ("short sleeve", "cap sleeve", "sleeve length short", "sleeve style cap"):
+        s = s.replace(phrase, " ")
+    return s
+
+
+def _category_rules(t):
+    """Text mein koi keyword mile to (category, reason): category None = SKIP (reason). Kuch na mile to None."""
+    for w in SKIP_WORDS:
+        if _has_word(t, w):
+            return None, f"skip: {w}"
+    if QUARTER_ZIP.search(t):
+        return None, "skip: 1/4-zip"
+    tee = _has_word(t, "tee") or "t shirt" in t or "tshirt" in t
+    hood = _has_word(t, "hood") or _has_word(t, "hooded") or _has_word(t, "hoodie") or _has_word(t, "hoody")
+    crew = re.search(r"\bcrew(?:neck)?\b|\bcrew neck\b", t)
+    if hood and crew:
+        hood = False                                       # crew / crewneck kabhi Hoodies nahi ("hoodies-sweatshirts/...-crewneck-sweatshirt")
+    if hood:
+        if tee and not re.search(r"sweat ?shirt|pullover|fleece|zip|hoodie|hoody", t):
+            return None, "skip: hooded t-shirt"              # Hammer Hooded T-Shirt: hoodie nahi, tee bhi nahi
+        return "Hoodies", ""
+    if re.search(r"sweat ?shirt|crewneck sweat|crew sweat|fleece crew|terry crew", t) or \
+            (re.search(r"\bcrew(?:neck)?\b", t) and re.search(r"fleece|terry|sweat", t)):
+        return "Sweatshirts", ""
+    if "racerback" in t or _has_word(t, "tank"):
+        return "Tank Tops", ""
+    if LONG_SLEEVE.search(t):
+        return "Long Sleeve", ""
+    return None
+
+
+def classify_category(title, url_path="", category=""):
+    """
+    Product -> (category, reason). Title pehle; title mein koi keyword na ho (aur tee word bhi na) to URL path / collection / tags.
+    Hoodies (hooded sweatshirt, zip hoodie) | Sweatshirts (crewneck / fleece crew) | Long Sleeve | Tank Tops | T-Shirt (baaki tees).
+    category None = SKIP: polo, pants / joggers / shorts, jackets, 1/4-zip, dresses, hats, blankets, masks, hooded t-shirt (reason mein).
+    """
+    t = _category_text(title)
+    hit = _category_rules(t)
+    if hit is None and not (_has_word(t, "tee") or "t shirt" in t or "tshirt" in t):
+        hit = _category_rules(_category_text(f"{category} {url_path}"))
+    return hit if hit is not None else ("T-Shirt", "")
 
 
 NEAR_COLORS = set()   # 'black'/'white' wale naam jo match NAHI hue (e.g. 'Black Heather') -> report mein

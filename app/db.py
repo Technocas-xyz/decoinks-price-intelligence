@@ -48,6 +48,7 @@ class CompetitorPriceHistory(Base):
     scraped_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), index=True)
     product_url: Mapped[str | None] = mapped_column(Text)
     is_estimate: Mapped[bool | None] = mapped_column(Boolean, default=False, server_default=false())   # Jiffy: table se andaza, exact nahi
+    category: Mapped[str | None] = mapped_column(Text)                   # T-Shirt / Hoodies / Sweatshirts / Long Sleeve / Tank Tops; NULL = purani row = T-Shirt
     cart_min: Mapped[float | None] = mapped_column(Numeric(12, 2))       # cart-value tier ka cart_min ($150); NULL = qty-1 / quantity tier / purani row
 
 
@@ -76,7 +77,7 @@ PG_COLUMNS = {
     "color": ("character varying", "NO", "100"), "size": ("character varying", "NO", "30"),
     "quantity": ("integer", "NO", None), "price": ("numeric", "NO", "12,2"),
     "scraped_at": ("timestamp with time zone", "NO", None), "product_url": ("text", "YES", None),
-    "is_estimate": ("boolean", "YES", None), "cart_min": ("numeric", "YES", "12,2"),
+    "is_estimate": ("boolean", "YES", None), "cart_min": ("numeric", "YES", "12,2"), "category": ("text", "YES", None),
 }
 
 
@@ -143,13 +144,21 @@ def init_db():
                 conn.exec_driver_sql(stmt)
             conn.exec_driver_sql("ALTER TABLE competitor_price_history ADD COLUMN IF NOT EXISTS is_estimate BOOLEAN DEFAULT FALSE")   # purani table
             conn.exec_driver_sql("ALTER TABLE competitor_price_history ADD COLUMN IF NOT EXISTS cart_min NUMERIC(12,2)")
+            had_category = conn.exec_driver_sql(
+                "SELECT 1 FROM information_schema.columns WHERE table_schema = current_schema() "
+                "AND table_name = 'competitor_price_history' AND column_name = 'category'").first()
+            conn.exec_driver_sql("ALTER TABLE competitor_price_history ADD COLUMN IF NOT EXISTS category TEXT")
+            if not had_category:                                  # purani table: ab tak sab T-shirts the
+                conn.exec_driver_sql("UPDATE competitor_price_history SET category = 'T-Shirt' WHERE category IS NULL")
             problems = pg_schema_problems(conn)
         if problems:
             raise RuntimeError("PostgreSQL competitor_price_history schema.sql se match nahi karti: " + "; ".join(problems))
     Base.metadata.create_all(engine)       # existing tables skip hote hain
     if engine.dialect.name == "sqlite":    # purani SQLite table mein is_estimate nahi: ALTER
         have = {c["name"] for c in inspect(engine).get_columns("competitor_price_history")}
-        for name, ddl in (("is_estimate", "BOOLEAN DEFAULT 0"), ("cart_min", "NUMERIC(12,2)")):
+        for name, ddl in (("is_estimate", "BOOLEAN DEFAULT 0"), ("cart_min", "NUMERIC(12,2)"), ("category", "TEXT")):
             if name not in have:
                 with engine.begin() as conn:
                     conn.exec_driver_sql(f"ALTER TABLE competitor_price_history ADD COLUMN {name} {ddl}")
+                    if name == "category":                        # purani table: ab tak sab T-shirts the
+                        conn.exec_driver_sql("UPDATE competitor_price_history SET category = 'T-Shirt' WHERE category IS NULL")

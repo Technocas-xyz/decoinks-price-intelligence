@@ -1,6 +1,8 @@
 """Config load karta hai: settings.yaml + environment variables."""
 import os
+import re
 from pathlib import Path
+from urllib.parse import urljoin
 
 import yaml
 from dotenv import load_dotenv
@@ -66,4 +68,43 @@ def brand_cfg(cfg, brand):
     urls = (cfg.get("product_urls") or {}).get(brand) if isinstance(cfg.get("product_urls"), dict) else None
     if not url and not urls:
         return None
-    return {**cfg, "brand": brand, "brand_url": url, "product_urls": urls}
+    out = {**cfg, "brand": brand, "brand_url": url, "product_urls": urls}
+    extra = category_url_entries(cfg, brand, url)
+    if extra:
+        out["extra_urls"] = extra                     # [{"url", "categories"}]: brand_url ke saath crawl (scrapers.base.crawl_brand_listing)
+    return out
+
+
+def brand_slug(cfg, brand_url):
+    """Brand ka us site ka slug, brand_url se (competitor ka brand_slug_re ka pehla group): ".../gildan/t-shirts" -> "gildan". Na mile to None."""
+    m = re.search(cfg["brand_slug_re"], brand_url or "") if cfg.get("brand_slug_re") else None
+    return m.group(1) if m else None
+
+
+def category_url_entries(cfg, brand, brand_url):
+    """
+    Phase 12: competitor ke category_urls se is brand ke category pages -> [{"url": absolute, "categories": [..]}].
+      category_urls.template: {Category: "/{brand}/sweatshirts"}  ({brand} = brand_slug)
+      category_urls[<Brand>]: {Category: url}  per-brand override (slug alag ho); None = us brand ke liye is category ka page nahi
+    Ek URL do categories serve kare (sweatshirts page: Hoodies + Sweatshirts) to ek hi entry (ek hi baar crawl).
+    """
+    spec = cfg.get("category_urls") or {}
+    slug = brand_slug(cfg, brand_url)
+    per_cat = {}
+    for category, tpl in (spec.get("template") or {}).items():
+        if slug and tpl:
+            per_cat[category] = tpl.replace("{brand}", slug)
+    for category, tpl in (spec.get(brand) or {}).items():
+        if tpl:
+            per_cat[category] = tpl.replace("{brand}", slug or "")
+        else:
+            per_cat.pop(category, None)
+    entries = {}
+    for category, tpl in per_cat.items():
+        entries.setdefault(urljoin(cfg.get("base_url", "").rstrip("/") + "/", tpl), []).append(category)
+    return [{"url": u, "categories": c} for u, c in entries.items()]
+
+
+def categories():
+    """settings.yaml target.categories: ['T-Shirt', 'Hoodies', ...] (--category / UI dropdown isi order mein)."""
+    return SETTINGS["target"].get("categories") or ["T-Shirt"]

@@ -15,7 +15,7 @@ from urllib.parse import urljoin, urlparse
 import httpx
 
 from app.config import PROXY_URL, SETTINGS
-from app.normalize import (COMFORTWASH, NEAR_COLORS, excluded_in_text, excluded_style, expand_sizes, is_tshirt, match_brand,
+from app.normalize import (COMFORTWASH, NEAR_COLORS, brand_in_text, classify_category, config_styles, match_known_style, other_brand, excluded_in_text, excluded_style, expand_sizes, is_tshirt, match_brand,
                            match_style)
 
 H = SETTINGS["http"]
@@ -53,6 +53,7 @@ class ScrapedListing:
     tiers: list[dict] = field(default_factory=list)   # poore product ke bulk tiers
     method: str = "http"
     style: str | None = None   # canonical style, e.g. "5000"
+    category: str | None = None   # T-Shirt / Hoodies / ... (None = pipeline classify se / RUN se nikalti hai)
     competitor_id: str | None = None   # None = run ka competitor; S&S "Our Cost" listing pe COMP010 (ssapi adapter)
     brand: str | None = None           # None = run ka brand; Hanes run mein GDH style = "ComfortWash by Hanes" (pipeline set karta hai)
 
@@ -199,16 +200,17 @@ def urls_for(cfg, discover):
 RUN = {"found": 0, "skipped": [], "unmatched": [], "issues": [], "brand": None, "blocked": False,
        "login_required": 0, "login_tiers_hidden": 0, "bulk_needs_cart": 0,   # ek (site, brand) run
        "blankstyle_sale_prices": 0, "ninja_tiers_exact": 0, "ninja_tiers_estimate": 0, "ninja_tiers_skipped_nonmonotonic": 0,   # Ninja cart tiers (summary)
+       "categories": None, "by_category": {}, "cat_of_style": {}, "category_url_missing": [], "known_styles": None,           # Phase 12: wanted categories (None = purana flow), category-wise counts
        "jiffy_cart_discount_table": 0,                                    # Jiffy: page pe whole-cart "Bulk Buyers" table mili (info, tiers save nahi)
        "from_listing": False}   # True = products isi brand ke brand_url listing se aaye (product_urls se nahi)
 
 
-def reset_run(brand=None):
-    """Naye run se pehle stats khali karo; brand = is run ka brand (classify isi brand ki style table use karta hai)."""
+def reset_run(brand=None, categories=None):
+    """Naye run se pehle stats khali karo; brand = is run ka brand (classify isi brand ki style table use karta hai); categories = wanted list (None = purana flow)."""
     RUN.update(found=0, skipped=[], unmatched=[], issues=[], brand=brand, blocked=False, login_required=0,
                login_tiers_hidden=0, bulk_needs_cart=0, jiffy_cart_discount_table=0,
                blankstyle_sale_prices=0, ninja_tiers_exact=0, ninja_tiers_estimate=0, ninja_tiers_skipped_nonmonotonic=0,
-               from_listing=False)
+               categories=categories, by_category={}, cat_of_style={}, category_url_missing=[], known_styles=None, from_listing=False)
     NEAR_COLORS.clear()
 
 
@@ -248,8 +250,11 @@ def try_get(client, url):
 
 def classify(title, url, category="", sku=""):
     """
-    Product is run ke brand (RUN['brand']) ki t-shirt hai? Style_no return karo.
-    Non-tshirt -> None (RUN['skipped']); style na mile -> None (RUN['unmatched']).
+    Product is run ke brand (RUN['brand']) ki wanted category mein hai? Style_no return karo.
+    Category = normalize.classify_category (T-Shirt / Hoodies / Sweatshirts / Long Sleeve / Tank Tops; polo, pants, jackets ... skip).
+    RUN['categories'] = wanted list (pipeline deti hai); None = purana flow (sirf is_tshirt wale: T-Shirt + Long Sleeve), label sirf record.
+    T-Shirt / Long Sleeve pe purana is_tshirt filter (brand include / exclude words) lagta hai; baaki categories pe nahi.
+    Skip -> None (RUN['skipped']); style na mile -> None (RUN['unmatched']); style mile to RUN['cat_of_style'][style] = category.
     Brand ki apni listing (RUN['from_listing']) se aaya ho aur text mein KOI brand naam na ho (Blankstyle
     "0254TC 254 / Men's Tri Blend Tee"), to brand listing se maana jaata hai; style number phir bhi us brand ki
     table mein hona chahiye. Text mein DUSRE brand ka naam ho to bharosa nahi: apna alias na mile to unmatched.
@@ -257,26 +262,54 @@ def classify(title, url, category="", sku=""):
     path = urlparse(url).path
     bcfg = next((b for b in SETTINGS["target"]["brands"] if b["name"] == RUN["brand"]), {})
     extra, extra_exclude = bcfg.get("include", []), bcfg.get("exclude", [])
-    if not is_tshirt(title, f"{category} {path}", extra, extra_exclude):
+    sub = other_brand(title, RUN["brand"]) if RUN["brand"] else None
+    if sub:                                                # Gildan listing pe "Anvil 980 ...": doosra (sub) brand, skip
+        RUN["skipped"].append(f"{title or path} (other brand: {sub})")
+        return None
+    cat, why = classify_category(title, path, category)
+    tee_like = cat in ("T-Shirt", "Long Sleeve")
+    wanted = RUN["categories"]
+    if wanted is None:                                     # purana flow: label sirf record, faisla is_tshirt ka
+        cat, tee_like = (cat if tee_like else "T-Shirt"), True
+    elif cat not in wanted:
+        if cat is None:
+            RUN["skipped"].append(f"{title or path} ({why})")      # polo / pants / hooded t-shirt ... (log)
+        return None                                        # doosri category: is run mein nahi
+    if tee_like and not is_tshirt(title, f"{category} {path}", extra, extra_exclude):
         RUN["skipped"].append(title or path)
         return None
     RUN["found"] += 1
+    RUN["by_category"][cat] = RUN["by_category"].get(cat, 0) + 1
     text = f"{title} {path} {sku}"
     trusted = bcfg.get("trust_listing") or (RUN["from_listing"] and match_brand(text) is None)
     style = match_style(text, RUN["brand"], need_alias=not trusted)   # brand None = text se pehchano
+    if RUN["brand"] and (trusted or brand_in_text(text, RUN["brand"])):
+        # Known styles = config table + S&S export (COMP009 / COMP010) ke codes; G-code (G520 -> 5200) sirf jab result known ho.
+        known = config_styles(RUN["brand"]) | (RUN["known_styles"] or set())
+        title_style = match_style(title, RUN["brand"], need_alias=False) or match_known_style([title], RUN["brand"], known)
+        if title_style:
+            style = title_style                            # title ka code URL slug (Blankstyle g672l...) se pehle
+        elif not style:
+            style = match_known_style([sku, path], RUN["brand"], known)
     if not style and RUN["brand"] == "Hanes":              # Hanes listing mein GDH = ComfortWash by Hanes (pipeline brand badalta hai)
         style = match_style(text, COMFORTWASH, need_alias=False)
+
+    def not_counted(note):                                 # found se wapas (exclude_styles)
+        RUN["found"] -= 1
+        RUN["by_category"][cat] -= 1
+        RUN["skipped"].append(note)
+
     if not style:
-        code = excluded_in_text(text, RUN["brand"] or match_brand(text))
+        code = excluded_in_text(text, RUN["brand"] or match_brand(text)) if tee_like else None
         if code:                                                   # exclude_styles ka code: skip, unmatched NAHI
-            RUN["found"] -= 1
-            RUN["skipped"].append(f"{title or path} (exclude_styles: {code})")
+            not_counted(f"{title or path} (exclude_styles: {code})")
         else:
-            RUN["unmatched"].append(f"{title} | {url}")
-    elif excluded_style(style, RUN["brand"] or match_brand(f"{title} {path}")):
-        RUN["found"] -= 1                                          # t-shirt nahi gina jaata
-        RUN["skipped"].append(f"{title or path} (exclude_styles: {style})")
+            RUN["unmatched"].append(f"{title} | {url}" + (f" [{cat}]" if cat != "T-Shirt" else ""))   # alias nahi: guess nahi karte, report mein
+    elif tee_like and excluded_style(style, RUN["brand"] or match_brand(f"{title} {path}")):
+        not_counted(f"{title or path} (exclude_styles: {style})")
         return None
+    else:
+        RUN["cat_of_style"][style] = cat
     return style
 
 
@@ -309,6 +342,72 @@ def next_page_url(html, base):
                 return f"{p.scheme}://{p.netloc}{p.path}?page={pages[-1]}"
             return urljoin(base, href)
     return None
+
+
+def note_category_url_missing(cfg, entry):
+    """Category page nahi mila (404 / "Oh Snap" / 0 products): har category ke liye "Brand/Category/URL" (summary: category_url_missing)."""
+    for category in entry["categories"]:
+        RUN["category_url_missing"].append(f"{cfg.get('brand', '?')}/{category}/{entry['url']}")
+
+
+REDIRECTS = (301, 302, 303, 307, 308)
+
+
+def get_following(client, url, hops=5):
+    """client.get + redirects follow (Location header): (final_url, response). PoliteClient khud follow karta hai; ye fallback hai."""
+    r = client.get(url)
+    while getattr(r, "status_code", 200) in REDIRECTS and hops:
+        loc = (getattr(r, "headers", None) or {}).get("location")
+        if not loc:
+            break
+        url, hops = urljoin(url, loc), hops - 1
+        r = client.get(url)
+    return str(getattr(r, "url", "") or url), r
+
+
+def page_missing(r):
+    """404 ya "Oh Snap" error page (status 200 ke saath bhi aa sakta hai)."""
+    return getattr(r, "status_code", 200) == 404 or bool(re.search(r"oh snap", (getattr(r, "text", "") or "")[:20000], re.I))
+
+
+def crawl_category_pages(client, cfg, entry, count=None):
+    """
+    Ek category page (+ uske next pages): (page_url, html). 404 / "Oh Snap" / 0 products / robots disallow / network error ->
+    skip, RUN['category_url_missing'] mein note (run crash nahi). Blocked (403 / 429) upar jaata hai (site ne rok diya).
+    count(html) = us page ke products (adapter ki listing parse); None = khali page nahi to 1.
+    """
+    url, seen, total = entry["url"], set(), 0
+    try:
+        while url and url not in seen:
+            seen.add(url)
+            final, r = get_following(client, url)        # 302 (Blank Apparel /long-sleeve-t-shirts/{brand}) -> final page
+            if page_missing(r) or getattr(r, "status_code", 200) in REDIRECTS:
+                break
+            seen.add(final)
+            total += count(r.text) if count else 1
+            yield final, r.text
+            url = next_page_url(r.text, final)           # next page final URL ke hisaab se
+    except Blocked:
+        raise
+    except (PermissionError, httpx.HTTPError) as e:
+        note_issue(f"{url}: category page skipped ({e})")
+    if total == 0:
+        note_category_url_missing(cfg, entry)
+
+
+def crawl_brand_listing(client, cfg, count=None):
+    """
+    Brand ki listing (brand_url) + config ke category pages (extra_urls: Hoodies / Sweatshirts / Tank Tops ...): (page_url, html).
+    RUN['categories'] (wanted) ho to sirf wahi category pages jo wanted categories serve karte hain; brand_url tab chhoot jaata hai jab
+    saari wanted categories category pages se hi aati hain (--category Hoodies). Ek URL do categories serve kare to ek hi baar crawl.
+    """
+    wanted = RUN["categories"]
+    extras = [e for e in cfg.get("extra_urls", []) if wanted is None or set(e["categories"]) & set(wanted)]
+    covered = {c for e in extras for c in e["categories"]}
+    if not (wanted and covered >= set(wanted)):
+        yield from crawl_listing(client, cfg["brand_url"])
+    for entry in extras:
+        yield from crawl_category_pages(client, cfg, entry, count)
 
 
 def crawl_listing(client, first_url):

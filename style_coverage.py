@@ -2,13 +2,14 @@
 # Portable SQL (SQLite + PostgreSQL): koi DB-specific function nahi, grouping Python mein.
 from sqlalchemy import text
 
-# Latest = competitor + brand ka max scraped_at: BELLA+CANVAS ka run Gildan ka latest nahi chhupata
+# Latest = competitor + brand + category ka max scraped_at: BELLA+CANVAS ya Hoodies ka run doosre ka latest nahi chhupata
 LATEST_QUERY = """
 SELECT DISTINCT p.brand, p.style_no, p.competitor_id
 FROM competitor_price_history p
-JOIN (SELECT competitor_id, brand, MAX(scraped_at) AS latest_at
-      FROM competitor_price_history GROUP BY competitor_id, brand) l
-  ON p.competitor_id = l.competitor_id AND p.brand = l.brand AND p.scraped_at = l.latest_at
+JOIN (SELECT competitor_id, brand, COALESCE(category, 'T-Shirt') AS category, MAX(scraped_at) AS latest_at
+      FROM competitor_price_history GROUP BY competitor_id, brand, COALESCE(category, 'T-Shirt')) l
+  ON p.competitor_id = l.competitor_id AND p.brand = l.brand AND COALESCE(p.category, 'T-Shirt') = l.category
+     AND p.scraped_at = l.latest_at
 """
 
 

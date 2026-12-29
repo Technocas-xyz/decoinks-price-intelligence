@@ -12,6 +12,7 @@ CREATE TABLE IF NOT EXISTS competitor_price_history (
     product_url   TEXT,
     is_estimate   BOOLEAN       DEFAULT FALSE,
     cart_min      NUMERIC(12,2),
+    category      TEXT,
     CONSTRAINT uq_snapshot UNIQUE (competitor_id, brand, style_no, color, size, quantity, scraped_at)
 );
 CREATE INDEX IF NOT EXISTS ix_cph_variant ON competitor_price_history (brand, style_no, color, size, quantity, scraped_at DESC);

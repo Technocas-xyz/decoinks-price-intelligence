@@ -29,7 +29,7 @@ header{display:flex;align-items:center;gap:14px;margin-bottom:16px}
 .card.closed .card-b{display:none}
 .card-b{padding:16px 20px}
 
-.filters{display:grid;grid-template-columns:1fr 1fr 1.3fr 2fr;gap:18px;margin-bottom:16px}
+.filters{display:grid;grid-template-columns:1fr 1fr 1fr 1.3fr 2fr;gap:18px;margin-bottom:16px}
 label.f{display:block;font-weight:600;font-size:13px;margin-bottom:5px}
 input[type=text],input[type=number],select{width:100%;height:34px;border:1px solid var(--line);border-radius:7px;padding:0 10px;font:inherit;background:#fff;color:var(--text)}
 input:focus,select:focus{outline:2px solid #bcd3fb;border-color:var(--blue)}
@@ -97,6 +97,7 @@ td.neg{font-weight:700}
  <div class="card-h" onclick="toggleCard('card1')">1. Product &amp; Comparison Settings <span class="chev">▲</span></div>
  <div class="card-b">
   <div class="filters">
+   <div class="field"><label class="f" for="category">Category</label><select id="category"></select></div>
    <div class="field"><label class="f" for="brand">Brand</label><select id="brand"></select></div>
    <div class="field"><label class="f" for="style">Style No.</label><input id="style" type="text" list="styleList" value="5000" placeholder="Enter style number"><datalist id="styleList"></datalist></div>
    <div class="field"><label class="f">Color selection</label><div class="segment" id="colorTabs"></div></div>
@@ -174,7 +175,8 @@ function buildModel(d) {
 async function init() {
   try {
     const [opts, comps] = await Promise.all([get('/options'), get('/competitors')]);
-    $('brand').innerHTML = (opts.brands.length ? opts.brands : ['Gildan']).map(b => `<option>${b}</option>`).join('');
+    $('category').innerHTML = CATEGORIES.map(c => `<option>${c}</option>`).join('');      // Category pehle, phir Brand
+    await loadCategory();
     competitorList = shownComps(comps);
     resetSelection();
     renderCompetitors();
@@ -186,9 +188,25 @@ async function init() {
 
 // Brand ke hisaab se style list + colors (/options?brand=...). Default style: Gildan 5000 / BELLA+CANVAS 3001
 const DEFAULT_STYLE = { 'Gildan': '5000', 'BELLA+CANVAS': '3001' };
+// Category badalne par brand list us category ke data se (/options?category=...)
+const CATEGORIES = ['T-Shirt', 'Hoodies', 'Sweatshirts', 'Long Sleeve', 'Tank Tops'];   // config/settings.yaml target.categories
+async function loadCategory() {
+  const o = await get('/options?' + new URLSearchParams({ category: $('category').value }));
+  $('brand').innerHTML = o.brands.map(b => `<option>${b}</option>`).join('');
+}
+$('category').addEventListener('change', () => loadCategory().then(loadBrand).catch(() => notify('Could not load brands.')));
+
 async function loadBrand() {
-  const brand = $('brand').value;
-  const opts = await get('/options?' + new URLSearchParams({ brand }));
+  const brand = $('brand').value, category = $('category').value;
+  if (!brand) {                                      // is category ka abhi koi data nahi
+    lastResult = null;
+    $('priceTable').querySelector('thead').innerHTML = '';
+    $('priceTable').querySelector('tbody').innerHTML = '';
+    $('styleList').innerHTML = ''; $('style').value = ''; $('sizeTabs').innerHTML = ''; $('colorTabs').innerHTML = '';
+    $('resultMeta').textContent = 'No data for this category yet';
+    return;
+  }
+  const opts = await get('/options?' + new URLSearchParams({ brand, category }));
   $('styleList').innerHTML = opts.styles.map(s => `<option value="${s}">`).join('');
   const want = DEFAULT_STYLE[brand];
   $('style').value = opts.styles.includes(want) ? want : (opts.styles[0] || '');
@@ -240,7 +258,7 @@ function updateCount() {
 let sizeReq = 0;                                     // style tez badalne par purana jawab ignore
 async function loadSizes() {
   const req = ++sizeReq;
-  const opts = await get('/options?' + new URLSearchParams({ brand: $('brand').value, style: $('style').value.trim() }));
+  const opts = await get('/options?' + new URLSearchParams({ brand: $('brand').value, style: $('style').value.trim(), category: $('category').value }));
   if (req !== sizeReq) return false;                 // naya request aa chuka hai
   renderSizes(opts.sizes);
   return true;
@@ -302,8 +320,8 @@ function renderTable(d) {
 $('resetBtn').addEventListener('click', () => {
   resetSelection();
   extraQty.clear();
-  $('brand').selectedIndex = 0;
-  loadBrand().catch(() => {});                      // pehle brand ki style list wapas
+  $('category').selectedIndex = 0;
+  loadCategory().then(loadBrand).catch(() => {});   // pehli category + pehle brand ki style list wapas
   document.querySelectorAll('#colorTabs button').forEach((b, i) => { b.classList.toggle('active', i === 0); if (i === 0) color = b.dataset.value; });
   renderCompetitors();
 });
@@ -314,7 +332,7 @@ $('downloadBtn').addEventListener('click', () => {
   const d = lastResult, m = buildModel(d);
   const head = ['Quantity', ...m.head.slice(0, m.hasSS ? -1 : undefined)];          // table jaisa order: competitors, S&S, Margin
   if (m.hasSS) head.push('Margin ($/unit)', 'Margin (%)');
-  const rows = [['DECOINKS Market Intelligence'], ['Brand', d.brand], ['Style No.', d.style_no], ['Color', d.color],
+  const rows = [['DECOINKS Market Intelligence'], ['Category', $('category').value], ['Brand', d.brand], ['Style No.', d.style_no], ['Color', d.color],
     ['Size', d.size], ['Latest Scrape', d.latest_scraped_at || ''], [], head];
   const fmt = c => c.price === null ? 'N/A' : (c.est ? '~' : '') + c.price.toFixed(2);       // estimate: ~ prefix
   m.rows.forEach(r => rows.push([r.quantity, ...r.cells.map(fmt), ...(m.hasSS ? [fmt(r.ss), r.margin ? r.margin.amt.toFixed(2) : 'N/A', r.margin ? r.margin.pct.toFixed(1) : 'N/A'] : [])]));

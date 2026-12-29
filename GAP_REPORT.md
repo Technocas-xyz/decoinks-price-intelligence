@@ -599,3 +599,49 @@ Kuch ShirtSpace colour pages (Tultex T202 White, saare LAT, Augusta 1790 / 791) 
 - G5000 White M x50 + XL x1 -> dono 3.16 -> 3.00 (whole-cart $100+ tier, sab sizes); XL x50 -> 3.00; M x10 + L x10 ($63.20) -> 3.16; Black M x1 -> 1.90 (sale, struck 3.16), bulk nahi. $9.95 = shipping per warehouse shipment (free on PrimeBlanks over $69), unit price mein nahi.
 - blankstyle.py: Base cell mein struck price + current price ho to qty1 = min(regular, sale), tiers min(tier, sale); summary blankstyle_sale_prices=N. tier_basis cart_value hi. 'Login for Pricing' / 'Low Price' rule wahi.
 - Dhyan: saved fixtures (blankstyle_page.html) mein struck-price markup nahi hai; wahan $1.90 sirf Sample column hai (ignore). Live Black page ka HTML save karke sale markup (<s>/<del>/line-through class) confirm karna hai.
+
+## Phase 12: nayi categories (Hoodies, Sweatshirts, Long Sleeve, Tank Tops)
+
+- settings.yaml target.categories: [T-Shirt, Hoodies, Sweatshirts, Long Sleeve, Tank Tops]. DB: competitor_price_history.category TEXT NULL (init_db ALTER SQLite + Postgres; purani rows UPDATE -> 'T-Shirt', sirf column add hone par). uq_snapshot wahi (ek style = ek category); latest snapshot ab (competitor, brand, COALESCE(category,'T-Shirt')) ke hisaab se, taaki `--category Hoodies` run T-shirt snapshot na chhupaye.
+- normalize.classify_category(title, url, collection) -> (category, reason): skip = polo, pants / sweatpants / joggers / shorts, jackets / anorak, 1/4-zip, dresses, hats, blankets, masks, hooded T-shirt (reason log). Long-sleeve tees ab 'Long Sleeve' (purani T-Shirt rows next scrape tak T-Shirt label pe).
+- base.classify: RUN['categories'] (pipeline deti hai; None = purana flow). T-Shirt / Long Sleeve pe purana is_tshirt filter + brand include / exclude + exclude_styles; baaki categories pe nahi. Style alias na ho to unmatched (guess nahi), summary mein `categories=T-Shirt:N,Hoodies:N,...`.
+- Site URLs: Jiffy all-products + Ninja collection (/products.json) mein sab categories already aati hain (classifier filter). Blank Apparel (/t-shirts/gildan), ShirtSpace (/gildan/t-shirts), Blankstyle (/gildan-t-shirts) sirf t-shirt category pages hain: category collection URLs verify nahi ho sake (site fetch block), isliye settings mein `category_urls: {Hoodies: {Gildan: <url>}}` hook diya (extra_urls, brand_url ke saath crawl); URLs khali, guess nahi.
+- Naye aliases (pakke): Gildan 18500 / G185 / 18500B, 18000 / G180 / 18000B, 18600 / G186 / 18600B, SF000, 64200 / G642, 2200 / G220.
+- S&S import: --category (default saari), category = classify_category(Name, Styles sheet Category); T-Shirt / Long Sleeve pe sheet 'T-Shirts...' + is_tshirt bhi. import_file default (tests) purana (T-Shirt + Long Sleeve).
+- UI: order page item-wise Category dropdown (5) -> brand / style list /api/catalog?category=; bulk page Category dropdown (Brand se pehle), CSV mein Category. export_excel.py: latest per category + Raw Data mein category column.
+
+## Phase 12: category URL templates
+
+- settings.yaml per site: `brand_slug_re` (brand_url se slug, group 1) + `category_urls.template` ({brand} = slug); per-brand override `category_urls.<Brand>.<Category>` (null = us brand ka page nahi). Ek URL do categories serve kare (ShirtSpace /{brand}/sweatshirts, Blank Apparel /hoodies-sweatshirts/{brand}) to ek entry, ek baar crawl; classifier har product ki category deta hai.
+- ShirtSpace (verified): Hoodies + Sweatshirts /{brand}/sweatshirts, Tank Tops /{brand}/tank-tops-sleeveless-shirts, Long Sleeve brand_url se. Blank Apparel (verified): /hoodies-sweatshirts/{brand}, /long-sleeve-t-shirts/{brand}, /tank-tops/{brand}. Blankstyle (UNVERIFIED): /{brand}-hoodies, /{brand}-sweatshirts, /{brand}-tank-tops; Next Level + Independent Trading ka brand_url '-t-shirts' wala nahi, template nahi lagta (override chahiye). Jiffy / Ninja: all-products / products.json + classifier.
+- 404 / 'Oh Snap' / 0 products / network error -> skip, summary `category_url_missing=N` + lines `category_url_missing: Brand/Category/URL`. Blocked (403/429) pehle jaisa run rokta hai.
+- `--category X`: sirf wahi category pages; brand_url tab skip jab saari wanted categories category pages se aati hain. S&S API (ssapi) run purane T-shirt flow pe (categories S&S Excel import se).
+
+## Phase 12 fixes: redirect, known styles, G-codes, sub-brand
+
+- Blank Apparel Long Sleeve template ab `/{brand}/long-sleeve-t-shirts` (purana /long-sleeve-t-shirts/{brand} 302 deta tha). Category crawl redirect follow karta hai (Location header fallback) aur final URL se parse / next page.
+- Known styles = config table (style_aliases values) + S&S rows (COMP009 / COMP010) ke style codes (pipeline.ss_known_styles, run start pe). S&S import ab table mein na ho to S&S ka apna code hi style save karta hai (9999 jaise) - isliye pehle S&S import chalao, phir scrapes.
+- G-code: G + digits zero-pad 4 / 5 digit (G520 -> 5200, G120 -> 12000, G642L -> 64200L, G6422LCVC -> 64220LCVC, G185 -> 18500); sirf tab jab ek hi candidate known ho. Title ka code URL slug se pehle (Blankstyle g672l slug).
+- Sub-brand: settings brand `other_brands` (Gildan: [Anvil]); title mein ho to skip 'other brand: Anvil'.
+
+## Blank Apparel Long Sleeve: alag page nahi
+
+- /gildan/long-sleeve-t-shirts aur /long-sleeve-t-shirts/gildan dono server-rendered 'Sort 0 items by / Sorry, no results' dete hain (parser ka masla nahi, page khali hai). Long sleeves /t-shirts/gildan listing mein hain (product URLs /t-shirts/long-sleeve-t-shirts/gildan/5400-..., 2400-..., 8400-...). Isliye Long Sleeve template hataya: brand_url + classifier (ShirtSpace jaisa). Agar browser mein us page pe products dikhte hain (JS se load), to page save karke bhejo.
+
+## Category mismatch fix (long sleeves T-Shirt mein)
+
+- Wajah: Phase 12 se pehle ki rows 'T-Shirt' backfill; S&S same export dobara import pe ON CONFLICT DO NOTHING tha, isliye category update nahi hui.
+- import_ss_excel: category = classify_category(product Name) pehle; naam se pata na chale aur sheet 'T-Shirts - Long Sleeve' ho tabhi Long Sleeve (fallback). Duplicate (same export) pe ab sirf category UPDATE (price nahi).
+- reclassify_categories.py (one-time, dry-run default, --apply, --ss-file): har (brand, style) ki category = product_url ka non-T-Shirt classify -> us style ki latest non-T-Shirt row category -> S&S naam; sirf category column UPDATE; Postgres pe backup reminder.
+- API: ek style ek category (style_category_map: latest non-T-Shirt jeete); same competitor ke do category snapshots mein same style ho to sirf naya (latest_only).
+
+## reclassify_categories.py: galat moves fix
+
+- Bug: decision poore product_url path se hota tha. Blank Apparel / ShirtSpace ke category folder ('/hoodies-sweatshirts/', '/long-sleeve-t-shirts/') title nahi hain, par classifier ne 'hoodies' (plural) ko hood maana -> crewneck 18000 / 18000B / 12000 Hoodies; aur doosre runs ki row category copy hoti thi (Tultex 295).
+- Ab: sirf product slug (URL ka aakhri hissa) + S&S product Name; row category copy nahi; saare sources ek category kahen tabhi move, warna CONFLICT (move nahi). Dry-run mein evidence column.
+- Classifier: crew / crewneck / crew neck ho to kabhi Hoodies nahi (Sweatshirts).
+
+## Long sleeve spellings + S&S priority
+
+- Classifier: long sleeve / long-sleeve / longsleeve / long sleeves / lng slv / lng-slv / L/S -> Long Sleeve (title + slug). 'S M L XL' size list L/S nahi banti (slash chahiye).
+- reclassify: S&S naam ek saaf category kahe aur alag kehne wale competitors sirf generic 'tee / t-shirt' slug hon (koi sleeve word nahi) to S&S jeetta hai (Tultex 214LS). 'short sleeve tee' slug ho to CONFLICT hi.

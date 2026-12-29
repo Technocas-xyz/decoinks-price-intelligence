@@ -4,7 +4,8 @@
 target:
   # Brands: name = DB ka brand (kabhi mat badlo), aliases = sites ke text mein brand pehchanne ke liye (lowercase)
   brands:
-    - {name: Gildan, aliases: [gildan]}
+    # other_brands: sub-brand jo Gildan ki listing pe aata hai par brand alag (Blankstyle "Anvil 980 ... by Gildan"): skip "other brand: Anvil"
+    - {name: Gildan, aliases: [gildan], other_brands: [Anvil]}
     - {name: BELLA+CANVAS, aliases: ["bella+canvas", "bella canvas", "bella + canvas", "bellacanvas", "bella"]}
     # strip_prefix: site-naam ka brand prefix hata ke bhi style dhoondo (ShirtSpace "J363L", "J560R")
     - {name: JERZEES, aliases: ["jerzees", "jerzee"], strip_prefix: j}
@@ -64,6 +65,8 @@ target:
   # "all" = har brand ke saare t-shirt styles, ya list: ["5000", "3001", ...]
   # Site-naam -> style_no mapping: config/style_aliases.yaml (brand-wise; youth / ladies / tall / CVC alag style_no)
   styles: all
+  # Phase 12: kaunsi categories scrape / save hoti hain (normalize.classify_category ke naam; order wahi dropdown order)
+  categories: [T-Shirt, Hoodies, Sweatshirts, Long Sleeve, Tank Tops]
   # T-shirt filter (normalize.is_tshirt): exclude word mile to skip, chahe include bhi ho
   category_include: [t-shirt, tee, t shirt, tshirt, long sleeve tee]
   category_exclude: [hoodie, hooded, sweatshirt, crewneck sweat, fleece, polo, jacket, tank, hat, cap, pant, short, jogger, bag,
@@ -125,6 +128,16 @@ competitors:
     adapter: blankapparel
     base_url: "https://www.blankapparel.com"
     enabled: true
+    # Phase 12 category pages (verified): {brand} = brand_url ka slug (brand_slug_re ka group 1). Hoodies + Sweatshirts ek hi page
+    # (ek baar crawl, classifier har product ki category deta hai). Per-brand override: category_urls.<Brand>.<Category> (null = us brand ka page nahi).
+    # Long Sleeve: alag page NAHI. /{brand}/long-sleeve-t-shirts (aur /long-sleeve-t-shirts/{brand}) server pe "Sort 0 items / Sorry, no results"
+    # deta hai; long sleeves brand_url (/t-shirts/{brand}) ki listing mein hain (/t-shirts/long-sleeve-t-shirts/gildan/5400-...), classifier se.
+    brand_slug_re: "/t-shirts/([^/?#]+)"
+    category_urls:
+      template:
+        Hoodies: "/hoodies-sweatshirts/{brand}"
+        Sweatshirts: "/hoodies-sweatshirts/{brand}"
+        Tank Tops: "/tank-tops/{brand}"
     brand_urls:
       Gildan: "https://www.blankapparel.com/t-shirts/gildan"
       BELLA+CANVAS: "https://www.blankapparel.com/t-shirts/bella-canvas"
@@ -150,6 +163,13 @@ competitors:
     adapter: shirtspace
     base_url: "https://www.shirtspace.com"
     enabled: true
+    # Phase 12 category pages (verified): hoodies sweatshirts page pe hi; Long Sleeve brand_url (/{brand}/t-shirts) se, classifier.
+    brand_slug_re: "shirtspace\\.com/([^/?#]+)/t-shirts"
+    category_urls:
+      template:
+        Hoodies: "/{brand}/sweatshirts"
+        Sweatshirts: "/{brand}/sweatshirts"
+        Tank Tops: "/{brand}/tank-tops-sleeveless-shirts"
     # Khaali Bulk Pricing table (Tultex T202 White, LAT, Augusta 1790 / 791): table sirf add-to-cart ke baad bharti hai, cart hum kabhi nahi
     # karte, isliye in pages pe sirf qty-1 price (size box ke upar) save hota hai, tiers nahi (summary bulk_needs_cart). Playwright fallback
     # (Renderer, BROWSER_CHANNEL env) code mein hai par BAND: usne 10 pages render kiye, 0 tables bhari (debug_shirtspace_render.py).
@@ -209,6 +229,15 @@ competitors:
     base_url: "https://www.blankstyle.com"
     enabled: true
     crawl_delay: 5          # robots.txt Crawl-delay: 5
+    # Phase 12 category pages (UNVERIFIED, try): 404 / "Oh Snap" / 0 products -> skip + summary category_url_missing. Long Sleeve brand_url se.
+    # Slug = brand_url ka '<slug>-t-shirts' wala hissa; Next Level (/next-level-apparel/t-shirts) aur Independent (/independent-trading-co,
+    # '-t-shirts' nahi) template se bahar: inke liye per-brand override chahiye (abhi nahi, guess nahi).
+    brand_slug_re: "blankstyle\\.com/([^/?#]+)-t-shirts$"
+    category_urls:
+      template:
+        Hoodies: "/{brand}-hoodies"
+        Sweatshirts: "/{brand}-sweatshirts"
+        Tank Tops: "/{brand}-tank-tops"
     brand_urls:
       Gildan: "https://www.blankstyle.com/gildan-t-shirts"
       BELLA+CANVAS: "https://www.blankstyle.com/bellacanvas-t-shirts"   # /bella-canvas-t-shirts generic /t-shirts pe redirect hota hai

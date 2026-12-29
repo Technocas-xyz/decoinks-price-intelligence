@@ -13,7 +13,7 @@ from html.parser import HTMLParser
 
 from app.config import SETTINGS
 from app.normalize import match_color
-from app.scrapers.base import (BLOCK_CODES, Blocked, ScrapedListing, classify, client_for, crawl_listing, items_for,
+from app.scrapers.base import (BLOCK_CODES, Blocked, ScrapedListing, classify, client_for, crawl_brand_listing, items_for,
                                itemlist_items, money_in, note_bulk_needs_cart, note_issue, style_from_url, text_of,
                                try_get, variants_from_rows)
 
@@ -258,7 +258,7 @@ def discover_gildan(cfg, client=None):
     """brand_url ke saare listing pages follow karke (url, name, category) yield karo."""
     client = client or client_for(cfg)
     seen = set()
-    for _, html in crawl_listing(client, cfg["brand_url"]):
+    for _, html in crawl_brand_listing(client, cfg, lambda h: len(itemlist_items(h, cfg["base_url"]))):
         for url, name in itemlist_items(html, cfg["base_url"]):
             if url not in seen:
                 seen.add(url)

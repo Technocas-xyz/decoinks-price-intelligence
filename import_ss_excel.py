@@ -4,7 +4,8 @@ S&S Activewear Excel export (BlankTex) -> competitor_price_history. Koi API call
   python import_ss_excel.py data/SS_Activewear_Full_Data.xlsx
   python import_ss_excel.py data/SS_Activewear_Full_Data.xlsx --exported-at "2026-12-22 18:24+05:00"
 
-Filters (sab hamare normalize.py rules se): Active = Yes (--include-inactive se Active = No bhi), T-shirt (Styles sheet Category "T-Shirts..." AND is_tshirt(Name)),
+Filters (sab hamare normalize.py rules se): Active = Yes (--include-inactive se Active = No bhi), category (normalize.classify_category(Name, Styles sheet Category):
+T-Shirt / Hoodies / Sweatshirts / Long Sleeve / Tank Tops; --category se ek; T-Shirt + Long Sleeve pe purana filter bhi: sheet Category "T-Shirts..." AND is_tshirt(Name)),
 sirf Black / White (match_color), size norm_size, brand match_brand, style match_style (config/style_aliases.yaml).
 Rows:
   COMP009 "S&S Activewear" : "S&S List Price" = qty 1, "Case Price" = qty "Case Qty" (missing / mehnga ho to skip)
@@ -12,6 +13,7 @@ Rows:
 scraped_at = export ka time (--exported-at), abhi ka time nahi. Same file dobara chalao to uq_snapshot ki wajah se 0 nayi rows.
 """
 import argparse
+import re
 from collections import Counter
 from datetime import datetime, timezone
 from decimal import Decimal, InvalidOperation
@@ -20,7 +22,9 @@ from openpyxl import load_workbook
 from sqlalchemy import func, select
 
 from app.db import CompetitorPriceHistory as P, Session, describe_db, engine, init_db
-from app.normalize import COMFORTWASH, excluded_style, is_comfortwash_style, is_tshirt, match_brand, match_color, match_style
+from app import config
+from app.normalize import (COMFORTWASH, classify_category, excluded_style, is_comfortwash_style, is_tshirt, match_brand, match_color,
+                           match_style)
 from app.config import SETTINGS
 from app.pipeline import rows_for_listing
 from app.scrapers.base import ScrapedListing, ScrapedVariant
@@ -30,6 +34,7 @@ DEFAULT_EXPORTED_AT = "2026-12-22 18:24+05:00"      # Read Me sheet: "22 Dec 202
 STYLES_SHEET, SKU_SHEET = "Styles", "SKUs - Price & Stock"
 STYLE_COLS = ["Brand", "Style", "Category"]
 SKU_COLS = ["Brand", "Style", "Name", "Color", "Size", "SKU", "Our Cost", "S&S List Price", "Case Price", "Case Qty", "Active"]
+DEFAULT_CATEGORIES = ("T-Shirt", "Long Sleeve")   # import_file / read_listings ka default (purana behaviour); CLI default = saari categories
 BATCH = 5000
 PROGRESS_EVERY = 100_000
 
@@ -71,18 +76,37 @@ def categories(wb):
     return {(cell(r, idx["Brand"]), cell(r, idx["Style"])): cell(r, idx["Category"]) for r in rows if cell(r, idx["Style"])}
 
 
-def style_info(brand_raw, style_raw, name, cats):
-    """Ek (brand, style) ka faisla: (hamara brand | None, t-shirt hai?, hamara style_no | None)."""
+def ss_code(style_raw):
+    """S&S style code jaisa hai ("5200", "64220LCVC") to uppercase, warna None (khali / ajeeb characters: unmatched)."""
+    code = (style_raw or "").strip().upper()
+    return code if re.fullmatch(r"[A-Z0-9]+", code) else None
+
+
+def style_decision(brand_raw, style_raw, name, cats, wanted=DEFAULT_CATEGORIES):
+    """Ek (brand, style) ka faisla: (hamara brand | None, wanted category | None, hamara style_no | None)."""
     brand = COMFORTWASH if is_comfortwash_style(style_raw) else match_brand(brand_raw)    # GDH styles hamesha ComfortWash by Hanes
     if not brand:
-        return None, False, None
+        return None, None, None
     bcfg = next((b for b in SETTINGS["target"]["brands"] if b["name"] == brand), {})
     extra, extra_exclude = bcfg.get("include", []), bcfg.get("exclude", [])
-    style = match_style(style_raw, brand, need_alias=False)      # style code alone: brand alias text mein nahi chahiye
-    tee = (cats.get((brand_raw, style_raw), "").startswith("T-Shirts")      # Styles sheet Category
-           and is_tshirt(name, "", extra, extra_exclude)                                 # + hamare title rules (tank / hooded / crop out)
-           and not (style and excluded_style(style, brand)))
-    return brand, tee, style
+    # style code alone (brand alias text mein nahi chahiye). Table mein na ho to S&S ka apna code hi style (S&S = known styles ka source,
+    # guess nahi): scrapers ke liye ye codes "known styles" bante hain (pipeline.ss_known_styles).
+    style = match_style(style_raw, brand, need_alias=False) or ss_code(style_raw)
+    sheet_cat = cats.get((brand_raw, style_raw), "")             # Styles sheet Category ("Fleece - Core - Hood" ...)
+    cat, _ = classify_category(name, "", sheet_cat)              # PRODUCT NAME pehle ("... Long Sleeve T-Shirt" -> Long Sleeve), sheet sirf fallback
+    if cat == "T-Shirt" and "long sleeve" in sheet_cat.lower():  # naam se pata nahi chala, sheet "T-Shirts - Long Sleeve" kehti hai
+        cat = "Long Sleeve"
+    ok = cat in wanted
+    if ok and cat in ("T-Shirt", "Long Sleeve"):                 # purana T-shirt filter: sheet "T-Shirts..." + title rules (crop / hooded out)
+        ok = (sheet_cat.startswith("T-Shirts") and is_tshirt(name, "", extra, extra_exclude)
+              and not (style and excluded_style(style, brand)))
+    return brand, (cat if ok else None), style
+
+
+def style_info(brand_raw, style_raw, name, cats):
+    """Purana form: (hamara brand | None, t-shirt (T-Shirt / Long Sleeve) hai?, hamara style_no | None)."""
+    brand, category, style = style_decision(brand_raw, style_raw, name, cats)
+    return brand, bool(category), style
 
 
 def money(value):
@@ -108,7 +132,7 @@ def skip(stats, reason, brand_raw):
     stats["by_brand"][(brand_raw, reason)] += 1
 
 
-def read_listings(wb, stats, include_inactive=False):
+def read_listings(wb, stats, include_inactive=False, wanted=DEFAULT_CATEGORIES):
     """SKU sheet stream karo -> {(brand, style_no): (COMP009 listing, COMP010 listing)}; stats (Counter etc.) bharte hue."""
     cats = categories(wb)
     idx, rows = sheet_rows(wb, SKU_SHEET, SKU_COLS)
@@ -128,14 +152,14 @@ def read_listings(wb, stats, include_inactive=False):
             stats["inactive_included"] += 1
         key = (brand_raw, style_raw)
         if key not in cache:
-            cache[key] = style_info(brand_raw, style_raw, cell(r, col["Name"]), cats)
-        brand, tee, style = cache[key]
+            cache[key] = style_decision(brand_raw, style_raw, cell(r, col["Name"]), cats, wanted)
+        brand, category, style = cache[key]
         color = cell(r, col["Color"])
         if not brand:
             skip(stats, "unknown_brand", brand_raw)
             stats["unknown_brand_names"][brand_raw] += 1
-        elif not tee:
-            skip(stats, "not_tshirt", brand_raw)
+        elif not category:
+            skip(stats, "not_tshirt", brand_raw)                  # (naam purana: ab "wanted category nahi")
         elif not match_color(color):
             skip(stats, "not_black_white", brand_raw)
         elif not style:
@@ -149,7 +173,7 @@ def read_listings(wb, stats, include_inactive=False):
             if case_price and case_qty > 1:                       # missing ho to tier nahi; mehnga ho to pipeline hata deti hai
                 tiers = [{"tier_type": "quantity", "min_value": case_qty, "unit_price": str(case_price), "raw_label": f"case {case_qty}"}]
             if (brand, style) not in listings:
-                base = dict(source_product_id=style_raw, url=None, title=f"{brand_raw} {style_raw}", method="excel", style=style)
+                base = dict(source_product_id=style_raw, url=None, title=f"{brand_raw} {style_raw}", method="excel", style=style, category=category)
                 listings[(brand, style)] = (ScrapedListing(**base), ScrapedListing(competitor_id=COST_ID, **base))
             sale, own_cost = listings[(brand, style)]
             sale.variants.append(ScrapedVariant(sku, color, size, regular_price=str(price) if price else None, tiers=tiers))
@@ -192,25 +216,31 @@ def snapshot_counts(scraped_at):
 
 
 def insert_rows(rows):
-    """Ek transaction mein, duplicate (uq_snapshot) chupke se skip. Postgres: ON CONFLICT; SQLite (tests): same idea."""
+    """
+    Ek transaction mein. Duplicate (uq_snapshot: same export dobara) pe price nahi badalta, sirf category update hoti hai
+    (purane import ki T-Shirt rows naye rule se Long Sleeve ho jaayein). Postgres: ON CONFLICT (uq_snapshot); SQLite (tests): same.
+    """
+    keys = ["competitor_id", "brand", "style_no", "color", "size", "quantity", "scraped_at"]
     if engine.dialect.name == "postgresql":
         from sqlalchemy.dialects.postgresql import insert
-        stmt = insert(P.__table__).on_conflict_do_nothing(constraint="uq_snapshot")
+        base = insert(P.__table__)
+        stmt = base.on_conflict_do_update(constraint="uq_snapshot", set_={"category": base.excluded.category})
     else:
         from sqlalchemy.dialects.sqlite import insert
-        stmt = insert(P.__table__).on_conflict_do_nothing()
+        base = insert(P.__table__)
+        stmt = base.on_conflict_do_update(index_elements=keys, set_={"category": base.excluded.category})
     with engine.begin() as conn:
         for i in range(0, len(rows), BATCH):
             conn.execute(stmt, rows[i:i + BATCH])
 
 
-def import_file(path, scraped_at, include_inactive=False):
+def import_file(path, scraped_at, include_inactive=False, wanted=DEFAULT_CATEGORIES):
     """File -> DB. Returns dict: stats, rows (parsed), per_brand {(competitor, brand): (parsed, new)}."""
     stats = Counter()
     stats["unknown_brand_names"], stats["unmatched_styles"], stats["unknown_sizes"], stats["by_brand"] = Counter(), Counter(), Counter(), Counter()
     wb = load_workbook(path, read_only=True, data_only=True)
     try:
-        listings = read_listings(wb, stats, include_inactive)
+        listings = read_listings(wb, stats, include_inactive, wanted)
     finally:
         wb.close()
     rows = make_rows(listings, scraped_at, stats)
@@ -220,6 +250,7 @@ def import_file(path, scraped_at, include_inactive=False):
     after = snapshot_counts(scraped_at)
     parsed = Counter((r["competitor_id"], r["brand"]) for r in rows)
     per_brand = {k: (n, after.get(k, 0) - before.get(k, 0)) for k, n in parsed.items()}
+    stats["rows_by_category"] = Counter(r["category"] for r in rows)
     return {"stats": stats, "rows": len(rows), "per_brand": per_brand, "new": sum(v[1] for v in per_brand.values())}
 
 
@@ -233,10 +264,11 @@ def print_summary(result, scraped_at):
     print(f"{'TOTAL':<26}{sum(v[0] for k, v in result['per_brand'].items() if k[0] == LIST_ID):>13}"
           f"{sum(v[0] for k, v in result['per_brand'].items() if k[0] == COST_ID):>13}{result['new']:>11}")
     print(f"\nrows built: {result['rows']} | new rows inserted: {result['new']} | already in DB (skipped): {result['rows'] - result['new']}")
+    print("rows by category: " + ", ".join(f"{c}={n}" for c, n in sorted(s["rows_by_category"].items())))
     print("\nskipped (SKU rows):")
     print(f"  total SKU rows read      {s['rows_read']}")
     print(f"  inactive (Active != Yes) {s['inactive']}" + (f"  (included anyway: {s['inactive_included']})" if s["inactive_included"] else ""))
-    print(f"  not a t-shirt            {s['not_tshirt']}")
+    print(f"  category not wanted / skip {s['not_tshirt']}  (polo, pants, hooded t-shirt ... ya --category se bahar)")
     print(f"  not Black/White          {s['not_black_white']}")
     print(f"  unknown brand            {s['unknown_brand']}" + (f"  {dict(s['unknown_brand_names'])}" if s["unknown_brand_names"] else ""))
     print(f"  style not in our list    {s['unmatched_style']}")
@@ -262,10 +294,11 @@ def main(argv=None):
     ap.add_argument("--exported-at", default=DEFAULT_EXPORTED_AT, help=f'export ka time, timezone ke saath (default "{DEFAULT_EXPORTED_AT}")')
     ap.add_argument("--include-inactive", action="store_true",
                     help="Active = No wale SKUs bhi lo (S&S ne band kiye, e.g. LAT). Default: sirf Active = Yes")
+    ap.add_argument("--category", choices=config.categories(), help="sirf ye category (khali = saari categories)")
     args = ap.parse_args(argv)
     scraped_at = parse_exported_at(args.exported_at)
     print(describe_db())                                   # kaunsa DB (password kabhi nahi)
-    result = import_file(args.path, scraped_at, args.include_inactive)
+    result = import_file(args.path, scraped_at, args.include_inactive, (args.category,) if args.category else tuple(config.categories()))
     print_summary(result, scraped_at)
     return result
 

@@ -7,7 +7,7 @@ Product page mein item id hota hai (`new AjaxPreload(12568)`); wahi page khud
 import re
 
 from app.normalize import match_color
-from app.scrapers.base import (ScrapedListing, ScrapedVariant, classify, client_for, crawl_listing,
+from app.scrapers.base import (ScrapedListing, ScrapedVariant, classify, client_for, crawl_brand_listing,
                                items_for, itemlist_items, note_issue, style_from_url, try_get)
 
 TIER_QTYS = (1, 12, 36)   # default: 1-11, 12-35, 36+ (page ke column headers se bhi parse hota hai)
@@ -48,7 +48,7 @@ def discover_gildan(cfg, client=None):
     """brand_url ke saare listing pages follow karke (url, name, category) yield karo."""
     client = client or client_for(cfg)
     seen = set()
-    for _, html in crawl_listing(client, cfg["brand_url"]):
+    for _, html in crawl_brand_listing(client, cfg, lambda h: len(itemlist_items(h, cfg["base_url"]))):
         for url, name in itemlist_items(html, cfg["base_url"]):
             if url not in seen:
                 seen.add(url)
