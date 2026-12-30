@@ -1,0 +1,24 @@
+{
+ "id": 7004308308185,
+ "title": "Gildan G185 Adult Heavy Blend 50/50 Hooded Sweatshirt",
+ "vendor": "Gildan",
+ "product_type": "Sweatshirts | Fleece",
+ "handle": "gildan-g185",
+ "tags": "Blank Apparel, Colors_Black, Colors_White, Colors_Gray",
+ "_note": "Synthetic, live gildan-g185 ke numbers se: White S-XL 11.57 (= Starting at White), Black M 13.77. Sport Grey (Colors base 12.95) illustrative.",
+ "options": [{"name": "Color", "position": 1}, {"name": "Size", "position": 2}],
+ "variants": [
+  {"id": 1851, "option1": "WHITE", "option2": "S", "price": "11.57", "compare_at_price": null, "available": true, "sku": "G185-WH-S"},
+  {"id": 1852, "option1": "WHITE", "option2": "M", "price": "11.57", "compare_at_price": null, "available": true, "sku": "G185-WH-M"},
+  {"id": 1853, "option1": "WHITE", "option2": "L", "price": "11.57", "compare_at_price": null, "available": true, "sku": "G185-WH-L"},
+  {"id": 1854, "option1": "WHITE", "option2": "XL", "price": "11.57", "compare_at_price": null, "available": true, "sku": "G185-WH-XL"},
+  {"id": 1855, "option1": "WHITE", "option2": "2XL", "price": "14.31", "compare_at_price": null, "available": true, "sku": "G185-WH-2XL"},
+  {"id": 1861, "option1": "BLACK", "option2": "S", "price": "13.77", "compare_at_price": null, "available": true, "sku": "G185-BK-S"},
+  {"id": 1862, "option1": "BLACK", "option2": "M", "price": "13.77", "compare_at_price": null, "available": true, "sku": "G185-BK-M"},
+  {"id": 1863, "option1": "BLACK", "option2": "L", "price": "13.77", "compare_at_price": null, "available": true, "sku": "G185-BK-L"},
+  {"id": 1864, "option1": "BLACK", "option2": "XL", "price": "13.77", "compare_at_price": null, "available": true, "sku": "G185-BK-XL"},
+  {"id": 1865, "option1": "BLACK", "option2": "2XL", "price": "16.52", "compare_at_price": null, "available": true, "sku": "G185-BK-2XL"},
+  {"id": 1871, "option1": "SPORT GREY", "option2": "S", "price": "12.95", "compare_at_price": null, "available": true, "sku": "G185-SG-S"},
+  {"id": 1872, "option1": "SPORT GREY", "option2": "M", "price": "12.95", "compare_at_price": null, "available": true, "sku": "G185-SG-M"}
+ ]
+}

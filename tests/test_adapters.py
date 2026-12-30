@@ -149,16 +149,55 @@ def test_ninja_g200_black_no_tiers_white_exact():
     assert sorted(white_s) == [1, ceil_div(1000, "2.74")]                              # 2.74 x4 aur baad ke 2.73 repeat skip
 
 
-def test_ninja_starting_at_price_is_table_base_when_page_has_it():
-    html = read("ninja_page.html") + '<div>Starting at <span class=money>$2.60</span></div><div>Starting at <span class=money>$2.30</span></div>'
-    assert shopify.parse_starting_at(html, 2) == [D("2.60"), D("2.30")]
-    assert shopify.parse_starting_at(html, 3) == [] and shopify.parse_starting_at(read("ninja_page.html"), 2) == []
+def test_ninja_base_comes_from_product_json_not_page_text():
+    # Base = product JSON ke column ke S-XL variants ka min price: White 2.59 (S), Colors 2.28 (Black S). Page pe "Starting at" nahi.
     p = json.loads(read("ninja_product.json"))
     listing = shopify.listing_from_product({"base_url": "https://ninjatransfers.com"}, p, "5000")
-    listing.variants = [v for v in listing.variants if (v.color_raw.title(), v.size_raw) == ("White", "S")]      # feed mein color_raw "WHITE"
-    shopify.add_cart_tiers(listing, html)                                              # qty1 2.59 vs base 2.60 (+-0.01) = exact
-    assert listing.variants[0].tiers and not any(t["estimate"] for t in listing.variants[0].tiers)
-    assert all(t["cart_min"] in (D("99"), D("250"), D("500"), D("1000"), D("1750"), D("3800")) for t in listing.variants[0].tiers)
+    cols, sizes = shopify.parse_cart_tiers(read("ninja_page.html"))
+    assert shopify.column_bases(listing, cols, sizes) == {"white": D("2.59"), "colors": D("2.28")}
+    assert not hasattr(shopify, "parse_starting_at")                                  # page text se base nahi
+
+
+def test_ninja_no_base_means_no_tiers_and_counter():
+    # Table ka White column hai par product JSON mein White S-XL variant nahi: "pehla tier = base" fallback NAHI, tiers nahi
+    p = json.loads(read("ninja_product.json"))
+    listing = shopify.listing_from_product({"base_url": "https://ninjatransfers.com"}, p, "5000")
+    listing.variants = [v for v in listing.variants if v.color_raw.title() == "Black"]
+    base.reset_run()
+    shopify.add_cart_tiers(listing, read("ninja_page.html"))
+    assert base.RUN["ninja_base_missing"] == 1                                         # White column ka base nahi
+    from app import pipeline
+    assert "ninja_base_missing=1" in pipeline.summary_lines(1, 1)[0]
+    black_s = next(v for v in listing.variants if v.size_raw == "S")
+    assert black_s.tiers                                                               # Colors base (2.28) mila: Black S ko tiers
+
+
+def g185_listing():
+    p = json.loads(read("ninja_g185_product.json"))
+    listing = shopify.listing_from_product({"base_url": "https://ninjatransfers.com"}, p, "18500")
+    shopify.add_cart_tiers(listing, read("ninja_g185_page.html"))
+    return listing
+
+
+def test_ninja_g185_white_s_to_xl_get_exact_tiers():
+    # Live (gildan-g185): White S-XL page 11.57 = "Starting at" White 11.57; table $99+ 11.45 ... $1,000+ 10.82, $3,800+ 9.10.
+    # Pehle base = pehla tier (11.45) -> 11.57 se match nahi -> koi tier nahi tha.
+    base.reset_run()
+    got = rows(g185_listing())
+    for size in ("S", "M", "L", "XL"):
+        assert got[("White", size, 1)] == D("11.57"), size
+        assert got[("White", size, ceil_div(99, "11.57"))] == D("11.45"), size              # 9 pcs
+        assert got[("White", size, ceil_div(1000, "11.57"))] == D("10.82"), size            # 87 pcs
+        assert got[("White", size, ceil_div(3800, "11.57"))] == D("9.10"), size             # 329 pcs
+    assert [q for (c, s, q) in got if (c, s) == ("White", "2XL")] == [1]                    # 2XL+ sirf qty-1
+    assert base.RUN["ninja_base_missing"] == 0 and base.RUN["ninja_tiers_estimate"] == 0
+
+
+def test_ninja_g185_black_m_not_colors_base_no_tiers():
+    got = rows(g185_listing())
+    assert got[("Black", "M", 1)] == D("13.77")
+    assert [q for (c, s, q) in got if (c, s) == ("Black", "M")] == [1]                      # 13.77 != Colors base (12.95)
+    assert len([q for (c, s, q) in got if c == "Black"]) == 5                               # S-XL + 2XL, sab qty-1
 
 
 def test_shirtspace_equal_price_tiers_not_saved():

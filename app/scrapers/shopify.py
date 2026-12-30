@@ -6,7 +6,7 @@ usse S-XL variants pe cart_value tiers lagte hain (pipeline unhe quantity mein b
 Yahan sirf Gildan 5000 dhoondte hain; color filter pipeline karti hai.
 """
 import re
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 from urllib.parse import parse_qs, urljoin, urlparse
 
 from app.normalize import expand_sizes, match_color, norm_size
@@ -71,34 +71,56 @@ def parse_cart_tiers(html):
     return cols, (expand_sizes(f"{note.group(1)}-{note.group(2)}") if note else [])
 
 
-def parse_starting_at(html, n_columns):
+def price_of(v):
+    """Variant ka 1 pc price (sale ho to sale) Decimal mein; na ho / ajeeb ho to None."""
+    try:
+        return Decimal(str(v.sale_price or v.regular_price))
+    except (InvalidOperation, TypeError, ValueError):
+        return None
+
+
+def column_of(v, cols):
+    """Variant kis table column ka: 'white' (agar table mein White column hai aur color White ho), warna 'colors'."""
+    c = v.color_raw.lower()
+    return c if c in cols else "colors"
+
+
+def column_bases(listing, cols, sizes):
     """
-    Page ka "Starting at $X" price har table column (White, Colors) ka base: column order mein, tabhi jab utne hi prices hon
-    jitne columns. Na mile / count alag ho to [] (caller column ka pehla tier price base maanta hai).
+    Har table column ka base = Shopify product JSON (listing.variants) mein us column ke S-XL variants ka MINIMUM 1 pc price
+    (= page ka "Starting at"): White = White variants, Colors = baaki saare colors. Column ke S-XL variant hi na hon to base nahi.
     """
-    found = re.findall(r"starting\s+at[^$<]{0,80}(?:<[^>]*>\s*)*\$\s*([\d,]+(?:\.\d+)?)", html, re.I)
-    return [Decimal(x.replace(",", "")) for x in found] if len(found) == n_columns else []
+    bases = {}
+    for v in listing.variants:
+        p = price_of(v)
+        if p is None or norm_size(v.size_raw) not in sizes:
+            continue
+        col = column_of(v, cols)
+        if col in cols:
+            bases[col] = min(bases.get(col, p), p)
+    return bases
 
 
 def add_cart_tiers(listing, html):
     """
     Ninja "Buy More Save More" (orders $99+): tiers SIRF base-price size ko (cart evidence: G500 White S x50 -> 2.58, XL 2.65 / 2XL 5.11
     ko koi discount nahi) aur us LINE ki value (qty x qty1) se lagte hain (order page: tier_basis line_value, per-line min_qty).
-    base = column ("White" / "Colors") ka "Starting at" price (page pe na ho to column ka pehla tier price). Variant ka 1 pc price base
-    ke +-0.01 mein ho (EXACT) to hi table prices (base.cart_tiers); baaki sab sizes (S-XL ke bhi, 2XL+ ke bhi) sirf qty-1, estimate tiers nahi.
-    Monotonic guard: jo tier price pichle saved tier / qty1 se >= ho skip (Ninja ki table kabhi bade tier pe zyada price dikhati hai).
+    base = column ("White" / "Colors") ka "Starting at" = product JSON ke us column ke S-XL variants ka minimum price (column_bases).
+    Page text se base NAHI (live page pe "Starting at" parse nahi hota tha), aur "pehla tier price = base" fallback bhi NAHI: base na
+    mile to us column pe tiers nahi (summary ninja_base_missing). Variant ka 1 pc price base ke +-0.01 mein ho (EXACT) to hi table
+    prices (base.cart_tiers); baaki sizes (S-XL ke bhi, 2XL+ ke bhi) sirf qty-1. Monotonic guard: jo tier price pichle saved tier /
+    qty1 se >= ho skip (Ninja ki table kabhi bade tier pe zyada price dikhati hai).
     """
     cols, sizes = parse_cart_tiers(html)
-    starts = dict(zip(cols, parse_starting_at(html, len(cols))))
+    bases = column_bases(listing, cols, sizes)
+    RUN["ninja_base_missing"] += sum(1 for col, tiers in cols.items() if tiers and col not in bases)
     for v in listing.variants:
         if norm_size(v.size_raw) not in sizes:
             continue
-        col = v.color_raw.lower() if v.color_raw.lower() in cols else "colors"   # White column / baaki colors
-        tiers = cols.get(col, [])
-        if not tiers or not (v.sale_price or v.regular_price):
+        col = column_of(v, cols)
+        tiers, base, qty1 = cols.get(col, []), bases.get(col), price_of(v)
+        if not tiers or base is None or qty1 is None:
             continue
-        base = starts.get(col) or Decimal(min(tiers)[1])
-        qty1 = Decimal(str(v.sale_price or v.regular_price))
         if abs(qty1 - base) > Decimal("0.01"):
             continue                                   # base-price size nahi: sirf qty-1 (estimate tiers band)
         out, stats = cart_tiers(qty1, base, False, tiers, monotonic=True)
@@ -106,6 +128,7 @@ def add_cart_tiers(listing, html):
         RUN["ninja_tiers_exact"] += stats["exact"]
         RUN["ninja_tiers_estimate"] += stats["estimate"]
         RUN["ninja_tiers_skipped_nonmonotonic"] += stats["skipped"]
+
 
 def discover_gildan(cfg, client=None):
     """brand_url (collection) + category_urls (extra_urls) ke /products.json ke saare pages se product dicts yield karo."""

@@ -655,3 +655,9 @@ Kuch ShirtSpace colour pages (Tultex T202 White, saare LAT, Augusta 1790 / 791) 
 - settings: Ninja crawl_delay 8 s, ShirtSpace 10 s, dono crawl_jitter 2 s (+-), max_requests 400 per run (saare brands milake).
 - PoliteClient: 403 / 406 -> turant Blocked (retry nahi). 429 -> Retry-After (seconds ya HTTP date; warna 60 s) wait, sirf 1 retry, phir Blocked. Pehle 429 x3 back-to-back jaate the.
 - Cap: SITE_REQUESTS[competitor id] (run_competitor har site run pe 0); cap pe RequestCapHit -> us brand ka adhura snapshot rollback, status request_cap, summary request_cap_hit=1, baaki brands skip. Cap wali sites pe brands "sabse purana data pehle" order mein chalte hain, isliye agla run chhoote hue brands pehle karta hai.
+
+## Ninja base fix (371 styles mein sirf 14 ke tiers)
+
+- Wajah: live page se "Starting at" parse nahi hota tha, fallback base = pehla tier price (g185: 11.45) -> qty1 11.57 se +-0.01 match nahi -> koi tier nahi.
+- Ab: base = Shopify product JSON (already fetch) ke column ke S-XL variants ka minimum price (White = White variants, Colors = baaki colors). Page text parse aur "pehla tier = base" fallback hata diya; base na mile to us column pe tiers nahi, summary ninja_base_missing=N. Exact / line-value / monotonic / 2XL+ rules wahi.
+- Fixtures ninja_g185_product.json + ninja_g185_page.html synthetic hain (live ke diye numbers: White 11.57, $99+ 11.45, $1,000+ 10.82, $3,800+ 9.10, Black M 13.77; baaki illustrative).

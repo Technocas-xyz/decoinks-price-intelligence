@@ -121,7 +121,7 @@ def summary_lines(scraped, rows):
             f"skipped_non_tshirt={len(RUN['skipped'])} unmatched={len(RUN['unmatched'])} "
             f"login_required={RUN['login_required']} login_tiers_hidden={RUN['login_tiers_hidden']} "
             f"bulk_needs_cart={RUN['bulk_needs_cart']} jiffy_cart_discount_table={RUN['jiffy_cart_discount_table']} "
-            f"blankstyle_sale_prices={RUN['blankstyle_sale_prices']} ninja_tiers_exact={RUN['ninja_tiers_exact']} ninja_tiers_estimate={RUN['ninja_tiers_estimate']} "
+            f"blankstyle_sale_prices={RUN['blankstyle_sale_prices']} ninja_base_missing={RUN['ninja_base_missing']} ninja_tiers_exact={RUN['ninja_tiers_exact']} ninja_tiers_estimate={RUN['ninja_tiers_estimate']} "
             f"ninja_tiers_skipped_nonmonotonic={RUN['ninja_tiers_skipped_nonmonotonic']} "
             f"categories={category_counts()} category_url_missing={len(RUN['category_url_missing'])} "
             f"request_cap_hit={RUN['request_cap_hit']}")
