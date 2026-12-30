@@ -16,12 +16,12 @@ import math
 from decimal import Decimal, InvalidOperation
 
 from app import config
-from sqlalchemy import select
+from sqlalchemy import func, select
 
 from app.db import CompetitorPriceHistory, ScrapeRun, Session, describe_db, init_db, now
 from app.normalize import NEAR_COLORS, brand_for_style, classify_category, match_color, norm_size
 from app.scrapers import blankapparel, blankstyle, jiffy, shirtspace, shopify, sitemap, ssapi
-from app.scrapers.base import RUN, Blocked, reset_run
+from app.scrapers.base import RUN, SITE_REQUESTS, Blocked, RequestCapHit, reset_run
 
 log = logging.getLogger("pipeline")
 ADAPTERS = {"shopify": shopify, "sitemap": sitemap, "blankapparel": blankapparel,
@@ -123,7 +123,8 @@ def summary_lines(scraped, rows):
             f"bulk_needs_cart={RUN['bulk_needs_cart']} jiffy_cart_discount_table={RUN['jiffy_cart_discount_table']} "
             f"blankstyle_sale_prices={RUN['blankstyle_sale_prices']} ninja_tiers_exact={RUN['ninja_tiers_exact']} ninja_tiers_estimate={RUN['ninja_tiers_estimate']} "
             f"ninja_tiers_skipped_nonmonotonic={RUN['ninja_tiers_skipped_nonmonotonic']} "
-            f"categories={category_counts()} category_url_missing={len(RUN['category_url_missing'])}")
+            f"categories={category_counts()} category_url_missing={len(RUN['category_url_missing'])} "
+            f"request_cap_hit={RUN['request_cap_hit']}")
     near = [f"near_colors (Black/White NAHI maane): {', '.join(sorted(NEAR_COLORS))}"] if NEAR_COLORS else []
     return ([head] + near + [f"unmatched: {u}" for u in RUN["unmatched"]]
             + [f"category_url_missing: {m}" for m in RUN["category_url_missing"]]
@@ -151,7 +152,11 @@ def run_competitor(key, limit=None, brand=None, category=None):
     """
     cfg = config.competitor(key)
     ids = []
-    for b in [brand] if brand else config.brand_names():
+    SITE_REQUESTS[cfg["id"]] = 0             # max_requests cap: is site run ki ginti (saare brands milake)
+    brands = [brand] if brand else config.brand_names()
+    if cfg.get("max_requests") and not brand:
+        brands = stalest_first(cfg["id"], brands)   # cap pe ruke to agla run pehle wo brands kare jo is baar chhoot gaye
+    for b in brands:
         bcfg = config.brand_cfg(cfg, b)
         if not bcfg:
             log.info("%s %s: %s ka brand_url nahi -> skip", cfg["id"], cfg["name"], b)
@@ -162,7 +167,33 @@ def run_competitor(key, limit=None, brand=None, category=None):
         if RUN["blocked"]:                  # site ne rok diya: isi site pe agla brand mat chalao
             log.error("ALERT %s blocked: baaki brands skip", cfg["id"])
             break
+        if RUN["request_cap_hit"]:          # is run ki max_requests poori: baaki brands agle run mein (stalest_first)
+            log.warning("%s request cap %s hit: baaki brands agle run mein", cfg["id"], cfg.get("max_requests"))
+            break
     return ids
+
+
+def stalest_first(competitor_id, brands):
+    """Brands is site pe sabse purane data wale pehle (kabhi scrape nahi hue -> sabse pehle); DB na ho to config order."""
+    P = CompetitorPriceHistory
+    q = (select(P.brand, func.max(P.scraped_at)).where(P.competitor_id == competitor_id)      # category filter nahi: NULL bhi ginta hai
+         .group_by(P.brand))
+    try:
+        with Session() as s:
+            last = {brand: utc_naive(at) for brand, at in s.execute(q).all() if at is not None}
+    except Exception as e:  # noqa: BLE001  (DB nahi: config order, par chupke se nahi)
+        log.warning("stalest_first(%s): brand order DB se nahi mila, config order (%r)", competitor_id, e)
+        return list(brands)
+    never = [b for b in brands if b not in last]                      # kabhi scrape nahi hue: sabse pehle (config order)
+    return never + sorted((b for b in brands if b in last), key=lambda b: last[b])   # phir sabse purana max(scraped_at)
+
+
+def utc_naive(at):
+    """scraped_at (aware / naive datetime ya SQLite string) -> naive UTC datetime: aware aur naive aapas mein compare na hon."""
+    from datetime import datetime, timezone
+    if isinstance(at, str):
+        at = datetime.fromisoformat(at.strip().replace("Z", "+00:00"))
+    return at.astimezone(timezone.utc).replace(tzinfo=None) if at.tzinfo else at
 
 
 SS_IDS = ("COMP009", "COMP010")      # S&S export / API rows: brand ke known style codes
@@ -216,6 +247,10 @@ def run_brand(cfg, limit=None, categories=None):
                 if own and limit and found >= limit:
                     break                   # --limit: itne products ho gaye, aage fetch nahi
             run.status = "not_found" if found == 0 else "success" if run.rows else "partial"
+        except RequestCapHit as e:            # cap: is brand ka adhura snapshot save nahi (pichhla poora latest rehta hai)
+            errors.append(discard_rows(s, run))
+            run.status = "request_cap"
+            errors.append(str(e))
         except (Blocked, PermissionError) as e:
             errors.append(discard_rows(s, run))
             run.status = "blocked"

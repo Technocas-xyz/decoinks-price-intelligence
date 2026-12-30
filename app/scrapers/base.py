@@ -4,6 +4,7 @@ Polite HTTP client: robots.txt check, per-domain delay, bounded retries,
 """
 import json
 import math
+import random
 import time
 import re
 import urllib.robotparser
@@ -58,12 +59,41 @@ class ScrapedListing:
     brand: str | None = None           # None = run ka brand; Hanes run mein GDH style = "ComfortWash by Hanes" (pipeline set karta hai)
 
 
-class PoliteClient:
-    """HTTP client: robots.txt check, delay between requests, stops on repeated 403/406/429."""
+class RequestCapHit(Exception):
+    """Is run mein site ki max_requests poori ho gayi: run yahin rukta hai (summary request_cap_hit), agla run baaki brands karta hai."""
 
-    def __init__(self, base_url, use_proxy=False, crawl_delay=None):
+
+SITE_REQUESTS = {}           # competitor id -> is run mein ab tak ki requests (pipeline.run_competitor har site run pe 0 karta hai)
+RATE_LIMIT_WAIT = 60         # 429 pe Retry-After na ho to itne seconds
+
+
+def retry_after_seconds(r):
+    """429 ka Retry-After: seconds ("120") ya HTTP date; na ho / samajh na aaye to RATE_LIMIT_WAIT."""
+    value = ((getattr(r, "headers", None) or {}).get("retry-after") or "").strip()
+    if value.isdigit():
+        return int(value)
+    if value:
+        from email.utils import parsedate_to_datetime
+        try:
+            return max(0, int(parsedate_to_datetime(value).timestamp() - time.time()))
+        except (TypeError, ValueError):
+            pass
+    return RATE_LIMIT_WAIT
+
+
+class PoliteClient:
+    """
+    HTTP client: robots.txt check, har request ke beech crawl_delay (+- jitter), aur block pe saavdhaan:
+      403 / 406 -> koi retry nahi, Blocked (site ka run stop).
+      429 -> Retry-After (warna 60 s) wait, sirf 1 retry; phir bhi 429 -> Blocked.
+      max_requests (site ka cap, ek run mein saare brands milake; key = competitor id) -> RequestCapHit.
+    """
+
+    def __init__(self, base_url, use_proxy=False, crawl_delay=None, jitter=0, max_requests=None, key=None):
         self.base_url = base_url.rstrip("/")
         self.delay = crawl_delay or H["delay_seconds"]   # site ka crawl_delay, warna default
+        self.jitter = jitter or 0
+        self.max_requests, self.key = max_requests, key or self.base_url
         self.blocks = 0
         self.last_request = 0.0
         self.client = httpx.Client(
@@ -82,30 +112,53 @@ class PoliteClient:
     def allowed(self, url):
         return self.robots.can_fetch(H["user_agent"], url)
 
+    def pause(self):
+        """Pichli request se crawl_delay (+- jitter) ka gap."""
+        gap = max(0.0, self.delay + random.uniform(-self.jitter, self.jitter)) if self.jitter else self.delay
+        wait = gap - (time.time() - self.last_request)
+        if wait > 0:
+            time.sleep(wait)
+
+    def count_request(self):
+        """Site cap: is request se pehle check (cap poora -> RequestCapHit), phir ginti."""
+        used = SITE_REQUESTS.get(self.key, 0)
+        if self.max_requests and used >= self.max_requests:
+            RUN["request_cap_hit"] = 1
+            raise RequestCapHit(f"request cap {self.max_requests} hit on {self.base_url}")
+        SITE_REQUESTS[self.key] = used + 1
+
     def get(self, url, **kw):
         if not self.allowed(url):
             raise PermissionError(f"robots.txt disallows {url}")
         last = ""                                  # aakhri failure ki wajah (error message ke liye)
-        for attempt in range(H["max_retries"]):
-            wait = self.delay - (time.time() - self.last_request)
-            if wait > 0:
-                time.sleep(wait)
+        rate_limited = 0
+        attempt = 0
+        while attempt < H["max_retries"]:
+            self.pause()
+            self.count_request()
             self.last_request = time.time()
             try:
                 r = self.client.get(url, **kw)
             except httpx.TransportError as e:      # timeout / connection reset
                 last = type(e).__name__
                 time.sleep(RETRY_WAIT * (attempt + 1))
+                attempt += 1
                 continue
-            if r.status_code in BLOCK_CODES:
+            if r.status_code in (403, 406):        # site ne mana kar diya: retry se block aur bigadta hai
                 self.blocks += 1
-                if self.blocks >= H["stop_after_blocks"]:
-                    raise Blocked(f"{r.status_code} x{self.blocks} on {self.base_url}")
-                time.sleep(10 * (attempt + 1))   # backoff
-                continue
+                raise Blocked(f"{r.status_code} on {self.base_url} (no retry)")
+            if r.status_code == 429:
+                self.blocks += 1
+                rate_limited += 1
+                if rate_limited > 1:               # Retry-After ke baad bhi 429: ruk jao
+                    raise Blocked(f"429 x{rate_limited} on {self.base_url} (Retry-After ke baad bhi)")
+                time.sleep(retry_after_seconds(r))
+                self.last_request = time.time()
+                continue                           # sirf 1 retry (attempt nahi badhta, rate_limited guard karta hai)
             if r.status_code >= 500:
                 last = f"HTTP {r.status_code}"
                 time.sleep(RETRY_WAIT * (attempt + 1))
+                attempt += 1
                 continue
             return r
         raise httpx.HTTPError(f"gave up after retries ({last}): {url}")
@@ -188,7 +241,8 @@ def variants_from_rows(color, rows):
 
 def client_for(cfg):
     """Competitor config se PoliteClient banao (proxy + crawl_delay settings ke saath)."""
-    return PoliteClient(cfg["base_url"], cfg.get("use_proxy", False), cfg.get("crawl_delay"))
+    return PoliteClient(cfg["base_url"], cfg.get("use_proxy", False), cfg.get("crawl_delay"),
+                        cfg.get("crawl_jitter", 0), cfg.get("max_requests"), cfg.get("id"))
 
 
 def urls_for(cfg, discover):
@@ -200,7 +254,7 @@ def urls_for(cfg, discover):
 RUN = {"found": 0, "skipped": [], "unmatched": [], "issues": [], "brand": None, "blocked": False,
        "login_required": 0, "login_tiers_hidden": 0, "bulk_needs_cart": 0,   # ek (site, brand) run
        "blankstyle_sale_prices": 0, "ninja_tiers_exact": 0, "ninja_tiers_estimate": 0, "ninja_tiers_skipped_nonmonotonic": 0,   # Ninja cart tiers (summary)
-       "categories": None, "by_category": {}, "cat_of_style": {}, "category_url_missing": [], "known_styles": None,           # Phase 12: wanted categories (None = purana flow), category-wise counts
+       "categories": None, "by_category": {}, "cat_of_style": {}, "category_url_missing": [], "known_styles": None, "request_cap_hit": 0,           # Phase 12: wanted categories (None = purana flow), category-wise counts
        "jiffy_cart_discount_table": 0,                                    # Jiffy: page pe whole-cart "Bulk Buyers" table mili (info, tiers save nahi)
        "from_listing": False}   # True = products isi brand ke brand_url listing se aaye (product_urls se nahi)
 
@@ -210,7 +264,7 @@ def reset_run(brand=None, categories=None):
     RUN.update(found=0, skipped=[], unmatched=[], issues=[], brand=brand, blocked=False, login_required=0,
                login_tiers_hidden=0, bulk_needs_cart=0, jiffy_cart_discount_table=0,
                blankstyle_sale_prices=0, ninja_tiers_exact=0, ninja_tiers_estimate=0, ninja_tiers_skipped_nonmonotonic=0,
-               categories=categories, by_category={}, cat_of_style={}, category_url_missing=[], known_styles=None, from_listing=False)
+               categories=categories, by_category={}, cat_of_style={}, category_url_missing=[], known_styles=None, request_cap_hit=0, from_listing=False)
     NEAR_COLORS.clear()
 
 

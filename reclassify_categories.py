@@ -121,14 +121,20 @@ def decide(conn, ss=None):
 
 def changes(conn, decided):
     """[(brand, style_no, from_category, to_category, rows, evidence)] jo badlenge (NULL = T-Shirt ginte hain)."""
-    q = (select(P.brand, P.style_no, func.coalesce(P.category, TEE), func.count())
-         .group_by(P.brand, P.style_no, func.coalesce(P.category, TEE)))
+    counts = Counter()
+    for brand, style, cat, n in conn.execute(changes_query()):
+        counts[(brand, style, cat or TEE)] += n          # NULL + "T-Shirt" ek group (Python mein, SQL mein coalesce nahi)
     out = []
-    for brand, style, cat, n in conn.execute(q):
+    for (brand, style, cat), n in counts.items():
         want = decided.get((brand, style.upper()))
         if want and want[0] != cat:
             out.append((brand, style, cat, want[0], n, describe(want[1])))
     return sorted(out)
+
+
+def changes_query():
+    """(brand, style_no, category, rows) raw category pe GROUP BY: Postgres GroupingError nahi (coalesce ke do bind params wala masla)."""
+    return select(P.brand, P.style_no, P.category, func.count()).group_by(P.brand, P.style_no, P.category)
 
 
 def apply_changes(conn, todo):

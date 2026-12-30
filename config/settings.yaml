@@ -105,6 +105,11 @@ competitors:
     adapter: shopify
     base_url: "https://ninjatransfers.com"
     enabled: true
+    # Block (429 / 403) se bachne ke liye: har request ke beech 8 s +- 2 s, ek run mein max 400 requests (saare brands milake;
+    # cap pe run rukta hai, summary request_cap_hit=1, agla run pehle wo brands karta hai jinka data sabse purana hai)
+    crawl_delay: 8
+    crawl_jitter: 2
+    max_requests: 400
     brand_urls:
       Gildan: "https://ninjatransfers.com/collections/gildan"
       BELLA+CANVAS: "https://ninjatransfers.com/collections/bella-canvas"
@@ -163,6 +168,9 @@ competitors:
     adapter: shirtspace
     base_url: "https://www.shirtspace.com"
     enabled: true
+    crawl_delay: 10         # block (429 / 403) se bachne ke liye: 10 s +- 2 s, ek run mein max 400 requests (Ninja jaisa)
+    crawl_jitter: 2
+    max_requests: 400
     # Phase 12 category pages (verified): hoodies sweatshirts page pe hi; Long Sleeve brand_url (/{brand}/t-shirts) se, classifier.
     brand_slug_re: "shirtspace\\.com/([^/?#]+)/t-shirts"
     category_urls:
@@ -301,6 +309,6 @@ http:
   timeout_seconds: 30
   delay_seconds: 2.0        # har request ke beech wait
   max_retries: 3
-  stop_after_blocks: 3      # 403/429 itni baar -> site skip + alert
+  stop_after_blocks: 3      # (purana) ab: 403 / 406 -> turant stop (retry nahi); 429 -> Retry-After (warna 60 s) ke baad 1 retry, phir stop
   user_agent: "TechnocasPriceBot/1.0 (+contact: admin@example.com)"
 

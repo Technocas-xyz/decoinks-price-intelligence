@@ -645,3 +645,13 @@ Kuch ShirtSpace colour pages (Tultex T202 White, saare LAT, Augusta 1790 / 791) 
 
 - Classifier: long sleeve / long-sleeve / longsleeve / long sleeves / lng slv / lng-slv / L/S -> Long Sleeve (title + slug). 'S M L XL' size list L/S nahi banti (slash chahiye).
 - reclassify: S&S naam ek saaf category kahe aur alag kehne wale competitors sirf generic 'tee / t-shirt' slug hon (koi sleeve word nahi) to S&S jeetta hai (Tultex 214LS). 'short sleeve tee' slug ho to CONFLICT hi.
+
+## Postgres GroupingError fix
+
+- coalesce(category, 'T-Shirt') bind param ke saath SELECT aur GROUP BY mein do alag params banta tha (Postgres GroupingError). reclassify changes(): raw category pe GROUP BY, NULL -> T-Shirt Python mein. api.CAT ab literal_column("'T-Shirt'") (latest_snapshots mein bhi yahi masla tha). Test: postgresql dialect compile.
+
+## Ninja / ShirtSpace block se bachav
+
+- settings: Ninja crawl_delay 8 s, ShirtSpace 10 s, dono crawl_jitter 2 s (+-), max_requests 400 per run (saare brands milake).
+- PoliteClient: 403 / 406 -> turant Blocked (retry nahi). 429 -> Retry-After (seconds ya HTTP date; warna 60 s) wait, sirf 1 retry, phir Blocked. Pehle 429 x3 back-to-back jaate the.
+- Cap: SITE_REQUESTS[competitor id] (run_competitor har site run pe 0); cap pe RequestCapHit -> us brand ka adhura snapshot rollback, status request_cap, summary request_cap_hit=1, baaki brands skip. Cap wali sites pe brands "sabse purana data pehle" order mein chalte hain, isliye agla run chhoote hue brands pehle karta hai.

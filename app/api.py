@@ -32,7 +32,7 @@ from fastapi import FastAPI, Header, HTTPException, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, StreamingResponse
 from pydantic import BaseModel, Field
-from sqlalchemy import func, select
+from sqlalchemy import func, literal_column, select
 from sqlalchemy.exc import IntegrityError
 
 from app import config
@@ -136,7 +136,9 @@ def size_sort_key(size):
     return (SIZE_ORDER.index(size), "") if size in SIZE_ORDER else (len(SIZE_ORDER), size)
 
 
-CAT = func.coalesce(P.category, "T-Shirt")          # purani rows (category NULL) = T-Shirt
+# Purani rows (category NULL) = T-Shirt. literal_column: SELECT aur GROUP BY mein same SQL text ('T-Shirt' bind param nahi), warna
+# Postgres har jagah alag bind param (coalesce_1 / coalesce_2) banata hai aur GroupingError deta hai.
+CAT = func.coalesce(P.category, literal_column("'T-Shirt'"))
 
 
 def latest_snapshots(brand=None):
